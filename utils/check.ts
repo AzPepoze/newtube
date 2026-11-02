@@ -1,7 +1,6 @@
 import { spawn } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
-import { log } from "./shared/logger";
 import { ROOT, ensureDir, extensionConfig, getBinaryPath } from "./shared/paths";
 
 interface TaskResult {
@@ -23,8 +22,29 @@ const TSGO_BUILD_INFO = path.join(CACHE_DIR, "tsgo", "tsconfig.tsbuildinfo");
 const TSC_BUILD_INFO = path.join(CACHE_DIR, "tsc", "tsconfig.tsbuildinfo");
 
 const hasTsgo = fs.existsSync(path.join(ROOT, "node_modules", ".bin", "tsgo"));
+const colorEnabled = Boolean(process.stdout.isTTY) && !("NO_COLOR" in process.env);
 
 const taskResults: TaskResult[] = [];
+
+function colorize(code: number, text: string): string {
+	return colorEnabled ? `\x1b[${code}m${text}\x1b[0m` : text;
+}
+
+function statusTag(success: boolean): string {
+	return success ? colorize(32, "PASS") : colorize(31, "FAIL");
+}
+
+function printTitle(title: string) {
+	console.log(`\n${title}`);
+	console.log("=".repeat(60));
+}
+
+function printTaskOutput(task: Task, output: string) {
+	if (!output.trim()) return;
+
+	console.log(`\n--- ${task.description} ---`);
+	process.stdout.write(output);
+}
 
 function prettierTask(fix: boolean): Task {
 	return {
@@ -87,27 +107,24 @@ function runTask(task: Task): Promise<boolean> {
 
 		child.on("close", (code) => {
 			const duration = (Date.now() - startTime) / 1000;
+			const success = code === 0;
 
-			if (output.trim()) {
-				console.log(`\n--- ${task.description} ---`);
-				process.stdout.write(output);
+			printTaskOutput(task, output);
+			taskResults.push({ description: task.description, duration, success });
+
+			if (!success) {
+				console.error(`${statusTag(false)} ${task.description} exited with code ${code}`);
 			}
 
-			if (code === 0) {
-				log.success(`Task complete: ${task.description} (${duration.toFixed(2)}s)`);
-				taskResults.push({ description: task.description, duration, success: true });
-				resolve(true);
-			} else {
-				log.error(`Task failed: ${task.description} (Exit code: ${code})`);
-				taskResults.push({ description: task.description, duration, success: false });
-				resolve(false);
-			}
+			resolve(success);
 		});
 
 		child.on("error", (err) => {
 			const duration = (Date.now() - startTime) / 1000;
-			log.error(`Failed to start task: ${task.description}`, err);
+
 			taskResults.push({ description: task.description, duration, success: false });
+			console.error(`${statusTag(false)} ${task.description} could not start`);
+			console.error(err);
 			resolve(false);
 		});
 	});
@@ -118,20 +135,40 @@ async function runTasks(tasks: Task[]): Promise<boolean> {
 	return results.every(Boolean);
 }
 
-function printSummary() {
-	log.header("Health Check Summary");
-	console.log(`${"Task".padEnd(50)} | ${"Status".padEnd(10)} | ${"Duration"}`);
-	console.log("-".repeat(75));
+function printSummary(tasks: Task[]) {
+	const results = new Map(taskResults.map((result) => [result.description, result]));
 
-	taskResults.forEach((res) => {
-		const status = res.success ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
-		console.log(`${res.description.padEnd(50)} | ${status.padEnd(19)} | ${res.duration.toFixed(2)}s`);
+	const rows = tasks.map((task) => {
+		const result = results.get(task.description);
+		return {
+			description: task.description,
+			status: result?.success ? "PASS" : "FAIL",
+			success: Boolean(result?.success),
+			duration: `${(result?.duration ?? 0).toFixed(2)}s`,
+		};
 	});
-	console.log("-".repeat(75));
+
+	const taskWidth = Math.max("Task".length, ...rows.map((row) => row.description.length));
+	const statusWidth = Math.max("Status".length, ...rows.map((row) => row.status.length));
+	const durationWidth = Math.max("Duration".length, ...rows.map((row) => row.duration.length));
+	const tableWidth = taskWidth + statusWidth + durationWidth + 4;
+
+	console.log("\nSummary");
+	console.log("-".repeat(tableWidth));
+	console.log(`${"Task".padEnd(taskWidth)}  ${"Status".padEnd(statusWidth)}  ${"Duration".padStart(durationWidth)}`);
+	console.log("-".repeat(tableWidth));
+
+	for (const row of rows) {
+		const paddedStatus = row.status.padEnd(statusWidth);
+		const status = row.success ? colorize(32, paddedStatus) : colorize(31, paddedStatus);
+		console.log(`${row.description.padEnd(taskWidth)}  ${status}  ${row.duration.padStart(durationWidth)}`);
+	}
+
+	console.log("-".repeat(tableWidth));
 }
 
 async function runCheck() {
-	log.header(`${extensionConfig.name} - Codebase Health Check`);
+	printTitle(`${extensionConfig.name} - Codebase Health Check`);
 
 	const args = process.argv.slice(2);
 	const hasFilters = args.some((a) => a.startsWith("--"));
@@ -148,10 +185,11 @@ async function runCheck() {
 	ensureDir(path.dirname(TSC_BUILD_INFO));
 
 	if (!hasTsgo) {
-		log.warn("tsgo not installed - falling back to tsc (run: bun install)");
+		console.log(`${colorize(33, "WARN")} tsgo not installed, falling back to tsc (run: bun install)`);
 	}
 
 	const startTime = Date.now();
+	const executedTasks: Task[] = [];
 
 	// One parallel pass: auto-fix and checks run together. When fixing, a tool appears once in fix mode.
 	const tasks: Task[] = [];
@@ -162,9 +200,12 @@ async function runCheck() {
 	if (shouldRunTsc) tasks.push(typeScriptTask());
 
 	if (tasks.length > 0) {
-		log.info(`Starting ${tasks.length} checks in parallel...`);
+		console.log(`\nRunning ${tasks.length} checks in parallel...`);
+		executedTasks.push(...tasks);
+
 		if (!(await runTasks(tasks))) {
-			printSummary();
+			printSummary(executedTasks);
+			console.log(`\nHealth check failed in ${((Date.now() - startTime) / 1000).toFixed(2)}s.`);
 			process.exit(1);
 		}
 	}
@@ -175,20 +216,24 @@ async function runCheck() {
 		if (shouldRunPrettier) verifyTasks.push(prettierTask(false));
 		if (shouldRunEslint) verifyTasks.push(eslintTask(false));
 
-		if (verifyTasks.length > 0 && !(await runTasks(verifyTasks))) {
-			printSummary();
-			process.exit(1);
+		if (verifyTasks.length > 0) {
+			executedTasks.push(...verifyTasks);
+
+			if (!(await runTasks(verifyTasks))) {
+				printSummary(executedTasks);
+				console.log(`\nHealth check failed in ${((Date.now() - startTime) / 1000).toFixed(2)}s.`);
+				process.exit(1);
+			}
 		}
 	}
 
-	printSummary();
-	const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-	log.header(`✨ Health check passed in ${duration}s!`);
-	console.log("🚀 The codebase is clean and ready for development.");
+	printSummary(executedTasks);
+	console.log(`\nHealth check passed in ${((Date.now() - startTime) / 1000).toFixed(2)}s.`);
 }
 
-runCheck().catch((_error) => {
-	log.error("Fatal error during check:", _error);
+runCheck().catch((error) => {
+	console.error(`${statusTag(false)} Fatal error during check`);
+	console.error(error);
 	process.exit(1);
 });
 
