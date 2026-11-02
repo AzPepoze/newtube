@@ -1,3 +1,5 @@
+import { GUIDE_BADGE_SELECTOR, ICON_BADGE_SELECTOR } from "../../categories/selectors";
+
 export const accentIntegrationCss = `
 .ytp-menuitem-icon path:not([fill="none"]),
 .ytd-thumbnail-overlay-hover-text-renderer path,
@@ -90,8 +92,6 @@ yt-list-item-view-model > div:hover,
 	background: var(--nt-theme-transparent) !important;
 }
 
-#progress.ytd-thumbnail-overlay-resume-playback-renderer,
-#progress.yt-thumbnail-overlay-badge-view-model,
 .ytProgressBarLineProgressBarPlayed {
 	background: linear-gradient(-70deg, var(--nt-theme-color), var(--nt-theme-transparent) ) !important;
 }
@@ -101,9 +101,15 @@ ytmusic-player-queue-item[play-button-state=paused]{
 	background: linear-gradient(70deg, var(--nt-theme-transparent) , transparent ) !important;
 }
 
-ytd-notification-topbar-button-renderer .yt-spec-icon-badge-shape__badge{
-	background: var(--nt-theme-accent) !important;
+ytd-notification-topbar-button-renderer ${ICON_BADGE_SELECTOR} {
+	background-color: var(--nt-theme-color) !important;
+	color: var(--nt-bg-main) !important;
+}
+
+ytd-guide-entry-renderer ${GUIDE_BADGE_SELECTOR},
+ytd-mini-guide-entry-renderer ${GUIDE_BADGE_SELECTOR} {
 	color: var(--nt-theme-color) !important;
+	fill: var(--nt-theme-color) !important;
 }
 
 yt-chip-cloud-chip-renderer[selected] #chip-container {

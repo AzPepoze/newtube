@@ -1,16 +1,88 @@
 import { type Category } from "@settings/types/styleshiftTypes";
+import { settingsUi } from "@ui/settings/settingsApi";
+import YoutubeThumbnailPreview from "@ui/components/youtube/views/YoutubeThumbnailPreview.svelte";
 import {
-	THUMBNAIL_DEFAULT_BADGE_SELECTOR,
 	THUMBNAIL_LIVE_BADGE_SELECTOR,
 	THUMBNAIL_SELECTOR,
-	THUMBNAIL_TIME_SELECTOR,
+	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR,
+	THUMBNAIL_TIME_BADGE_SELECTOR,
 	THUMBNAIL_TIME_SELECTORS,
+	THUMBNAIL_TIME_TEXT_SELECTOR,
+	THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR,
+	THUMBNAIL_WATCHED_PROGRESS_SELECTORS,
 } from "./selectors";
+
+const THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR = `${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} > yt-thumbnail-badge-view-model`;
+
+function timestampWidthCss(width: string, stretchWrapper: boolean): string {
+	const wrapperCss = stretchWrapper
+		? `
+			${THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR} {
+				display: flex !important;
+				align-items: center !important;
+				justify-content: flex-end !important;
+				box-sizing: border-box !important;
+				width: 100% !important;
+				max-width: none !important;
+			}
+		`
+		: "";
+
+	return `${wrapperCss}
+		${THUMBNAIL_TIME_BADGE_SELECTOR} {
+			width: ${width} !important;
+			max-width: none !important;
+		}
+	`;
+}
 
 export const thumbnailCategory: Category = {
 	category: { icon: "image_search", label: "Thumbnail" },
 	selector: THUMBNAIL_SELECTOR,
 	settings: [
+		{
+			type: "custom",
+			id: "ThumbnailPreview",
+			transparent: true,
+			hoverPreview: false,
+			uiFunction: function (frame: HTMLElement) {
+				const instance = settingsUi.mountComponent(
+					YoutubeThumbnailPreview,
+					{ title: "Thumbnail Preview", showVariantToggle: true },
+					frame,
+				);
+				return () => settingsUi.unmount(instance);
+			},
+		},
+		{
+			type: "subText",
+			text: "Timestamp",
+		},
+		{
+			type: "color",
+			id: "TimestampTextColor",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Time Color",
+			description: "Sets the text color of the duration timestamp shown on video and playlist thumbnails.",
+			value: "#ffffffff",
+			varCss: "--nt-text-timestamp",
+			constantCss: `
+				${THUMBNAIL_TIME_BADGE_SELECTOR},
+				${THUMBNAIL_TIME_TEXT_SELECTOR} {
+					color: var(--nt-text-timestamp, #ffffffff) !important;
+				}
+			`,
+		},
+		{
+			type: "color",
+			id: "ThumbnailTimeBackgroundColor",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Time Background",
+			description: "Sets the background color of the duration timestamp on video thumbnails.",
+			value: "#00000080",
+			varCss: "--nt-timestamp-bg",
+			constantCss: `${THUMBNAIL_TIME_BADGE_SELECTOR} { background-color: var(--nt-timestamp-bg, #00000080) !important; }`,
+		},
 		{
 			type: "numberSlide",
 			id: "ThumbnailTimeCornerRadius",
@@ -22,17 +94,170 @@ export const thumbnailCategory: Category = {
 			max: 30,
 			step: 1,
 			varCss: "--nt-timestamp-radius",
-			constantCss: `${THUMBNAIL_TIME_SELECTOR} { border-radius: var(--nt-timestamp-radius, 10px) !important; }`,
+			constantCss: `${THUMBNAIL_TIME_BADGE_SELECTOR} { border-radius: var(--nt-timestamp-radius, 10px) !important; }`,
+		},
+		{
+			type: "numberSlide",
+			id: "ThumbnailTimeHeight",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Time Height",
+			description: "Adjusts the height of the duration timestamp pill.",
+			value: 20,
+			min: 0,
+			max: 100,
+			step: 1,
+			varCss: "--nt-timestamp-height",
+			unit: "px",
+			constantCss: `
+				${THUMBNAIL_TIME_BADGE_SELECTOR} {
+					box-sizing: border-box !important;
+					height: var(--nt-timestamp-height, 20px) !important;
+					min-height: 0 !important;
+					padding-top: 0 !important;
+					padding-bottom: 0 !important;
+					line-height: var(--nt-timestamp-height, 20px) !important;
+				}
+			`,
+		},
+		{
+			type: "numberSlide",
+			id: "ThumbnailTimeBottomGap",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Bottom Gap",
+			description:
+				"Sets the distance between the timestamp and the bottom edge of the thumbnail. Set it to 0 to sit flush at the bottom; the watched progress bar sits behind the timestamp.",
+			value: 0,
+			min: 0,
+			max: 24,
+			step: 1,
+			varCss: "--nt-timestamp-bottom-gap",
+			unit: "px",
+			constantCss: `
+				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+					padding-bottom: var(--nt-timestamp-bottom-gap, 0px) !important;
+				}
+				ytd-thumbnail-overlay-time-status-renderer {
+					bottom: var(--nt-timestamp-bottom-gap, 0px) !important;
+				}
+			`,
+		},
+		{
+			type: "dropdown",
+			id: "ThumbnailTimeWidth",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Time Width",
+			description:
+				"Auto fits the pill to its text. Pick a percentage to stretch it across the available thumbnail width; 100% fills it.",
+			value: "Auto",
+			options: [
+				{ label: "Auto", value: "Auto", enableCss: timestampWidthCss("auto", false) },
+				{ label: "25%", value: "25", enableCss: timestampWidthCss("25%", true) },
+				{ label: "50%", value: "50", enableCss: timestampWidthCss("50%", true) },
+				{ label: "75%", value: "75", enableCss: timestampWidthCss("75%", true) },
+				{ label: "100%", value: "100", enableCss: timestampWidthCss("100%", true) },
+			],
+			constantCss: `
+				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+					display: flex !important;
+					align-items: flex-end !important;
+					justify-content: flex-end !important;
+					box-sizing: border-box !important;
+					width: 100% !important;
+				}
+			`,
+		},
+		{
+			type: "checkbox",
+			id: "ThumbnailTimeBorderEnabled",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Time Borders",
+			description: "Applies borders or shadows to the thumbnail time indicator based on your global settings.",
+			value: true,
+			enableCss: `
+				${THUMBNAIL_TIME_BADGE_SELECTOR} {
+					box-shadow: var(--nt-global-shadow) !important;
+					border: var(--nt-global-outline) !important;
+				}
+			`,
+		},
+		{
+			type: "checkbox",
+			id: "ThumbnailTimeCenterEnabled",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Center Time Overlay",
+			description:
+				"Centers the duration timestamp and bottom panel on thumbnails instead of keeping them in the corner.",
+			value: true,
+			enableCss: `
+				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR},
+				${THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR} {
+					justify-content: center !important;
+				}
+
+				ytd-thumbnail-overlay-time-status-renderer {
+					left: 50% !important;
+					transform: translateX(-50%) !important;
+				}
+			`,
+		},
+		{
+			type: "checkbox",
+			id: "ThumbnailTimeHideOnHover",
+			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
+			name: "Hide Time on Hover",
+			description:
+				"Automatically fades out the duration timestamp when you hover over a thumbnail, keeping the image clear.",
+			value: true,
+			enableCss: `
+				${THUMBNAIL_TIME_BADGE_SELECTOR} {
+					transition: opacity .2s ease-out, transform .2s ease-out;
+				}
+
+				yt-thumbnail-view-model:hover yt-thumbnail-bottom-overlay-view-model ${THUMBNAIL_TIME_BADGE_SELECTOR} {
+					opacity: 0 !important;
+					transform: translateY(5px) !important;
+				}
+
+				ytd-thumbnail:hover ytd-thumbnail-overlay-time-status-renderer {
+					opacity: 0 !important;
+				}
+			`,
+		},
+		{
+			type: "subText",
+			text: "Watched Progress",
+		},
+		{
+			type: "checkbox",
+			id: "ThumbnailProgressUseThemeColor",
+			hoverPreview: { selectors: THUMBNAIL_WATCHED_PROGRESS_SELECTORS },
+			name: "Use Theme Color",
+			description: "Uses your Primary Accent color for the watched progress bar, replacing the custom Progress Color.",
+			value: true,
+			enableCss: `
+				:root {
+					--nt-thumbnail-progress-color: var(--nt-theme-color) !important;
+				}
+			`,
 		},
 		{
 			type: "color",
-			id: "ThumbnailTimeBackgroundColor",
-			hoverPreview: { selectors: ["ytd-thumbnail-overlay-time-status-renderer", THUMBNAIL_DEFAULT_BADGE_SELECTOR] },
-			name: "Time Background",
-			description: "Sets the background color of the duration timestamp on video thumbnails.",
-			value: "#00000080",
-			varCss: "--nt-timestamp-bg",
-			constantCss: `ytd-thumbnail-overlay-time-status-renderer, ${THUMBNAIL_DEFAULT_BADGE_SELECTOR} { background-color: var(--nt-timestamp-bg, #00000080) !important; }`,
+			id: "ThumbnailProgressColor",
+			hoverPreview: { selectors: THUMBNAIL_WATCHED_PROGRESS_SELECTORS },
+			name: "Progress Color",
+			description: "Sets the watched progress bar color. Ignored while Use Theme Color is on.",
+			value: "#ff0033ff",
+			varCss: "--nt-thumbnail-progress-color",
+			constantCss: `
+				${THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR} {
+					background-color: var(--nt-thumbnail-progress-color, #ff0033ff) !important;
+					background-image: none !important;
+				}
+			`,
+		},
+		{
+			type: "subText",
+			text: "Live Badge",
 		},
 		{
 			type: "color",
@@ -55,76 +280,8 @@ export const thumbnailCategory: Category = {
 			constantCss: `${THUMBNAIL_LIVE_BADGE_SELECTOR} { color: var(--nt-thumbnail-live-badge-text, #ffffffff) !important; }`,
 		},
 		{
-			type: "numberSlide",
-			id: "ThumbnailTimeHeight",
-			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
-			name: "Time Height",
-			description: "Adjusts the vertical size of the timestamp indicator.",
-			value: 20,
-			min: 0,
-			max: 100,
-			step: 1,
-			varCss: "--nt-timestamp-height",
-			unit: "px",
-			constantCss: `${THUMBNAIL_TIME_SELECTOR} { height: var(--nt-timestamp-height, 12px) !important; }`,
-		},
-		{
-			type: "checkbox",
-			id: "ThumbnailTimeBorderEnabled",
-			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
-			name: "Time Borders",
-			description: "Applies borders or shadows to the thumbnail time indicator based on your global settings.",
-			value: true,
-			enableCss: `${THUMBNAIL_TIME_SELECTOR} {
-				box-shadow: var(--nt-global-shadow) !important;
-				border: var(--nt-global-outline) !important;
-			}`,
-		},
-		{
-			type: "checkbox",
-			id: "ThumbnailTimeHideOnHover",
-			hoverPreview: { selectors: ["yt-thumbnail-bottom-overlay-view-model"] },
-			name: "Hide Time on Hover",
-			description:
-				"Automatically fades out the duration timestamp when you hover over a thumbnail, keeping the image clear.",
-			value: true,
-			enableCss: `
-                yt-thumbnail-bottom-overlay-view-model {
-                    transition: all .2s ease-out;
-                }
-                yt-thumbnail-view-model:hover yt-thumbnail-bottom-overlay-view-model {
-                    opacity: 0 !important;
-					transform: translateY(5px) !important;
-                }
-            `,
-		},
-		{
-			type: "checkbox",
-			id: "ThumbnailTimeCenterEnabled",
-			hoverPreview: { selectors: ["yt-thumbnail-bottom-overlay-view-model"] },
-			name: "Center Time Overlay",
-			description:
-				"Centers the duration timestamp and bottom panel on thumbnails instead of keeping them in the corner.",
-			value: true,
-			enableCss: `
-				yt-thumbnail-bottom-overlay-view-model {
-					z-index: 1;
-					border-radius: var(--nt-timestamp-radius, 10px) !important;
-				}
-				
-                yt-thumbnail-bottom-overlay-view-model,
-                yt-thumbnail-bottom-overlay-view-model .ytThumbnailBottomOverlayViewModelBadgeContainer,
-                yt-thumbnail-bottom-overlay-view-model yt-thumbnail-badge-view-model,
-				yt-thumbnail-bottom-overlay-view-model badge-shape {
-                    width: 100% !important;
-                    margin: 0px !important;
-                    padding: 0px !important;
-                    bottom: 0px;
-                    justify-content: center !important;
-					text-align: center !important;
-					position: absolute;
-                }
-            `,
+			type: "subText",
+			text: "Hover & Animation",
 		},
 		{
 			type: "checkbox",

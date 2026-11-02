@@ -3,8 +3,8 @@
 	import Icon from "@base/Icon.svelte";
 	import IconButton from "@base/IconButton.svelte";
 	import { fade } from "svelte/transition";
-	import YoutubeHomePreview from "./YoutubeHomePreview.svelte";
-	import { getPreviewColors } from "../previewColors";
+	import YoutubeHomePreview from "@ui/components/youtube/views/YoutubeHomePreview.svelte";
+	import { getPreviewColors } from "@ui/components/youtube/previewColors";
 	import { openThemePreviewOverlay } from "../themeManagerService";
 
 	let {

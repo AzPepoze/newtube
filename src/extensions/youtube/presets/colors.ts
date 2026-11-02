@@ -51,6 +51,7 @@ export function presetColors({
 		ThumbnailHoverBorderColor: `${detail}ff`,
 		ThumbnailLiveBadgeBackgroundColor: `${accent}ff`,
 		ThumbnailLiveBadgeTextColor: `${surface}ff`,
+		ThumbnailProgressColor: `${accent}ff`,
 		ThumbnailTimeBackgroundColor: "#000000cc",
 		TimelineBackgroundColor: `${text}20`,
 		TimelineLoadedColor: `${accent}80`,

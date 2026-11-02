@@ -10,11 +10,16 @@ export const LOCKUP_VIEW_MODEL_HORIZONTAL_SELECTOR = classAliasSelector(
 export const THUMBNAIL_DEFAULT_BADGE_SELECTOR = classAliasSelector(
 	"yt-badge-shape--thumbnail-default",
 	"ytBadgeShapeThumbnailDefault",
+	"ytBadgeShapeThumbnailDefaultRedesign",
+	"badge-shape-wiz--thumbnail-default",
 );
 export const THUMBNAIL_LIVE_BADGE_SELECTOR = classAliasSelector(
 	"yt-badge-shape--thumbnail-live",
 	"ytBadgeShapeThumbnailLive",
+	"badge-shape-wiz--thumbnail-live",
 );
+export const ICON_BADGE_SELECTOR = classAliasSelector("yt-spec-icon-badge-shape__badge", "ytSpecIconBadgeShapeBadge");
+export const GUIDE_BADGE_SELECTOR = "yt-icon.guide-entry-badge";
 
 export const PLAYER_SELECTOR = "#ytd-player";
 export const WATCH_DETAILS_SELECTOR = "#below";
@@ -26,11 +31,15 @@ export const SCROLLBAR_SELECTOR = "ytd-app";
 export const BACKGROUND_SELECTOR = "ytd-app";
 export const SIDEBAR_SELECTOR = "#guide-content, ytd-mini-guide-renderer";
 export const THUMBNAIL_SELECTOR = "ytd-playlist-thumbnail, yt-thumbnail-view-model";
-export const THUMBNAIL_TIME_SELECTORS = [
-	"ytd-thumbnail-overlay-time-status-renderer",
-	"ytd-thumbnail-overlay-bottom-panel-renderer",
-	"yt-thumbnail-bottom-overlay-view-model",
-	"yt-thumbnail-overlay-badge-view-model",
+export const THUMBNAIL_TIME_BADGE_SELECTOR = `ytd-thumbnail-overlay-time-status-renderer, badge-shape${THUMBNAIL_DEFAULT_BADGE_SELECTOR}`;
+export const THUMBNAIL_TIME_TEXT_SELECTOR = `badge-shape${THUMBNAIL_DEFAULT_BADGE_SELECTOR} .ytBadgeShapeText, badge-shape${THUMBNAIL_DEFAULT_BADGE_SELECTOR} .badge-shape-wiz__text`;
+export const THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR =
+	"yt-thumbnail-bottom-overlay-view-model .ytThumbnailBottomOverlayViewModelBadgeContainer";
+export const THUMBNAIL_TIME_SELECTORS = [THUMBNAIL_TIME_BADGE_SELECTOR];
+export const THUMBNAIL_WATCHED_PROGRESS_SELECTORS = [
+	"yt-thumbnail-overlay-progress-bar-view-model",
+	"ytd-thumbnail-overlay-resume-playback-renderer",
 ];
-export const THUMBNAIL_TIME_SELECTOR = THUMBNAIL_TIME_SELECTORS.join(", ");
+export const THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR =
+	".ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, ytd-thumbnail-overlay-resume-playback-renderer #progress";
 export const SEARCH_SELECTOR = "ytd-masthead yt-searchbox, ytd-masthead ytd-searchbox";

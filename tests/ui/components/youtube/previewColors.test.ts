@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { expect, test } from "bun:test";
-import { getPreviewColors, toCssColor } from "../../../src/ui/themes/previewColors";
-import { defaultSetting } from "../../../src/extensions/youtube/defaultSettings";
+import { getPreviewColors, toCssColor } from "../../../../src/ui/components/youtube/previewColors";
+import { defaultSetting } from "../../../../src/extensions/youtube/defaultSettings";
 
 test("stock colors when there are no settings", () => {
 	const colors = getPreviewColors();

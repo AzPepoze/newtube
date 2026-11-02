@@ -171,7 +171,10 @@ export class SettingRendererController {
 			node.id = this.setting.id || createUniqueId(10);
 			if (this.setting.type === "custom") {
 				if (typeof this.setting.uiFunction === "function") {
-					this.setting.uiFunction(node);
+					const cleanup = this.setting.uiFunction(node);
+					if (typeof cleanup === "function") {
+						return { destroy: cleanup };
+					}
 				} else if (typeof this.setting.uiFunction === "string") {
 					executeScriptString({
 						scriptContent: this.setting.uiFunction,

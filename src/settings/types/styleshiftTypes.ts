@@ -251,7 +251,7 @@ export type Setting = (
 
 			constantCss?: string | SettingCssCallback;
 			setupFunction?: string | SettingAction;
-			uiFunction?: string | ((this: SettingByType<"custom">, frame: HTMLElement) => void);
+			uiFunction?: string | ((this: SettingByType<"custom">, frame: HTMLElement) => void | (() => void));
 			transparent?: boolean;
 
 			editable?: boolean;

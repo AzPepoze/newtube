@@ -163,23 +163,6 @@ export const colorThemeCategory: Category = {
 		},
 		{
 			type: "color",
-			id: "TimestampTextColor",
-			name: "Timestamps",
-			description: "Color for the time indicators shown on video thumbnails.",
-			value: "#ffffffff",
-			varCss: "--nt-text-timestamp",
-			constantCss: `
-                ytd-thumbnail-overlay-time-status-renderer,
-                yt-thumbnail-bottom-overlay-view-model,
-                badge-shape.ytBadgeShapeThumbnailDefault,
-                badge-shape.yt-badge-shape--thumbnail-default,
-                .ytBadgeShapeThumbnailDefault .ytBadgeShapeText {
-                    color: var(--nt-text-timestamp) !important;
-                }
-            `,
-		},
-		{
-			type: "color",
 			id: "ChannelNameColor",
 			name: "Channel Titles",
 			description: "Specifically sets the color for channel names in the video owner section.",

@@ -76,9 +76,6 @@ yt-icon.ytd-toggle-theme-compact-link-renderer {
 	border-radius: var(--nt-border-radius) !important;
 }
 
-ytd-thumbnail-overlay-time-status-renderer,
-ytd-thumbnail-overlay-bottom-panel-renderer,
-yt-thumbnail-bottom-overlay-view-model,
 ytd-thumbnail-overlay-side-panel-renderer,
 ytd-thumbnail-overlay-toggle-button-renderer,
 .iv-branding-active .branding-context-container-inner,
