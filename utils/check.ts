@@ -1,6 +1,8 @@
-import { spawn, spawnSync } from "child_process";
+import { spawn } from "child_process";
+import * as fs from "fs";
+import * as path from "path";
 import { log } from "./shared/logger";
-import { ROOT, extensionConfig, getBinaryPath } from "./shared/paths";
+import { ROOT, ensureDir, extensionConfig, getBinaryPath } from "./shared/paths";
 
 interface TaskResult {
 	description: string;
@@ -8,32 +10,71 @@ interface TaskResult {
 	success: boolean;
 }
 
-const taskResults: TaskResult[] = [];
-
-function runTaskSync(command: string, args: string[], description: string) {
-	log.info(description);
-	const startTime = Date.now();
-	const binPath = getBinaryPath(command);
-
-	const result = spawnSync(binPath, args, { stdio: "inherit", shell: true, cwd: ROOT });
-	const duration = (Date.now() - startTime) / 1000;
-
-	if (result.status !== 0) {
-		log.error(`Task failed: ${description}`);
-		taskResults.push({ description, duration, success: false });
-		process.exit(result.status || 1);
-	}
-
-	log.success(`Task complete: ${description} (${duration.toFixed(2)}s)`);
-	taskResults.push({ description, duration, success: true });
+interface Task {
+	description: string;
+	command: string;
+	args: string[];
 }
 
-async function runTaskAsync(command: string, args: string[], description: string): Promise<void> {
-	return new Promise((resolve, reject) => {
-		const startTime = Date.now();
-		const binPath = getBinaryPath(command);
-		const child = spawn(binPath, args, { shell: true, cwd: ROOT });
+const CACHE_DIR = path.join(ROOT, "node_modules", ".cache");
+const PRETTIER_CACHE = path.join(CACHE_DIR, "prettier", ".prettier-cache");
+const ESLINT_CACHE = path.join(CACHE_DIR, "eslint", ".eslintcache");
+const TSGO_BUILD_INFO = path.join(CACHE_DIR, "tsgo", "tsconfig.tsbuildinfo");
+const TSC_BUILD_INFO = path.join(CACHE_DIR, "tsc", "tsconfig.tsbuildinfo");
 
+const hasTsgo = fs.existsSync(path.join(ROOT, "node_modules", ".bin", "tsgo"));
+
+const taskResults: TaskResult[] = [];
+
+function prettierTask(fix: boolean): Task {
+	return {
+		description: fix ? "Prettier - Auto-formatting code" : "Prettier - Formatting validation",
+		command: getBinaryPath("prettier"),
+		args: [fix ? "--write" : "--check", "--cache", "--cache-location", PRETTIER_CACHE, "--log-level", "warn", "."],
+	};
+}
+
+function eslintTask(fix: boolean): Task {
+	return {
+		description: fix ? "ESLint - Auto-fixing issues" : "ESLint - Final validation",
+		command: getBinaryPath("eslint"),
+		args: [...(fix ? ["--fix"] : []), "--cache", "--cache-location", ESLINT_CACHE, "src", "utils"],
+	};
+}
+
+function svelteCheckTask(): Task {
+	const args = ["--tsconfig", "./tsconfig.json", "--compiler-warnings", "css_unused_selector:error", "--incremental"];
+	if (hasTsgo) args.push("--tsgo");
+
+	return {
+		description: "Svelte-Check - Verifying types & Svelte logic",
+		command: getBinaryPath("svelte-check"),
+		args,
+	};
+}
+
+function typeScriptTask(): Task {
+	// tsgo (native TypeScript) is several times faster than tsc for the same diagnostics.
+	const command = getBinaryPath(hasTsgo ? "tsgo" : "tsc");
+	return {
+		description: "TypeScript - Checking for unused variables and parameters",
+		command,
+		args: [
+			"--noEmit",
+			"--noUnusedLocals",
+			"--noUnusedParameters",
+			"--incremental",
+			"--tsBuildInfoFile",
+			hasTsgo ? TSGO_BUILD_INFO : TSC_BUILD_INFO,
+		],
+	};
+}
+
+function runTask(task: Task): Promise<boolean> {
+	const startTime = Date.now();
+
+	return new Promise((resolve) => {
+		const child = spawn(task.command, task.args, { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
 		let output = "";
 
 		child.stdout?.on("data", (data) => {
@@ -46,25 +87,35 @@ async function runTaskAsync(command: string, args: string[], description: string
 
 		child.on("close", (code) => {
 			const duration = (Date.now() - startTime) / 1000;
-			console.log(`\n--- ${description} ---`);
-			process.stdout.write(output);
 
-			if (code !== 0) {
-				log.error(`Task failed: ${description} (Exit code: ${code})`);
-				taskResults.push({ description, duration, success: false });
-				reject(new Error(`Task failed: ${description}`));
+			if (output.trim()) {
+				console.log(`\n--- ${task.description} ---`);
+				process.stdout.write(output);
+			}
+
+			if (code === 0) {
+				log.success(`Task complete: ${task.description} (${duration.toFixed(2)}s)`);
+				taskResults.push({ description: task.description, duration, success: true });
+				resolve(true);
 			} else {
-				log.success(`Task complete: ${description} (${duration.toFixed(2)}s)`);
-				taskResults.push({ description, duration, success: true });
-				resolve();
+				log.error(`Task failed: ${task.description} (Exit code: ${code})`);
+				taskResults.push({ description: task.description, duration, success: false });
+				resolve(false);
 			}
 		});
 
 		child.on("error", (err) => {
-			log.error(`Failed to start task: ${description}`);
-			reject(err);
+			const duration = (Date.now() - startTime) / 1000;
+			log.error(`Failed to start task: ${task.description}`, err);
+			taskResults.push({ description: task.description, duration, success: false });
+			resolve(false);
 		});
 	});
+}
+
+async function runTasks(tasks: Task[]): Promise<boolean> {
+	const results = await Promise.all(tasks.map(runTask));
+	return results.every(Boolean);
 }
 
 function printSummary() {
@@ -91,48 +142,40 @@ async function runCheck() {
 	const shouldRunEslint = !hasFilters || args.includes("--eslint");
 	const shouldRunPrettier = !hasFilters || args.includes("--prettier");
 
+	ensureDir(path.dirname(PRETTIER_CACHE));
+	ensureDir(path.dirname(ESLINT_CACHE));
+	ensureDir(path.dirname(TSGO_BUILD_INFO));
+	ensureDir(path.dirname(TSC_BUILD_INFO));
+
+	if (!hasTsgo) {
+		log.warn("tsgo not installed - falling back to tsc (run: bun install)");
+	}
+
 	const startTime = Date.now();
 
+	// One parallel pass: auto-fix and checks run together. When fixing, a tool appears once in fix mode.
+	const tasks: Task[] = [];
+
+	if (shouldRunPrettier || shouldRunFix) tasks.push(prettierTask(shouldRunFix));
+	if (shouldRunEslint || shouldRunFix) tasks.push(eslintTask(shouldRunFix));
+	if (shouldRunSvelte) tasks.push(svelteCheckTask());
+	if (shouldRunTsc) tasks.push(typeScriptTask());
+
+	if (tasks.length > 0) {
+		log.info(`Starting ${tasks.length} checks in parallel...`);
+		if (!(await runTasks(tasks))) {
+			printSummary();
+			process.exit(1);
+		}
+	}
+
+	// Cached re-check after fixing catches anything the concurrent fix passes may have clobbered.
 	if (shouldRunFix) {
-		runTaskSync("prettier", ["--write", "."], "Prettier - Auto-formatting code");
-		runTaskSync("eslint", ["--fix", "src", "utils"], "ESLint - Auto-fixing issues");
-	}
+		const verifyTasks: Task[] = [];
+		if (shouldRunPrettier) verifyTasks.push(prettierTask(false));
+		if (shouldRunEslint) verifyTasks.push(eslintTask(false));
 
-	const parallelTasks: Promise<void>[] = [];
-
-	if (shouldRunSvelte) {
-		parallelTasks.push(
-			runTaskAsync(
-				"svelte-check",
-				["--tsconfig", "./tsconfig.json", "--compiler-warnings", "css_unused_selector:error"],
-				"Svelte-Check - Verifying types & Svelte logic",
-			),
-		);
-	}
-
-	if (shouldRunTsc) {
-		parallelTasks.push(
-			runTaskAsync(
-				"tsc",
-				["--noEmit", "--noUnusedLocals", "--noUnusedParameters"],
-				"TypeScript - Checking for unused variables and parameters",
-			),
-		);
-	}
-
-	if (shouldRunEslint) {
-		parallelTasks.push(runTaskAsync("eslint", ["src", "utils"], "ESLint - Final validation"));
-	}
-
-	if (shouldRunPrettier) {
-		parallelTasks.push(runTaskAsync("prettier", ["--check", "."], "Prettier - Formatting validation"));
-	}
-
-	if (parallelTasks.length > 0) {
-		log.info(`Starting ${parallelTasks.length} parallel checks...`);
-		try {
-			await Promise.all(parallelTasks);
-		} catch (_error) {
+		if (verifyTasks.length > 0 && !(await runTasks(verifyTasks))) {
 			printSummary();
 			process.exit(1);
 		}

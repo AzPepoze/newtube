@@ -9,6 +9,7 @@
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"outDir": "./dist",
+		"rootDir": ".",
 		"types": ["chrome", "node"],
 		"lib": ["es2022", "dom"],
 		"verbatimModuleSyntax": true,
