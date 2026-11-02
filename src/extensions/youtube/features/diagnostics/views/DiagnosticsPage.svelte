@@ -35,7 +35,11 @@
 		isDragging = true;
 	}
 
-	function handleDragLeave(): void {
+	/** Ignores leaves into the zone's own children so dragging over them does not flicker. */
+	function handleDragLeave(event: DragEvent): void {
+		const zone = event.currentTarget as HTMLElement | null;
+		const next = event.relatedTarget as Node | null;
+		if (zone && next && zone.contains(next)) return;
 		isDragging = false;
 	}
 
@@ -45,25 +49,23 @@
 	}
 </script>
 
-<main class="page">
-	<header class="header">
-		<h1 class="title">StyleShift diagnostics</h1>
-		{#if viewer.report}
+<main class="page" class:empty={!viewer.report}>
+	{#if viewer.report}
+		{@const report = viewer.report}
+		<header class="header">
+			<h1 class="title">StyleShift diagnostics</h1>
 			<div class="actions">
 				<button class="button" type="button" onclick={() => viewer.copyReportJson()}>Copy JSON</button>
 				<button class="button" type="button" onclick={() => viewer.saveReportFile()}>Save file</button>
 				<button class="button" type="button" onclick={() => viewer.openInSandbox()}>Open in sandbox</button>
 				<button class="button ghost" type="button" onclick={() => viewer.clearReport()}>Load another</button>
 			</div>
+		</header>
+
+		{#if viewer.notice}
+			<p class="notice">{viewer.notice}</p>
 		{/if}
-	</header>
 
-	{#if viewer.notice}
-		<p class="notice">{viewer.notice}</p>
-	{/if}
-
-	{#if viewer.report}
-		{@const report = viewer.report}
 		<section class="summary">
 			<div>
 				<span class="label">Report version</span>
@@ -110,31 +112,47 @@
 			{/if}
 		</div>
 	{:else}
-		<section class="intro">
-			<p>Paste a report JSON or drop a .json file. Nothing is uploaded. The page only reads the text you give it.</p>
+		<section class="intake">
+			<div class="hero">
+				<h1 class="title">StyleShift diagnostics</h1>
 
-			<label class="field">
-				<span class="label">Report JSON</span>
-				<textarea bind:value={pastedText} rows="8" spellcheck="false" placeholder="Paste the report here"></textarea>
-			</label>
-			<button class="button" type="button" onclick={showPastedText} disabled={!pastedText.trim()}>Show report</button>
+				<div class="card">
+					<label class="field-head" for="report-json">
+						<span class="label">Report JSON</span>
+					</label>
 
-			<div
-				class="drop"
-				class:dragging={isDragging}
-				role="region"
-				aria-label="Drop a report file"
-				ondragover={handleDragOver}
-				ondragleave={handleDragLeave}
-				ondrop={handleDrop}
-			>
-				Drop a .json report here
+					<textarea
+						id="report-json"
+						bind:value={pastedText}
+						rows="6"
+						spellcheck="false"
+						placeholder="Paste the report here"
+						aria-describedby={viewer.errorMessage ? "report-error" : undefined}></textarea>
+
+					{#if viewer.errorMessage}
+						<p class="error" id="report-error" role="alert">{viewer.errorMessage}</p>
+					{/if}
+
+					<button class="button" type="button" onclick={showPastedText} disabled={!pastedText.trim()}>
+						Show report
+					</button>
+
+					<div class="divider"><span>or</span></div>
+
+					<div
+						class="drop"
+						class:dragging={isDragging}
+						role="region"
+						aria-label="Drop a report file"
+						ondragover={handleDragOver}
+						ondragleave={handleDragLeave}
+						ondrop={handleDrop}
+					>
+						Drop a .json report here
+					</div>
+				</div>
 			</div>
 		</section>
-	{/if}
-
-	{#if viewer.errorMessage}
-		<p class="error" role="alert">{viewer.errorMessage}</p>
 	{/if}
 </main>
 
@@ -155,6 +173,12 @@
 		gap: 14px;
 		min-height: 100vh;
 		font-family: system-ui, sans-serif;
+	}
+
+	.page.empty {
+		max-width: none;
+		padding: 0;
+		gap: 0;
 	}
 
 	.header {
@@ -259,53 +283,218 @@
 		min-width: 0;
 	}
 
-	.intro {
+	.intake {
+		box-sizing: border-box;
 		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		max-width: 720px;
+		flex: 1;
+		min-height: 100vh;
+		padding: 40px 20px;
 	}
 
-	.intro p {
-		margin: 0;
-		color: var(--font-color-dim);
-	}
-
-	.field {
+	.hero {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		align-items: center;
+		width: 100%;
+		max-width: 620px;
+		margin: auto;
+		text-align: center;
+	}
+
+	.hero .title {
+		margin-bottom: 22px;
+		font-size: 28px;
+		letter-spacing: -0.01em;
+	}
+
+	.card {
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		padding: 20px;
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		background: var(--bg-surface);
+		box-shadow: 0 24px 60px var(--shadow-color);
+		text-align: left;
+	}
+
+	.field-head {
+		display: flex;
+		margin-bottom: 8px;
+	}
+
+	.card .label {
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 
 	textarea {
 		box-sizing: border-box;
 		width: 100%;
-		padding: 10px;
+		min-height: 128px;
+		padding: 12px 14px;
 		border: 1px solid var(--border-color);
-		border-radius: 8px;
+		border-radius: 12px;
 		background: var(--bg-input);
 		color: var(--font-color);
 		font:
-			13px ui-monospace,
+			13px/1.5 ui-monospace,
+			SFMono-Regular,
+			Menlo,
 			monospace;
 		resize: vertical;
+		transition:
+			border-color 120ms ease,
+			box-shadow 120ms ease;
+		white-space: pre-wrap !important;
+	}
+
+	textarea::placeholder {
+		color: var(--font-color-dim);
+	}
+
+	textarea:focus {
+		outline: none;
+		border-color: var(--theme-0);
+		box-shadow: 0 0 0 3px var(--theme-0-20);
+	}
+
+	.card .error {
+		margin: 8px 0 0;
+		color: var(--theme-error);
+		font-size: 13px;
+	}
+
+	.card .button {
+		margin-top: 14px;
+	}
+
+	.divider {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 16px 0;
+		color: var(--font-color-dim);
+		font-size: 11px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.divider::before,
+	.divider::after {
+		content: "";
+		flex: 1;
+		height: 1px;
+		background: var(--border-color);
 	}
 
 	.drop {
-		padding: 28px 16px;
-		border: 2px dashed var(--border-color);
-		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		box-sizing: border-box;
+		width: 100%;
+		padding: 18px 16px;
+		border: 1.5px dashed var(--border-strong);
+		border-radius: 12px;
+		background: transparent;
 		color: var(--font-color-dim);
-		text-align: center;
+		font: inherit;
+		font-size: 13px;
+		cursor: pointer;
+		transition:
+			border-color 120ms ease,
+			background 120ms ease,
+			color 120ms ease;
+	}
+
+	.drop:hover {
+		border-color: var(--theme-0-50);
+		background: var(--theme-0-10);
+		color: var(--font-color);
 	}
 
 	.drop.dragging {
 		border-color: var(--theme-0);
-		background: var(--theme-0-10);
+		background: var(--theme-0-20);
+		color: var(--font-color);
 	}
 
-	.error {
-		margin: 0;
-		color: var(--theme-error);
+	.drop:focus-visible {
+		outline: none;
+		border-color: var(--theme-0);
+		box-shadow: 0 0 0 3px var(--theme-0-20);
+	}
+
+	@media (max-width: 520px) {
+		.intake {
+			padding: 24px 14px;
+		}
+
+		.card {
+			padding: 16px;
+		}
+
+		.hero .title {
+			font-size: 24px;
+		}
+	}
+
+	@media (max-height: 640px) {
+		.intake {
+			padding: 24px 20px;
+		}
+
+		.hero .title {
+			margin-bottom: 16px;
+			font-size: 24px;
+		}
+
+		textarea {
+			min-height: 104px;
+		}
+	}
+
+	/* Keeps the whole form on screen in short windows, like a half-height browser. */
+	@media (max-height: 560px) {
+		.intake {
+			padding: 14px 20px;
+		}
+
+		.hero .title {
+			margin-bottom: 12px;
+			font-size: 22px;
+		}
+
+		.card {
+			padding: 14px;
+		}
+
+		.field-head {
+			margin-bottom: 6px;
+		}
+
+		textarea {
+			height: 76px;
+			min-height: 76px;
+			padding: 10px 12px;
+		}
+
+		.card .button {
+			margin-top: 10px;
+		}
+
+		.divider {
+			margin: 10px 0;
+		}
+
+		.drop {
+			padding: 12px 14px;
+		}
 	}
 </style>
