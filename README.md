@@ -51,20 +51,6 @@
 
 ---
 
-# Table of Contents
-
-- [Install the Extension](#install-the-extension)
-  - [Browser store](#browser-store)
-  - [Releases](#releases)
-- [Statistics](#statistics)
-  - [Chrome Web Store Statistics](#chrome-web-store-statistics)
-  - [Firefox Add-on Statistics](#firefox-add-on-statistics)
-- [Prerequisites](#prerequisites)
-- [Build from Source](#build-from-source)
-- [Development](#development)
-- [Stars](#stars)
-
----
 
 # Install the Extension
 
