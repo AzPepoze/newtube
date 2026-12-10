@@ -4,7 +4,17 @@ import { connectChromium, launchChromium } from "./chromium";
 import { connectFirefox, launchFirefox } from "./firefox";
 import { type Driver, sleep } from "./driver";
 import { type BrowserName, PORTS } from "./launch-shared";
-import { SCENARIOS, SHOTS_DIR, YOUTUBE_URL, type ScenarioName, expect } from "./scenarios";
+import { getUserSetting, setUserSetting } from "./storage";
+import {
+	SCENARIOS,
+	SHOTS_DIR,
+	STABLE_VIDEO_URL,
+	YOUTUBE_URL,
+	type ScenarioName,
+	expect,
+	openSettings,
+	watchVideo,
+} from "./scenarios";
 
 export interface CliOptions {
 	command: string | undefined;
@@ -16,6 +26,13 @@ export interface CliOptions {
 }
 
 const BROWSERS: BrowserName[] = ["chromium", "firefox"];
+const STEP_SEPARATOR = "then";
+const SESSION_STEPS = ["set", "get", "open-settings", "watch", "wait"] as const;
+type SessionStep = (typeof SESSION_STEPS)[number];
+
+// ============================
+// Parsing
+// ============================
 
 /** Parses `<command> [positional...] [--browser x] [--url x] [--out x]`. Throws on unknown browsers. */
 export function parseArgs(argv: string[]): CliOptions {
@@ -48,6 +65,72 @@ export function parseArgs(argv: string[]): CliOptions {
 	return options;
 }
 
+/**
+ * Splits session words on the word `then` into steps, e.g.
+ * `set EnableControlPanelAutohide false then watch URL then wait 2000` gives three steps.
+ */
+export function splitSteps(words: string[]): string[][] {
+	const steps: string[][] = [[]];
+	for (const word of words) {
+		if (word === STEP_SEPARATOR) steps.push([]);
+		else steps.at(-1)!.push(word);
+	}
+	expect(
+		steps.every((step) => step.length > 0),
+		`every "${STEP_SEPARATOR}" needs a step on both sides`,
+	);
+	return steps;
+}
+
+function parseJsonValue(raw: string): unknown {
+	try {
+		return JSON.parse(raw);
+	} catch {
+		throw new Error(`"${raw}" is not valid JSON. Use a value like true, false, 42 or "text".`);
+	}
+}
+
+function isSessionStep(name: string | undefined): name is SessionStep {
+	return SESSION_STEPS.includes(name as SessionStep);
+}
+
+// ============================
+// Session steps
+// ============================
+
+async function runStep(driver: Driver, words: string[]): Promise<void> {
+	const [name, ...args] = words;
+	if (name === "set") {
+		const [settingId, rawValue] = args;
+		expect(settingId && rawValue !== undefined, "usage: set <settingId> <jsonValue>");
+		const value = parseJsonValue(rawValue);
+		await setUserSetting(driver, settingId, value);
+		console.log(`set ${settingId} = ${JSON.stringify(value)} (page reloaded)`);
+	} else if (name === "get") {
+		expect(args[0], "usage: get <settingId>");
+		const value = await getUserSetting(driver, args[0]);
+		console.log(`${args[0]} = ${JSON.stringify(value)}`);
+	} else if (name === "open-settings") {
+		await openSettings(driver);
+		console.log("settings window open");
+	} else if (name === "watch") {
+		expect(args[0], "usage: watch <videoUrl>");
+		await watchVideo(driver, args[0]);
+		console.log(`watching ${args[0]}`);
+	} else if (name === "wait") {
+		const ms = Number(args[0]);
+		expect(args[0] !== undefined && Number.isFinite(ms) && ms >= 0, "usage: wait <ms>");
+		await sleep(ms);
+		console.log(`waited ${ms}ms`);
+	} else {
+		throw new Error(`Unknown step "${name}". Use one of: ${SESSION_STEPS.join(", ")}.`);
+	}
+}
+
+// ============================
+// Browser sessions
+// ============================
+
 async function withBrowser<T>(browser: BrowserName, run: (driver: Driver) => Promise<T>): Promise<T> {
 	const stop = browser === "chromium" ? await launchChromium() : await launchFirefox();
 	const driver = browser === "chromium" ? await connectChromium() : await connectFirefox();
@@ -57,6 +140,64 @@ async function withBrowser<T>(browser: BrowserName, run: (driver: Driver) => Pro
 		await driver.close().catch(() => {});
 		await stop();
 	}
+}
+
+interface ScenarioResult {
+	name: ScenarioName;
+	ok: boolean;
+	seconds: number;
+	error?: string;
+}
+
+/** Runs every scenario in its own fresh browser, so first-run scenarios always see a clean profile. */
+async function runAllScenarios(browser: BrowserName): Promise<number> {
+	const results: ScenarioResult[] = [];
+	const started = performance.now();
+	for (const name of Object.keys(SCENARIOS) as ScenarioName[]) {
+		const scenarioStart = performance.now();
+		try {
+			await withBrowser(browser, (driver) => SCENARIOS[name](driver));
+			results.push({ name, ok: true, seconds: (performance.now() - scenarioStart) / 1000 });
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			results.push({ name, ok: false, seconds: (performance.now() - scenarioStart) / 1000, error: message });
+		}
+	}
+	const total = (performance.now() - started) / 1000;
+
+	console.log(`\nscenario summary on ${browser}`);
+	for (const result of results) {
+		const status = result.ok ? "PASS" : "FAIL";
+		const reason = result.error ? `  ${result.error}` : "";
+		console.log(`  ${status}  ${result.name.padEnd(14)} ${result.seconds.toFixed(1)}s${reason}`);
+	}
+	const failed = results.filter((result) => !result.ok).length;
+	console.log(`${results.length - failed}/${results.length} passed, total ${total.toFixed(1)}s`);
+	return failed > 0 ? 1 : 0;
+}
+
+// ============================
+// Entry point
+// ============================
+
+function usageText(): string {
+	return [
+		"Usage:",
+		"  bun run browser shot [--browser chromium|firefox] [--url URL] [--out FILE]",
+		'  bun run browser eval "<js>" [--browser ...] [--url URL]',
+		"  bun run browser scenario <name>|all [--browser ...]",
+		"  bun run browser <step> [args] [then <step> [args] ...] [--browser ...]",
+		"",
+		"Scenarios: " + Object.keys(SCENARIOS).join(", ") + ", all",
+		"Steps (run in one browser session, joined with 'then'):",
+		"  set <settingId> <jsonValue>   write a setting into extension storage, then reload",
+		"  get <settingId>               print a setting from extension storage",
+		"  open-settings                 open YouTube home and the StyleShift settings window",
+		"  watch <videoUrl>              open a watch page and wait for its player",
+		"  wait <ms>                     pause",
+		"Example: bun run browser set EnableControlPanelAutohide false then watch " + STABLE_VIDEO_URL,
+		`Ports: chromium ${PORTS.chromium}, firefox ${PORTS.firefox}. Build first with bun run build.`,
+	].join("\n");
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -90,33 +231,39 @@ async function main(argv: string[]): Promise<number> {
 	}
 
 	if (command === "scenario") {
-		const name = positional[0] as ScenarioName;
-		if (!(name in SCENARIOS))
-			throw new Error(`Unknown scenario "${name}". Use one of: ${Object.keys(SCENARIOS).join(", ")}.`);
-		const files = await withBrowser(browser, (driver) => SCENARIOS[name](driver));
+		const name = positional[0];
+		if (name === "all") return runAllScenarios(browser);
+		if (!name || !(name in SCENARIOS))
+			throw new Error(`Unknown scenario "${name}". Use one of: ${Object.keys(SCENARIOS).join(", ")}, all.`);
+		const files = await withBrowser(browser, (driver) => SCENARIOS[name as ScenarioName](driver));
 		console.log(
 			`scenario ${name} passed on ${browser}. Screenshots: ${files.map((f) => path.join(SHOTS_DIR, f)).join(", ")}`,
 		);
 		return 0;
 	}
 
-	console.log(
-		[
-			"Usage:",
-			"  bun .agents/browser/cli.ts shot [--browser chromium|firefox] [--url URL] [--out FILE]",
-			'  bun .agents/browser/cli.ts eval "<js>" [--browser ...] [--url URL]',
-			"  bun .agents/browser/cli.ts scenario home|welcome|themes|dialog [--browser ...]",
-			`Ports: chromium ${PORTS.chromium}, firefox ${PORTS.firefox}. Build first with bun run build.`,
-		].join("\n"),
-	);
+	if (isSessionStep(command)) {
+		const steps = splitSteps([command, ...positional]);
+		await withBrowser(browser, async (driver) => {
+			for (const step of steps) await runStep(driver, step);
+		});
+		return 0;
+	}
+
+	console.log(usageText());
 	return command ? 1 : 0;
 }
 
 if (import.meta.main) {
+	const started = performance.now();
 	main(process.argv.slice(2))
-		.then((code) => process.exit(code))
+		.then((code) => {
+			console.log(`elapsed ${((performance.now() - started) / 1000).toFixed(1)}s`);
+			process.exit(code);
+		})
 		.catch((error) => {
 			console.error(`✘ ${error instanceof Error ? error.message : error}`);
+			console.log(`elapsed ${((performance.now() - started) / 1000).toFixed(1)}s`);
 			process.exit(1);
 		});
 }

@@ -4,6 +4,10 @@ export interface Driver {
 	evaluate<T = unknown>(expression: string): Promise<T>;
 	setViewport(width: number, height: number): Promise<void>;
 	screenshot(path: string): Promise<void>;
+	/** Reloads the page and waits until it has loaded. */
+	reload(): Promise<void>;
+	/** Runs an async expression in the extension's background worker and returns its value. Throws on browsers without access. */
+	extensionEvaluate<T = unknown>(expression: string): Promise<T>;
 	close(): Promise<void>;
 }
 
