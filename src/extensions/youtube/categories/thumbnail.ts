@@ -200,6 +200,18 @@ export const thumbnailCategory: Category = {
 					justify-content: center !important;
 				}
 
+				ytd-thumbnail-overlay-time-status-renderer,
+				ytd-thumbnail-overlay-time-status-renderer badge-shape {
+					justify-content: center !important;
+					text-align: center !important;
+				}
+
+				ytd-thumbnail-overlay-time-status-renderer > div {
+					display: flex !important;
+					justify-content: center !important;
+					margin-left: 0 !important;
+				}
+
 				ytd-thumbnail-overlay-time-status-renderer {
 					left: 50% !important;
 					transform: translateX(-50%) !important;
