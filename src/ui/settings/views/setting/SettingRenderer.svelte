@@ -38,6 +38,10 @@
 	} = $props();
 
 	const controller = $derived(new SettingRendererController(setting));
+	$effect(() => {
+		const current = controller;
+		return () => current.destroy();
+	});
 	const HIDE_DURATION_MS = 250;
 	let domNode = $state<HTMLElement | null>(null);
 	// Stays mounted while the hide animation plays, so the setting can collapse first.
@@ -113,7 +117,6 @@
 	const isLocked = $derived(setting.lock?.condition ?? false);
 
 	onDestroy(() => {
-		controller.destroy();
 		if (setting.id) unregisterSettingUi(setting.id);
 	});
 </script>

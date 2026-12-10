@@ -111,11 +111,11 @@ export const thumbnailCategory: Category = {
 			constantCss: `
 				${THUMBNAIL_TIME_BADGE_SELECTOR} {
 					box-sizing: border-box !important;
-					height: var(--nt-timestamp-height, 20px) !important;
+					height: max(var(--nt-timestamp-height, 20px), 14px) !important;
 					min-height: 0 !important;
 					padding-top: 0 !important;
 					padding-bottom: 0 !important;
-					line-height: var(--nt-timestamp-height, 20px) !important;
+					line-height: max(var(--nt-timestamp-height, 20px), 14px) !important;
 				}
 			`,
 		},

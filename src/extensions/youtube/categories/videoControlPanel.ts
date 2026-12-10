@@ -188,7 +188,7 @@ export const videoControlPanelCategory: Category = {
 				.ytp-time-separator,
 				.ytp-time-duration
 				 {
-					color: var(--nt-control-panel-icon-color) !important;
+					color: var(--nt-control-panel-icon-color, #ffffffff) !important;
 				}
 				
 				div.ytp-chrome-controls path
