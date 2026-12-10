@@ -1,6 +1,6 @@
 # NewTube
 
-MV3 browser extension that customizes YouTube (also published as "StyleShift"). TypeScript + Svelte 5, built with esbuild via bun scripts in `utils/`. Build, test and browser-harness usage: `docs/testing.md`.
+MV3 browser extension that customizes YouTube (also published as "StyleShift"). TypeScript + Svelte 5, built with esbuild via bun scripts in `utils/`. Build, test and browser-test usage: `CONTRIBUTING.md`.
 
 ## Rules
 
@@ -21,7 +21,7 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 - **Persisted settings:** setting `id`s are stored by users and themes; never rename one. Retired or moved ids go through `src/settings/migrations.ts`. Legacy fields `Selector`, `Highlight_color`, `setup_` are rejected (`persistedSettings.ts`); don't reintroduce them.
 - **Tutorial:** steps are data-driven; gate on step fields (`spotlight: false`, `hasSpotlight()`), never on hardcoded step ids.
 - **Layout:** Svelte views go in a `views/` subfolder; logic stays at the area root. Color tokens in `src/styles/variables.scss`. `out/` is build output; don't edit.
-- **Docs:** `docs/` is for humans only; other agent material (skills, notes) lives in `.agents/`; this file stays at the root, where tools read it. `*.md` is gitignored except README, CONTRIBUTING, AGENTS, `docs/**`, `.agents/**`; add a `!` exception for any other doc.
+- **Docs:** Human docs are `README.md` and `CONTRIBUTING.md`; other agent material (skills, notes) lives in `.agents/`; this file stays at the root, where tools read it. `*.md` is gitignored except README, CONTRIBUTING, AGENTS, `.agents/**`; add a `!` exception for any other doc.
 
 ## Store API (verified; check the real backend before store code)
 
