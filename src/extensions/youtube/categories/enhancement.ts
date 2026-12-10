@@ -24,11 +24,11 @@ export const enhancementCategory: Category = {
 				"Swaps the positions of the video player and the sidebar (recommendations/chat). Moves the sidebar to the left and the video to the right.",
 			value: false,
 			enableCss: `
-                ytd-watch-flexy:not([fullscreen]) #columns {
+                ytd-watch-flexy:not([fullscreen]):not([is-single-column]) #columns {
                     display: flex !important;
                     flex-direction: row-reverse !important;
                 }
-                ytd-watch-flexy:not([fullscreen]) #primary.ytd-watch-flexy {
+                ytd-watch-flexy:not([fullscreen]):not([is-single-column]) #primary.ytd-watch-flexy {
                     margin-right: 0 !important;
                     margin-left: 24px !important;
                 }
@@ -41,12 +41,12 @@ export const enhancementCategory: Category = {
 			description: "Allows you to scroll through the sidebar and video player independently.",
 			value: false,
 			enableCss: `
-                ytd-watch-flexy #columns {
+                ytd-watch-flexy:not([is-single-column]) #columns {
                     height: calc(100vh - 56px) !important;
                     overflow: hidden !important;
                 }
 
-                ${primaryContainer} {
+                ytd-watch-flexy:not([is-single-column]) #primary.ytd-watch-flexy {
                     height: 100% !important;
                     overflow-y: auto !important;
                     padding-right: 10px !important;
@@ -54,7 +54,7 @@ export const enhancementCategory: Category = {
 					transform: translateZ(0);
                 }
 
-                ${secondaryContainer} {
+                ytd-watch-flexy:not([is-single-column]) #secondary.ytd-watch-flexy {
                     height: 100% !important;
                     overflow-y: auto !important;
                     scrollbar-width: thin;
