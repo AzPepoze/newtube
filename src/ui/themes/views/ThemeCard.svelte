@@ -632,7 +632,6 @@
 			justify-content: center;
 			gap: 6px;
 			background: rgba(0, 0, 0, 0.45);
-			backdrop-filter: blur(2px);
 			color: #ffffff;
 			font-size: 14px;
 			font-weight: 600;
