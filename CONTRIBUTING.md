@@ -43,19 +43,32 @@ Run these before you open a pull request. CI runs the same steps.
 
 ### Browser tests
 
-`utils/browser/` drives the built extension in headless Chromium or Firefox on real YouTube. Build first with `bun run build`. It needs `/usr/bin/chromium` (or `CHROMIUM_BIN`) and `/usr/bin/firefox` (or `FIREFOX_BIN`), and free ports `9222` and `9223`.
+`utils/browser/` drives the built extension in headless Chromium or Firefox on real YouTube. Build first with `bun run build`. It needs `/usr/bin/chromium` (or `CHROMIUM_BIN`) and `/usr/bin/firefox` (or `FIREFOX_BIN`). Each browser gets a free debug port, so runs do not clash. `--port N` sets one yourself.
+
+Fast loop, one browser for many commands:
+
+1. Start a browser once: `bun run browser start` (add `--browser firefox` for Firefox). It prints the session: port, pid and profile.
+2. Run commands. Each one attaches to the running browser instead of launching a new one, so a command takes about a second: `bun run browser eval "document.title"`.
+3. Batch settings: `bun run browser cases '[{"EnableControlPanelAutohide":true},{"EnableControlPanelAutohide":false}]' then measure "document.readyState"`. It applies each case (one reload each) and prints one JSON row per case.
+4. Check the state with `bun run browser status`. It lists each session and whether it is `live` or `idle`.
+5. Stop when done: `bun run browser stop`. It closes every session and deletes its profile.
+
+A session shuts itself down when no command has used it for 30 minutes. The next command notices and drops it.
 
 ```bash
 bun run test:e2e                            # every scenario, exits 1 on any failure
-bun run browser scenario timestamp          # one scenario
+bun run browser scenario timestamp          # one scenario, always in its own fresh browser
 bun run browser shot --browser firefox      # screenshot of YouTube home
 bun run browser eval "document.title"       # run page JS, print the result
 bun run browser set EnableControlPanelAutohide false then watch "<video url>" then wait 3000
+bun run browser set-many '{"EnableControlPanelAutohide":false,"EnableControlPanelBlur":true}'
 ```
 
-- Steps (`set`, `get`, `open-settings`, `watch`, `wait`, `eval`, `shot`) run in one session when joined with `then`, so you can change a setting and then check the page. Start the chain with `open-settings` or `watch` so a YouTube page is loaded. `set` and `get` work on Chromium only.
-- Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `all`.
-- Each run uses a fresh profile. Screenshots go to `out/shots/`.
+- Without a session, each command launches its own browser on a free port and closes it. Its profile is fresh.
+- Steps (`set`, `set-many`, `get`, `open-settings`, `watch`, `wait`, `eval`, `shot`, `cases`, `measure`) run in one browser when joined with `then`. Start the chain with `open-settings` or `watch` so a YouTube page is loaded. `set`, `set-many`, `get` and `cases` work on Chromium only.
+- `measure "<js>"` (or `measure --file <path>`) prints one JSON row. After `cases`, it prints one row per case with `case`, `settings`, `value` and `ms`.
+- Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `all`. Scenarios always launch their own fresh browser, because `welcome` needs a first run.
+- Screenshots go to `out/shots/`. The session file is `out/browser-session.json`.
 - To add a scenario, add an async function to `utils/browser/scenarios.ts` (use `expect`, `waitFor`, `setUserSetting`) and list it in `SCENARIOS`.
 
 ---

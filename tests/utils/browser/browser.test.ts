@@ -1,7 +1,7 @@
 // @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
 import { clickTextScript, hasTextScript, waitFor } from "../../../utils/browser/driver";
-import { parseArgs } from "../../../utils/browser/cli";
+import { parseArgs, parseCases, parseSettingsObject, splitSteps } from "../../../utils/browser/cli";
 
 describe("parseArgs", () => {
 	test("defaults to Chromium and the YouTube home page", () => {
@@ -42,6 +42,38 @@ describe("parseArgs", () => {
 
 	test("rejects a flag without a value", () => {
 		expect(() => parseArgs(["shot", "--out"])).toThrow("--out needs a value");
+	});
+});
+
+describe("parseArgs for sessions", () => {
+	test("reads --port as a number", () => {
+		expect(parseArgs(["start", "--port", "9333"]).port).toBe(9333);
+		expect(parseArgs(["start"]).port).toBeUndefined();
+	});
+
+	test("rejects a port outside 1 to 65535", () => {
+		expect(() => parseArgs(["start", "--port", "70000"])).toThrow("--port needs a number from 1 to 65535");
+		expect(() => parseArgs(["start", "--port", "abc"])).toThrow("--port needs a number");
+	});
+});
+
+describe("set-many and cases parsing", () => {
+	test("parseSettingsObject accepts an object and rejects a list", () => {
+		expect(parseSettingsObject('{"A":true}', "usage")).toEqual({ A: true });
+		expect(() => parseSettingsObject("[1]", "usage")).toThrow("usage needs a JSON object");
+	});
+
+	test("parseCases accepts a non-empty list of objects", () => {
+		expect(parseCases('[{"A":true},{"A":false}]')).toEqual([{ A: true }, { A: false }]);
+		expect(() => parseCases("[]")).toThrow("usage: cases");
+		expect(() => parseCases('[{"A":1}, 2]')).toThrow("every case must be a JSON object");
+	});
+
+	test("cases then measure splits into two steps", () => {
+		expect(splitSteps(["cases", '[{"A":1}]', "then", "measure", "document.title"])).toEqual([
+			["cases", '[{"A":1}]'],
+			["measure", "document.title"],
+		]);
 	});
 });
 
