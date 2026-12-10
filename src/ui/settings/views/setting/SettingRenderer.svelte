@@ -5,7 +5,6 @@
 	import { fade } from "svelte/transition";
 	import { sleep } from "@/core/shared/utilities";
 	import { addDrag, addDropTarget } from "@ui/settings/reorder";
-	import type { FoldHeaderState } from "@ui/settings/settingFolds";
 	import { SETTINGS_SEARCH_QUERY } from "@ui/settings/searchContext";
 	import { registerSettingUi, unregisterSettingUi } from "@ui/settings/settingsManager";
 	import { getTextAlign } from "@ui/settings/utils";
@@ -31,17 +30,11 @@
 		category = undefined,
 		highlight = "",
 		layout = "list",
-		folded = false,
-		fold = undefined,
-		onVisibilityChange = undefined,
 	}: {
 		setting: Setting;
 		category?: Category;
 		highlight?: string;
 		layout?: "list" | "grid";
-		folded?: boolean;
-		fold?: FoldHeaderState;
-		onVisibilityChange?: (setting: Setting, visible: boolean) => void;
 	} = $props();
 
 	const controller = $derived(new SettingRendererController(setting));
@@ -50,9 +43,6 @@
 		return () => current.destroy();
 	});
 	const HIDE_DURATION_MS = 250;
-	// A folded group hides its settings through the same collapse animation as unmet requirements.
-	const isHidden = $derived(controller.isHidden || folded);
-	const isFoldHeader = $derived(fold !== undefined);
 	let domNode = $state<HTMLElement | null>(null);
 	// Stays mounted while the hide animation plays, so the setting can collapse first.
 	let isMounted = $state(false);
@@ -84,7 +74,7 @@
 	);
 
 	$effect(() => {
-		if (isHidden) {
+		if (controller.isHidden) {
 			if (untrack(() => isMounted)) untrack(() => collapseThenUnmount());
 			return;
 		}
@@ -116,7 +106,7 @@
 		isCollapsing = true;
 
 		await sleep(HIDE_DURATION_MS);
-		if (isHidden) isMounted = false;
+		if (controller.isHidden) isMounted = false;
 		else resetCollapse();
 	}
 
@@ -129,21 +119,21 @@
 		isCollapsing = true;
 		collapsedHeight = 0;
 		await tick();
-		if (!domNode || isHidden) return;
+		if (!domNode || controller.isHidden) return;
 		collapsedGap = getParentRowGap(domNode);
 		await tick();
-		if (isHidden) return;
+		if (controller.isHidden) return;
 		// Let the collapsed style paint before the target height is set, so the grow animates.
 		await nextFrame();
 		await nextFrame();
-		if (isHidden || !domNode) return;
+		if (controller.isHidden || !domNode) return;
 		// Content-box frame with padding 0 while collapsed, so scrollHeight is the content height.
 		collapsedHeight = domNode.scrollHeight;
 		isCollapsing = false;
 		isExpanding = true;
 
 		await sleep(HIDE_DURATION_MS);
-		if (!isHidden) resetCollapse();
+		if (!controller.isHidden) resetCollapse();
 	}
 
 	function dragAction(node: HTMLElement) {
@@ -160,13 +150,8 @@
 
 	const isLocked = $derived(setting.lock?.condition ?? false);
 
-	$effect(() => {
-		onVisibilityChange?.(setting, !controller.isHidden);
-	});
-
 	onDestroy(() => {
 		if (setting.id) unregisterSettingUi(setting.id);
-		onVisibilityChange?.(setting, false);
 	});
 </script>
 
@@ -189,9 +174,6 @@
 			}
 		}}
 		padding={setting.type !== "button" && setting.type !== "subText"}
-		clickable={Boolean(fold?.interactive)}
-		onClick={fold?.interactive ? fold.onToggle : undefined}
-		ariaExpanded={isFoldHeader ? fold?.open : undefined}
 		transparent={setting.type === "button" ||
 			setting.type === "subText" ||
 			setting.type === "text" ||
@@ -224,20 +206,6 @@
 					<Dropdown {setting} inline />
 				{:else if setting.type === "text"}
 					<Text html={setting.html} fontSize={setting.fontSize} {textAlign} />
-				{:else if setting.type === "subText" && fold}
-					<div class="styleshift-fold-header">
-						{#if fold.interactive}
-							<Icon name={fold.open ? "expand_more" : "chevron_right"} size={18} />
-						{/if}
-						<Text
-							text={setting.text}
-							fontSize={setting.fontSize}
-							color={setting.color}
-							{textAlign}
-							className="styleshift-setting-sub-title"
-						/>
-						<span class="styleshift-fold-count">({fold.count})</span>
-					</div>
 				{:else if setting.type === "subText"}
 					<Text
 						text={setting.text}
@@ -347,27 +315,6 @@
 			flex-direction: column;
 			align-items: stretch;
 		}
-	}
-
-	.styleshift-fold-header {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: 8px;
-		width: 100%;
-		min-width: 0;
-
-		> :global(.styleshift-text) {
-			width: auto;
-			flex: 1 1 auto;
-			min-width: 0;
-		}
-	}
-
-	.styleshift-fold-count {
-		flex: none;
-		font-size: 12px;
-		color: var(--text-disabled);
 	}
 
 	.styleshift-hover-preview-status {

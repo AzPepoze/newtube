@@ -11,7 +11,6 @@
 		onKeyDown = undefined,
 		role: roleProp = undefined,
 		tabindex: tabindexProp = undefined,
-		ariaExpanded = undefined,
 		style = "",
 		useAction = undefined,
 		className = "",
@@ -27,7 +26,6 @@
 		onKeyDown?: (event: KeyboardEvent) => void;
 		role?: string;
 		tabindex?: number;
-		ariaExpanded?: boolean;
 		style?: string;
 		useAction?: (node: HTMLElement) => any;
 		className?: string;
@@ -62,7 +60,6 @@
 	{id}
 	{role}
 	{tabindex}
-	aria-expanded={ariaExpanded}
 	{style}
 	data-settingtype={type}
 	onclick={onClick}
