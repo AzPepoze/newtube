@@ -53,7 +53,7 @@ const diagnosticsIntroHtml = `
 const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 	{ isHeader: true, label: "Extension" },
 	{
-		category: { icon: "volunteer_activism", label: "Buy me a chocolate mlik! (I don't drink a coffee)" },
+		category: { icon: "volunteer_activism", label: "Buy me a chocolate milk! (I don't drink coffee)" },
 		rainbow: true,
 		settings: [
 			{
@@ -88,7 +88,7 @@ const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 		],
 	},
 	{
-		category: { icon: "settings_input_component", label: "Quick Palette" },
+		category: { icon: "settings_input_component", label: "Quick palette" },
 		rainbow: true,
 		layout: "grid",
 		settings: [
@@ -194,7 +194,7 @@ const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 		],
 	},
 	{
-		category: { icon: "settings", label: "Extension's settings" },
+		category: { icon: "settings", label: "Extension settings" },
 		settings: [
 			{
 				type: "subText",
@@ -290,7 +290,7 @@ const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 		],
 	},
 	{
-		category: { icon: "swap_vert", label: "Import / Export Theme" },
+		category: { icon: "swap_vert", label: "Import or export theme" },
 		settings: [
 			{
 				clickFunction: async function () {
