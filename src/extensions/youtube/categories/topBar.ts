@@ -9,7 +9,7 @@ export const topBarCategory: Category = {
 	settings: [
 		{
 			type: "subText",
-			text: "Top bar",
+			text: "Bar",
 		},
 		{
 			type: "checkbox",
