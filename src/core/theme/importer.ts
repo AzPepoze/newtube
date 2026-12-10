@@ -15,6 +15,7 @@ import {
 } from "@core/storage/manager";
 import { applyTheme, saveTheme, type Theme } from "@core/theme/manager";
 import { triggerSettingsUpdateBatch } from "@settings/engine/functions";
+import { applySettingMoves } from "@settings/migrations";
 import { styleshiftCategoryList } from "@settings/registry/defaultItems";
 import { assertCanonicalPersistedItems } from "@settings/types/persistedSettings";
 import { updateStyleShiftItems } from "@settings/registry/items";
@@ -98,7 +99,8 @@ export async function importPresetToSettings(
 
 	for (const [key, value] of entries) {
 		if (key === "currentSettings" && typeof value === "object") {
-			for (const [subKey, subValue] of Object.entries(value as object)) {
+			const movedSettings = applySettingMoves(value as Record<string, unknown>);
+			for (const [subKey, subValue] of Object.entries(movedSettings)) {
 				await saveUserSetting(subKey, subValue, true);
 				changedKeys.push(subKey);
 			}
