@@ -1,6 +1,11 @@
 // @ts-nocheck
 import { describe, expect, test } from "bun:test";
-import { countVisibleItems, isGroupOpen, splitFoldGroups } from "../../../src/ui/settings/settingFolds";
+import {
+	countVisibleItems,
+	isGroupOpen,
+	isPreviewSetting,
+	splitFoldGroups,
+} from "../../../src/ui/settings/settingFolds";
 
 const sub = (text) => ({ type: "subText", text });
 const check = (id) => ({ type: "checkbox", id, name: id });
@@ -85,5 +90,21 @@ describe("isGroupOpen", () => {
 	test("a search query forces every group open", () => {
 		expect(isGroupOpen(false, 0, true)).toBe(true);
 		expect(isGroupOpen(undefined, 2, true)).toBe(true);
+	});
+});
+
+describe("isPreviewSetting", () => {
+	test("a previewImage setting is a preview", () => {
+		expect(isPreviewSetting({ type: "previewImage", id: "x" })).toBe(true);
+	});
+
+	test("a custom setting marked preview is a preview, found by flag not id", () => {
+		expect(isPreviewSetting({ type: "custom", id: "Anything", preview: true })).toBe(true);
+		expect(isPreviewSetting({ type: "custom", id: "ThumbnailPreview" })).toBe(false);
+	});
+
+	test("other settings are not previews", () => {
+		expect(isPreviewSetting(check("a"))).toBe(false);
+		expect(isPreviewSetting(sub("One"))).toBe(false);
 	});
 });

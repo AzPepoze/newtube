@@ -44,6 +44,7 @@ export const thumbnailCategory: Category = {
 			type: "custom",
 			id: "ThumbnailPreview",
 			transparent: true,
+			preview: true,
 			hoverPreview: false,
 			uiFunction: function (frame: HTMLElement) {
 				const instance = settingsUi.mountComponent(

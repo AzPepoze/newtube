@@ -1,3 +1,5 @@
+import type { Setting } from "@settings/types/styleshiftTypes";
+
 // ============================
 // Types
 // ============================
@@ -21,6 +23,11 @@ export type FoldGroup<T> = {
 // ============================
 // Main logic
 // ============================
+
+/** A setting that shows a live preview, rendered in the category's side column. */
+export function isPreviewSetting(setting: Setting): boolean {
+	return setting.type === "previewImage" || (setting.type === "custom" && setting.preview === true);
+}
 
 /** Splits settings into groups; each subText starts a folded group. Settings before the first subText are never folded. */
 export function splitFoldGroups<T extends { type: string }>(settings: T[]): FoldGroup<T>[] {

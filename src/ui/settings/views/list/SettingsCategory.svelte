@@ -7,7 +7,7 @@
 	import AddSettingButton from "../developer/AddSettingButton.svelte";
 	import { settingKeys } from "@ui/settings/listKeys";
 	import { addDropTarget, removeDropTarget } from "@ui/settings/reorder";
-	import { countVisibleItems, isGroupOpen, splitFoldGroups } from "@ui/settings/settingFolds";
+	import { countVisibleItems, isGroupOpen, isPreviewSetting, splitFoldGroups } from "@ui/settings/settingFolds";
 	import { SvelteSet } from "svelte/reactivity";
 
 	let {
@@ -22,7 +22,9 @@
 
 	const hasQuery = $derived(searchQuery.trim() !== "");
 	const parts = $derived(getCategoryParts(category.category));
-	const groups = $derived(splitFoldGroups(category.settings));
+	const previews = $derived(category.settings.filter(isPreviewSetting));
+	const previewKeys = $derived(settingKeys(previews));
+	const groups = $derived(splitFoldGroups(category.settings.filter((setting) => !isPreviewSetting(setting))));
 	// Reset each time the category mounts; the open state is not persisted.
 	let toggledGroups = $state<Record<number, boolean>>({});
 	// Settings hidden by unmet requirements are reported by their SettingRenderer.
@@ -56,40 +58,58 @@
 		{isDeveloperMode}
 		editable={category.editable}
 	/>
-	<div class="styleshift-settings-items" class:grid={category.layout === "grid"} use:categoryDropZone={category}>
-		{#each groups as group (group.key)}
-			{@const open = isGroupOpen(toggledGroups[group.foldIndex], group.foldIndex, hasQuery)}
-			{@const itemKeys = settingKeys(group.items)}
-			<div class="styleshift-fold-group">
-				{#if group.header}
-					<SettingRenderer
-						setting={group.header}
-						{category}
-						highlight={searchQuery}
-						layout={category.layout}
-						fold={{
-							open,
-							count: countVisibleItems(group.items, isVisibleSetting),
-							interactive: !hasQuery,
-							onToggle: () => (toggledGroups[group.foldIndex] = !open),
-						}}
-						onVisibilityChange={setVisibility}
-					/>
+	<div class="styleshift-category-body">
+		<div class="styleshift-category-main">
+			<div class="styleshift-settings-items" class:grid={category.layout === "grid"} use:categoryDropZone={category}>
+				{#each groups as group (group.key)}
+					{@const open = isGroupOpen(toggledGroups[group.foldIndex], group.foldIndex, hasQuery)}
+					{@const itemKeys = settingKeys(group.items)}
+					<div class="styleshift-fold-group">
+						{#if group.header}
+							<SettingRenderer
+								setting={group.header}
+								{category}
+								highlight={searchQuery}
+								layout={category.layout}
+								fold={{
+									open,
+									count: countVisibleItems(group.items, isVisibleSetting),
+									interactive: !hasQuery,
+									onToggle: () => (toggledGroups[group.foldIndex] = !open),
+								}}
+								onVisibilityChange={setVisibility}
+							/>
+						{/if}
+						{#each group.items as setting, j (itemKeys[j])}
+							<SettingRenderer
+								{setting}
+								{category}
+								highlight={searchQuery}
+								layout={category.layout}
+								folded={!open}
+								onVisibilityChange={setVisibility}
+							/>
+						{/each}
+					</div>
+				{/each}
+				{#if isDeveloperMode && category.editable}
+					<AddSettingButton {category} />
 				{/if}
-				{#each group.items as setting, j (itemKeys[j])}
+			</div>
+		</div>
+
+		{#if previews.length > 0}
+			<div class="styleshift-category-preview">
+				{#each previews as setting, p (previewKeys[p])}
 					<SettingRenderer
 						{setting}
 						{category}
 						highlight={searchQuery}
 						layout={category.layout}
-						folded={!open}
 						onVisibilityChange={setVisibility}
 					/>
 				{/each}
 			</div>
-		{/each}
-		{#if isDeveloperMode && category.editable}
-			<AddSettingButton {category} />
 		{/if}
 	</div>
 </SettingsGroup>
@@ -115,6 +135,44 @@
 
 		.styleshift-fold-group > :global(*) {
 			flex: 1 1 150px;
+		}
+	}
+
+	.styleshift-category-body {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	.styleshift-category-main {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	/* Below the container breakpoint the preview stays on top, and rows scroll under its opaque backing. */
+	.styleshift-category-preview {
+		order: -1;
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		background: linear-gradient(var(--fg-opacity-05), var(--fg-opacity-05)), var(--window-bg);
+		border-radius: 20px;
+	}
+
+	@container settings-group (min-width: 900px) {
+		.styleshift-category-body {
+			flex-direction: row;
+			align-items: flex-start;
+		}
+
+		.styleshift-category-preview {
+			order: 0;
+			top: 12px;
+			width: 380px;
+			flex: none;
+			align-self: flex-start;
+			background: none;
 		}
 	}
 </style>
