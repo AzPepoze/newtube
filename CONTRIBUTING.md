@@ -21,6 +21,7 @@ First off, thank you for considering contributing to NewTube! It's people like y
 2. **Setup**: Follow the instructions in the [README.md](README.md#build-from-source) to set up your development environment.
 3. **Commit Messages**: Use clear and descriptive commit messages.
 4. **Code Quality**: Ensure your code follows the project's styling and passes the check (`bun run check`).
+5. **Tests**: Run the unit tests (`bun test`) and, for UI changes, the browser checks. See [docs/testing.md](docs/testing.md).
 
 ## Development Setup
 
