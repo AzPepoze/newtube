@@ -117,7 +117,7 @@ function findNode(report, tag) {
 	return findInTree(report.snapshot.root, tag);
 }
 
-test("default exposure shares only settings, css, layout, browser and screen", () => {
+test("default exposure shares only settings, css, layout, browser, screen and youtube flags", () => {
 	expect(DEFAULT_EXPOSURE).toEqual({
 		text: false,
 		names: false,
@@ -131,7 +131,15 @@ test("default exposure shares only settings, css, layout, browser and screen", (
 		layout: true,
 		browser: true,
 		screen: true,
+		youtube: true,
 	});
+});
+
+test("youtube flags are removed from the report when the youtube switch is off", () => {
+	const report = buildSampleReport();
+	report.youtube = { flags: { example: true } };
+	expect(applyExposure(report, { ...DEFAULT_EXPOSURE, youtube: false }).youtube).toBeNull();
+	expect(applyExposure(report, DEFAULT_EXPOSURE).youtube).toEqual(report.youtube);
 });
 
 test("maskText replaces every non-space character with X", () => {

@@ -10,9 +10,14 @@ import {
 	THUMBNAIL_TIME_TEXT_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SELECTORS,
+	scopeSelectors,
 } from "./selectors";
 
 const THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR = `${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} > yt-thumbnail-badge-view-model`;
+const THUMBNAIL_TIME_BADGE_HOVER_SELECTOR = scopeSelectors(
+	"yt-thumbnail-view-model:hover yt-thumbnail-bottom-overlay-view-model",
+	THUMBNAIL_TIME_BADGE_SELECTOR,
+);
 
 function timestampWidthCss(width: string, stretchWrapper: boolean): string {
 	const wrapperCss = stretchWrapper
@@ -44,6 +49,7 @@ export const thumbnailCategory: Category = {
 			type: "custom",
 			id: "ThumbnailPreview",
 			transparent: true,
+			preview: true,
 			hoverPreview: false,
 			uiFunction: function (frame: HTMLElement) {
 				const instance = settingsUi.mountComponent(
@@ -194,6 +200,18 @@ export const thumbnailCategory: Category = {
 					justify-content: center !important;
 				}
 
+				ytd-thumbnail-overlay-time-status-renderer,
+				ytd-thumbnail-overlay-time-status-renderer badge-shape {
+					justify-content: center !important;
+					text-align: center !important;
+				}
+
+				ytd-thumbnail-overlay-time-status-renderer > div {
+					display: flex !important;
+					justify-content: center !important;
+					margin-left: 0 !important;
+				}
+
 				ytd-thumbnail-overlay-time-status-renderer {
 					left: 50% !important;
 					transform: translateX(-50%) !important;
@@ -213,7 +231,7 @@ export const thumbnailCategory: Category = {
 					transition: opacity .2s ease-out, transform .2s ease-out;
 				}
 
-				yt-thumbnail-view-model:hover yt-thumbnail-bottom-overlay-view-model ${THUMBNAIL_TIME_BADGE_SELECTOR} {
+				${THUMBNAIL_TIME_BADGE_HOVER_SELECTOR} {
 					opacity: 0 !important;
 					transform: translateY(5px) !important;
 				}

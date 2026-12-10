@@ -43,4 +43,10 @@ export const EXPOSURE_SWITCHES: ExposureSwitch[] = [
 	},
 	{ key: "browser", label: "Browser and OS", hint: "Off: browser and OS details are removed.", group: "device" },
 	{ key: "screen", label: "Screen size", hint: "Off: screen size is removed.", group: "device" },
+	{
+		key: "youtube",
+		label: "YouTube version flags",
+		hint: "Off: YouTube experiment flags are removed.",
+		group: "device",
+	},
 ];

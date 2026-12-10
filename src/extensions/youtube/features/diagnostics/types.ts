@@ -15,6 +15,16 @@ export interface DiagnosticsReport {
 	snapshot?: PageSnapshot;
 	css: CssSnapshot;
 	selectors: Record<string, number>;
+	/** Null when the page did not answer, or in reports from before report version 6. */
+	youtube?: YoutubeDiagnostics | null;
+}
+
+/** YouTube's per-user A/B experiment state, read from the page's `ytcfg`. */
+export interface YoutubeDiagnostics {
+	clientVersion: string | null;
+	flagCount: number;
+	/** Sorted keys of `EXPERIMENT_FLAGS` whose value is `true`. */
+	enabledFlags: string[];
 }
 
 export interface DiagnosticsEnvironment {
@@ -117,6 +127,7 @@ export interface ExposureOptions {
 	layout: boolean;
 	browser: boolean;
 	screen: boolean;
+	youtube: boolean;
 }
 
 export interface LayoutOutline {
@@ -160,4 +171,5 @@ export interface DiagnosticsReportInput {
 	snapshot?: PageSnapshot;
 	css: CssSnapshot;
 	selectors: Record<string, number>;
+	youtube?: YoutubeDiagnostics | null;
 }

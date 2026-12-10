@@ -115,7 +115,7 @@
 
 <div class="youtube-thumbnail-preview {className}">
 	{#if title}
-		<div class="preview-header">
+		<div class="preview-header" data-preview-chrome>
 			<span class="preview-title">{title}</span>
 			{#if showVariantToggle}
 				<CapsuleTabs options={variantOptions} bind:activeId={selectedVariantId} />
@@ -127,6 +127,7 @@
 
 	<div
 		class="thumbnail"
+		data-preview-media
 		class:interactive
 		class:hover-enabled={resolved.hover.enabled}
 		class:hide-time-on-hover={resolved.timestamp.hideOnHover}
@@ -154,7 +155,7 @@
 	</div>
 
 	{#if interactive}
-		<p class="preview-note">Hover the thumbnail to test the glow and hide-on-hover settings.</p>
+		<p class="preview-note" data-preview-chrome>Hover the thumbnail to test the glow and hide-on-hover settings.</p>
 	{/if}
 </div>
 
@@ -165,6 +166,7 @@
 		gap: 10px;
 		width: 100%;
 		max-width: 760px;
+		margin-inline: auto;
 	}
 
 	.preview-header {
