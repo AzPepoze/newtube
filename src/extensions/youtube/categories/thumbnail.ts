@@ -19,7 +19,7 @@ import {
 } from "./selectors";
 
 const THUMBNAIL_TIME_HOVER_HOST_SELECTOR = scopeSelectors(
-	"yt-thumbnail-view-model:hover yt-thumbnail-bottom-overlay-view-model",
+	"yt-thumbnail-view-model:hover",
 	THUMBNAIL_TIME_HOST_SELECTOR,
 );
 const THUMBNAIL_TIME_WIDTH_HOST_SELECTOR = `${THUMBNAIL_TIME_RENDERER_SELECTOR}, ${THUMBNAIL_TIME_WRAPPER_SELECTOR}`;
