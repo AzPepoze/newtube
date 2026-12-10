@@ -165,6 +165,7 @@
 		gap: 10px;
 		width: 100%;
 		max-width: 760px;
+		margin-inline: auto;
 	}
 
 	.preview-header {
