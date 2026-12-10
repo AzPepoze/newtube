@@ -1,6 +1,7 @@
+// @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
-import { clickTextScript, hasTextScript, waitFor } from "./driver";
-import { parseArgs } from "./cli";
+import { clickTextScript, hasTextScript, waitFor } from "../../../utils/browser/driver";
+import { parseArgs } from "../../../utils/browser/cli";
 
 describe("parseArgs", () => {
 	test("defaults to Chromium and the YouTube home page", () => {

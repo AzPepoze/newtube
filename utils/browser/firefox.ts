@@ -119,6 +119,14 @@ export async function connectFirefox(): Promise<Driver> {
 			if (result.type === "exception") throw new Error(`Page script failed: ${result.exceptionDetails?.text}`);
 			return unwrap(result) as T;
 		},
+		async reload() {
+			await send("browsingContext.reload", { context, wait: "complete" });
+		},
+		async extensionEvaluate() {
+			throw new Error(
+				"set and get need the extension's storage, which the Firefox driver cannot reach yet. Use --browser chromium.",
+			);
+		},
 		async setViewport(width, height) {
 			await send("browsingContext.setViewport", { context, viewport: { width, height } });
 		},

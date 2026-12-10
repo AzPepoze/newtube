@@ -1,6 +1,6 @@
 import { type Category } from "@settings/types/styleshiftTypes";
 import { disableTopLeftIconChanger, enableTopLeftIconChanger } from "../features/topLeftIcon";
-import { TOP_LEFT_ICON_SELECTOR } from "./selectors";
+import { LOGO_PLAY_BUTTON_SELECTOR, TOP_LEFT_ICON_SELECTOR } from "./selectors";
 
 // Restores the wordmark and play symbol to their native colors so the global
 // Accent Integration fill rule only recolors the play button.
@@ -12,12 +12,6 @@ const LOGO_NATIVE_PARTS_CSS = `
     #logo-icon svg > g:first-child > path:nth-child(2) {
         fill: #fff !important;
     }
-`;
-
-const LOGO_PLAY_BUTTON_SELECTOR = `
-    #logo-icon svg > g:first-child > path:first-child,
-    #logo-icon svg path[fill="#FF0033"],
-    #logo-icon svg path[fill="#FF0000"]
 `;
 
 const LOGO_KEEP_OWN_COLOR_ATTRIBUTE = "data-nt-logo-keep-own-color";

@@ -10,4 +10,7 @@ test.json
 *.md
 !README.md
 !CONTRIBUTING.md
+!AGENTS.md
+!CLAUDE.md
+!docs/**/*.md
 !.agents/**/*.md

@@ -25,6 +25,11 @@ export const PLAYER_SELECTOR = "#ytd-player";
 export const WATCH_DETAILS_SELECTOR = "#below";
 export const WATCH_SIDEBAR_SELECTOR = "#secondary";
 export const TOP_LEFT_ICON_SELECTOR = "ytd-masthead ytd-topbar-logo-renderer";
+export const LOGO_PLAY_BUTTON_SELECTOR = `
+    #logo-icon svg > g:first-child > path:first-child,
+    #logo-icon svg path[fill="#FF0033"],
+    #logo-icon svg path[fill="#FF0000"]
+`;
 export const COLOR_THEME_SELECTOR = "ytd-app";
 export const FONT_SELECTOR = "#video-title, ytd-watch-metadata #title h1 yt-formatted-string";
 export const SCROLLBAR_SELECTOR = "ytd-app";

@@ -1,11 +1,16 @@
 import { mkdirSync } from "fs";
 import path from "path";
+import { defaultSetting } from "../../src/extensions/youtube/defaultSettings";
+import { LOGO_PLAY_BUTTON_SELECTOR } from "../../src/extensions/youtube/categories/selectors";
 import { PRESET_THEMES } from "../../src/extensions/youtube/presets/index";
 import { type Driver, clickTextScript, hasTextScript, sleep, waitFor } from "./driver";
 import { REPO } from "./launch-shared";
+import { setUserSetting } from "./storage";
 
 export const SHOTS_DIR = path.join(REPO, "out/shots");
 export const YOUTUBE_URL = "https://www.youtube.com/";
+/** A long, public, non-live video that stays up. */
+export const STABLE_VIDEO_URL = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
 
 export function expect(condition: unknown, message: string): void {
 	if (!condition) throw new Error(`Assertion failed: ${message}`);
@@ -188,6 +193,30 @@ async function shot(driver: Driver, name: string): Promise<void> {
 	await driver.screenshot(path.join(SHOTS_DIR, `${name}.png`));
 }
 
+/** Opens a YouTube page and waits until its player element exists. */
+export async function watchVideo(driver: Driver, url: string): Promise<void> {
+	await driver.goto(url);
+	await waitForVideo(driver);
+	await dismissFirstRunPrompts(driver);
+}
+
+async function waitForVideo(driver: Driver): Promise<void> {
+	await waitFor(() => driver.evaluate<boolean>("!!document.querySelector('video')"), { label: "video element" });
+}
+
+/** Opens YouTube home, clicks the StyleShift button (it toggles the settings window) and waits for its sidebar. */
+export async function openSettings(driver: Driver): Promise<void> {
+	await openYoutube(driver);
+	await dismissFirstRunPrompts(driver);
+	await driver.evaluate("document.getElementById('NEWTUBESET').click(), true");
+	await waitFor(() => driver.evaluate<boolean>(`!!document.querySelector('${SIDEBAR_ITEM_SELECTOR}')`), {
+		label: "settings window",
+	});
+}
+
+/** Matches the suffix only: the build renames the styleshift- class prefix to the configured name. */
+const SIDEBAR_ITEM_SELECTOR = '[class*="sidebar-item-wrapper"]';
+
 /** Home page with the extension applied. */
 export async function home(driver: Driver): Promise<string[]> {
 	await openYoutube(driver);
@@ -234,12 +263,9 @@ export async function welcome(driver: Driver): Promise<string[]> {
 
 /** Theme Manager: opens from settings, lists the installed presets, and each card renders the mock. */
 export async function themes(driver: Driver): Promise<string[]> {
-	await openYoutube(driver);
-	await dismissFirstRunPrompts(driver);
-	await driver.evaluate("document.getElementById('NEWTUBESET').click(), true");
-
+	await openSettings(driver);
 	await waitFor(() => driver.evaluate<boolean>("!!document.getElementById('OpenThemeManagerButton')"), {
-		label: "settings window",
+		label: "Themes row in settings",
 	});
 	// The row's click handler sits on the innermost "Themes" label, not on the row itself.
 	await waitFor(() => driver.evaluate<boolean>(clickThemesRowScript()), { label: "Themes row in settings" });
@@ -261,11 +287,9 @@ export async function themes(driver: Driver): Promise<string[]> {
 
 /** Dialog close: the prompt fades out, and its backdrop blur follows the Glass UI setting. */
 export async function dialog(driver: Driver): Promise<string[]> {
-	await openYoutube(driver);
-	await dismissFirstRunPrompts(driver);
-	await driver.evaluate("document.getElementById('NEWTUBESET').click(), true");
+	await openSettings(driver);
 	await waitFor(() => driver.evaluate<boolean>("!!document.getElementById('OpenThemeManagerButton')"), {
-		label: "settings window",
+		label: "Themes row in settings",
 	});
 	await waitFor(() => driver.evaluate<boolean>(clickThemesRowScript()), { label: "Themes row in settings" });
 	await waitFor(() => driver.evaluate<boolean>(hasTextScript("Save")), { label: "Save button" });
@@ -287,5 +311,134 @@ export async function dialog(driver: Driver): Promise<string[]> {
 	return ["dialog-opaque.png", "dialog-glass.png"];
 }
 
-export const SCENARIOS = { home, welcome, themes, dialog } as const;
+/** Mutes and plays the video, retrying: the player can pause itself right after load. True once the clock moves. */
+const PLAY_VIDEO_SCRIPT = `(async () => {
+	const video = document.querySelector('video');
+	if (!video) return false;
+	video.muted = true;
+	if (video.paused) await video.play().catch(() => {});
+	return !video.paused && video.currentTime > 0;
+})()`;
+
+interface ClockReading {
+	display: string;
+	time: number;
+}
+
+/** Reads the player's clock text and the video element's currentTime together. */
+const READ_CLOCK_SCRIPT = `(() => {
+	const video = document.querySelector('video');
+	return {
+		display: document.querySelector('.ytp-time-current')?.textContent?.trim() ?? '',
+		time: video ? video.currentTime : -1,
+	};
+})()`;
+
+interface ClockWindow {
+	start: ClockReading;
+	end: ClockReading;
+}
+
+const MIN_VIDEO_ADVANCE_SECONDS = 1;
+
+async function measureClock(driver: Driver, waitMs: number): Promise<ClockWindow> {
+	const start = await driver.evaluate<ClockReading>(READ_CLOCK_SCRIPT);
+	await sleep(waitMs);
+	const end = await driver.evaluate<ClockReading>(READ_CLOCK_SCRIPT);
+	return { start, end };
+}
+
+function videoAdvanced(window: ClockWindow): boolean {
+	return window.end.time - window.start.time >= MIN_VIDEO_ADVANCE_SECONDS;
+}
+
+/**
+ * Autohide off: the control bar stays up and the clock keeps moving while the video plays.
+ * PASS: the video plays and the displayed clock changes.
+ * FAIL-DISPLAY: the video time advanced, but the displayed clock did not (the real bug).
+ * INCONCLUSIVE: the video did not play, even after one retry.
+ */
+export async function timestamp(driver: Driver): Promise<string[]> {
+	const waitMs = 5000;
+	await watchVideo(driver, STABLE_VIDEO_URL);
+	await setUserSetting(driver, "EnableControlPanelAutohide", false);
+	await waitForVideo(driver);
+	await waitFor(() => driver.evaluate<boolean>(PLAY_VIDEO_SCRIPT), {
+		label: "the video to play (muted play is retried until the clock moves)",
+		timeoutMs: 20000,
+		intervalMs: 500,
+	});
+
+	let window = await measureClock(driver, waitMs);
+	if (!videoAdvanced(window)) {
+		await driver.evaluate(PLAY_VIDEO_SCRIPT);
+		window = await measureClock(driver, waitMs);
+	}
+	await shot(driver, "timestamp");
+
+	const { start, end } = window;
+	const file = path.join(SHOTS_DIR, "timestamp.png");
+	const summary = `video ${start.time.toFixed(1)}s -> ${end.time.toFixed(1)}s, display "${start.display}" -> "${end.display}" after ${waitMs}ms. Screenshot: ${file}`;
+	if (!videoAdvanced(window)) throw new Error(`INCONCLUSIVE: the video did not play after a retry. ${summary}`);
+	if (start.display === end.display)
+		throw new Error(`FAIL-DISPLAY: video time advanced but .ytp-time-current did not. ${summary}`);
+	console.log(`timestamp: PASS. ${summary}`);
+	return ["timestamp.png"];
+}
+
+/** Settings that tint the top-left logo play button. Only the ones in the default settings are checked. */
+const LOGO_SYNC_SETTINGS = ["EnableTopLeftIconSyncTheme", "EnableTopLeftIconFollowVideoTheme"];
+
+/** Reports the computed fill of the logo play button for each state of the logo sync settings. */
+export async function logoSync(driver: Driver): Promise<string[]> {
+	await openYoutube(driver);
+	const playSelector = JSON.stringify(LOGO_PLAY_BUTTON_SELECTOR);
+	for (const settingId of LOGO_SYNC_SETTINGS) {
+		if (!(settingId in defaultSetting.currentSettings)) {
+			console.log(`logo-sync: skipped ${settingId} (not in the default settings)`);
+			continue;
+		}
+		for (const value of [true, false]) {
+			await setUserSetting(driver, settingId, value);
+			await waitFor(() => driver.evaluate<boolean>(`!!document.querySelector(${playSelector})`), {
+				label: "logo play button",
+			});
+			const fill = await driver.evaluate<string>(`getComputedStyle(document.querySelector(${playSelector})).fill`);
+			console.log(`logo-sync: ${settingId}=${value} play fill ${fill}`);
+		}
+	}
+	return [];
+}
+
+/** Clicks every sidebar item of the settings window and screenshots each one as settings-<n>.png. */
+export async function settingsNav(driver: Driver): Promise<string[]> {
+	await openSettings(driver);
+	const count = await driver.evaluate<number>(`document.querySelectorAll('${SIDEBAR_ITEM_SELECTOR}').length`);
+	expect(count > 0, "the settings sidebar has nav items");
+
+	const files: string[] = [];
+	for (let index = 0; index < count; index++) {
+		const label = await driver.evaluate<string>(`(() => {
+			const item = document.querySelectorAll('${SIDEBAR_ITEM_SELECTOR}')[${index}];
+			item.click();
+			return item.textContent.trim();
+		})()`);
+		await sleep(400);
+		const name = `settings-${index + 1}`;
+		await shot(driver, name);
+		console.log(`settings-nav: ${index + 1}/${count} "${label}" -> ${name}.png`);
+		files.push(`${name}.png`);
+	}
+	return files;
+}
+
+export const SCENARIOS = {
+	home,
+	welcome,
+	themes,
+	dialog,
+	timestamp,
+	"logo-sync": logoSync,
+	"settings-nav": settingsNav,
+} as const;
 export type ScenarioName = keyof typeof SCENARIOS;
