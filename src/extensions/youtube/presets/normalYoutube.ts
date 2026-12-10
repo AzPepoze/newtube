@@ -80,5 +80,6 @@ export const normalYoutubeSettings = {
 	ThumbnailTimeWidth: "Auto",
 	TimelineBackgroundColor: "#00000000",
 	TimelineLoadedColor: "#ffffff66",
+	TopLeftIconPlayTriangleColor: "#FF0000ff",
 	VideoPlayerCornerRadius: 12,
 };

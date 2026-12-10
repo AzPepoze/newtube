@@ -55,7 +55,7 @@ export function presetColors({
 		TimelineBackgroundColor: `${text}20`,
 		TimelineLoadedColor: `${accent}80`,
 		TimestampTextColor: "#ffffffff",
-		TopLeftIconPlayTriangleColor: `${accent}ff`,
+		TopLeftIconPlayTriangleColor: "#FF0000ff",
 		TopbarBackgroundColor: `${surface}e6`,
 		TransparentThemeColor: `${accent}33`,
 	};
