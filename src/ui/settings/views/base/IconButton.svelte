@@ -7,20 +7,25 @@
 		className = "",
 		style = "",
 		size = 20,
+		tooltip = undefined,
 	}: {
 		icon: any;
 		onClick?: (event: MouseEvent) => void;
 		className?: string;
 		style?: string;
 		size?: number;
+		tooltip?: string;
 	} = $props();
 </script>
 
 <button
 	class="styleshift-icon-button styleshift-glow-hover {className}"
+	class:below-tooltip={!!tooltip}
 	onclick={onClick}
 	style={style + `min-width: ${size}px; min-height: ${size}px; padding: 10px;`}
 	type="button"
+	data-tooltip={tooltip}
+	aria-label={tooltip}
 >
 	{#if typeof icon === "string" && icon !== ""}
 		<Icon name={icon} {size} />

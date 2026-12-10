@@ -1,27 +1,66 @@
 <script lang="ts">
 	import { EXPOSURE_GROUPS, EXPOSURE_SWITCHES } from "../exposureSwitches";
 	import type { ExposureOptions } from "../types";
+	import type { SharePreset } from "../sharePresets";
 
 	interface Props {
 		options: ExposureOptions;
+		presets: SharePreset[];
+		activePresetId: string | null;
 		sizeLabel: string;
 		notice: string;
 		onChange: (key: keyof ExposureOptions, value: boolean) => void;
+		onPreset: (id: string) => void;
 		onCancel: () => void;
 		onSaveFile: () => void;
 		onCopyJson: () => void;
 	}
 
-	let { options, sizeLabel, notice, onChange, onCancel, onSaveFile, onCopyJson }: Props = $props();
+	let {
+		options,
+		presets,
+		activePresetId,
+		sizeLabel,
+		notice,
+		onChange,
+		onPreset,
+		onCancel,
+		onSaveFile,
+		onCopyJson,
+	}: Props = $props();
 
 	const groups = EXPOSURE_GROUPS.map((group) => ({
 		...group,
 		switches: EXPOSURE_SWITCHES.filter((item) => item.group === group.id),
 	}));
+
+	const recommendedPreset = $derived(presets.find((preset) => preset.recommended));
 </script>
 
 <aside class="panel">
-	<h2 class="title">What to share</h2>
+	<header class="head">
+		<h2 class="title">What to share</h2>
+		<p class="subtitle">Pick what goes in the report.</p>
+	</header>
+
+	<div class="picker">
+		<div class="segments" role="group" aria-label="Share preset">
+			{#each presets as preset (preset.id)}
+				<button
+					class="segment"
+					class:active={preset.id === activePresetId}
+					type="button"
+					aria-pressed={preset.id === activePresetId}
+					onclick={() => onPreset(preset.id)}
+				>
+					{preset.label}
+				</button>
+			{/each}
+		</div>
+		{#if recommendedPreset}
+			<p class="hint">★ {recommendedPreset.label} is recommended</p>
+		{/if}
+	</div>
 
 	<div class="scroll">
 		{#each groups as group (group.id)}
@@ -47,14 +86,14 @@
 	</div>
 
 	<footer class="footer">
+		<p class="size">Report size: {sizeLabel}</p>
 		{#if notice}
 			<p class="notice">{notice}</p>
 		{/if}
-		<p class="size">Report size: {sizeLabel}</p>
+		<button class="button primary copy" type="button" onclick={onCopyJson}>Copy JSON</button>
 		<div class="actions">
-			<button class="button ghost" type="button" onclick={onCancel}>Cancel</button>
-			<button class="button ghost" type="button" onclick={onSaveFile}>Save as file</button>
-			<button class="button primary" type="button" onclick={onCopyJson}>Copy JSON</button>
+			<button class="button" type="button" onclick={onSaveFile}>Save as file</button>
+			<button class="button" type="button" onclick={onCancel}>Cancel</button>
 		</div>
 	</footer>
 </aside>
@@ -71,11 +110,73 @@
 		background: var(--bg-surface);
 	}
 
-	.title {
-		margin: 0;
+	.head {
 		padding: 16px;
 		border-bottom: 1px solid var(--border-color);
+	}
+
+	.title {
+		margin: 0;
 		font-size: 18px;
+	}
+
+	.subtitle {
+		margin: 4px 0 0;
+		color: var(--font-color-dim);
+		font-size: 13px;
+	}
+
+	.picker {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.segments {
+		box-sizing: border-box;
+		display: flex;
+		height: 36px;
+		border: 1px solid var(--border-color);
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.segment {
+		flex: 1 1 0;
+		min-width: 0;
+		padding: 0 4px;
+		border: 0;
+		border-left: 1px solid var(--border-color);
+		background: var(--bg-main);
+		color: var(--font-color);
+		font: inherit;
+		font-size: 13px;
+		cursor: pointer;
+	}
+
+	.segment:first-child {
+		border-left: 0;
+	}
+
+	.segment.active {
+		background: var(--theme-0);
+		color: #ffffff;
+		font-weight: 700;
+	}
+
+	.segment:focus-visible,
+	.button:focus-visible,
+	.toggle-input:focus-visible + .toggle {
+		outline: 2px solid var(--theme-0-light);
+		outline-offset: 2px;
+	}
+
+	.hint {
+		margin: 0;
+		color: var(--font-color-dim);
+		font-size: 12px;
 	}
 
 	.scroll {
@@ -131,11 +232,6 @@
 		font-size: 14px;
 	}
 
-	.hint {
-		color: var(--font-color-dim);
-		font-size: 12px;
-	}
-
 	.toggle-input {
 		position: absolute;
 		width: 1px;
@@ -172,17 +268,17 @@
 		transform: translateX(16px);
 	}
 
-	.toggle-input:focus-visible + .toggle {
-		outline: 2px solid var(--theme-0-light);
-		outline-offset: 2px;
-	}
-
 	.footer {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 8px;
 		padding: 16px;
 		border-top: 1px solid var(--border-color);
+	}
+
+	.size {
+		margin: 0;
+		font-size: 14px;
 	}
 
 	.notice {
@@ -191,22 +287,17 @@
 		font-size: 13px;
 	}
 
-	.size {
-		margin: 0;
-		font-size: 14px;
-	}
-
 	.actions {
 		display: flex;
-		justify-content: flex-end;
-		flex-wrap: wrap;
 		gap: 8px;
 	}
 
 	.button {
-		padding: 8px 14px;
+		flex: 1 1 0;
+		height: 40px;
+		padding: 0 14px;
 		border: 1px solid var(--border-color);
-		border-radius: 999px;
+		border-radius: 8px;
 		background: var(--bg-main);
 		color: var(--font-color);
 		font: inherit;
@@ -218,5 +309,11 @@
 		border-color: var(--theme-0);
 		background: var(--theme-0);
 		color: #ffffff;
+	}
+
+	.button.copy {
+		height: 44px;
+		width: 100%;
+		flex: none;
 	}
 </style>

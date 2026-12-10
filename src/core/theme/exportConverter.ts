@@ -1,35 +1,7 @@
 import type { Category, Setting } from "@/settings/types/styleshiftTypes";
 import type { JsonValue, PersistedCategory, PersistedSetting } from "@/settings/types/persistedSettings";
+import { assertNoLegacyPersistedFields } from "@/settings/types/persistedSettings";
 import { getSettingExportFields, typeConvertTable } from "@settings/registry/defaultItems";
-
-const LEGACY_PERSISTED_FIELDS = ["Highlight_color", "Selector"] as const;
-type LegacyPersistedField = (typeof LEGACY_PERSISTED_FIELDS)[number];
-
-export class PersistedSchemaMigrationError extends Error {
-	readonly field: LegacyPersistedField;
-
-	constructor(field: LegacyPersistedField) {
-		super(`Migration required: legacy persisted field "${field}" is not supported.`);
-		this.name = "PersistedSchemaMigrationError";
-		this.field = field;
-	}
-}
-
-function assertNoLegacyPersistedFields(value: unknown): void {
-	if (Array.isArray(value)) {
-		for (const item of value) assertNoLegacyPersistedFields(item);
-		return;
-	}
-
-	if (!value || typeof value !== "object") return;
-
-	for (const [key, child] of Object.entries(value)) {
-		if ((LEGACY_PERSISTED_FIELDS as readonly string[]).includes(key)) {
-			throw new PersistedSchemaMigrationError(key as LegacyPersistedField);
-		}
-		assertNoLegacyPersistedFields(child);
-	}
-}
 
 function toJsonSafeValue(value: unknown): JsonValue | undefined {
 	if (value === undefined) return undefined;

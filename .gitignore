@@ -2,11 +2,12 @@
 node_modules
 out
 devs
-.plan/
+.svelte-check/
 
 test.json
 
 *.md
 !README.md
 !CONTRIBUTING.md
+!AGENTS.md
 !.agents/**/*.md

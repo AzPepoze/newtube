@@ -19,13 +19,27 @@ const VIDEO_EVENTS = [
 	"waiting",
 	"canplay",
 	"emptied",
+	"play",
+	"playing",
+	"pause",
+	"ended",
+	"ratechange",
 ] as const;
+
+type FrameVideo = HTMLVideoElement & {
+	requestVideoFrameCallback?: (callback: (now: number, metadata: unknown) => void) => number;
+	cancelVideoFrameCallback?: (handle: number) => void;
+};
 
 let initialized = false;
 let active = false;
+let loopRunning = false;
 let boundVideo: HTMLVideoElement | null = null;
 let playerObserver: MutationObserver | null = null;
 let observedPlayer: Element | null = null;
+let animationFrameHandle: number | null = null;
+let frameCallbackHandle: number | null = null;
+let navigationRetry: ReturnType<typeof setTimeout> | null = null;
 let reconcileVersion = 0;
 let rebindQueued = false;
 
@@ -47,24 +61,71 @@ function isLiveVideo(video: HTMLVideoElement): boolean {
 	return !Number.isFinite(video.duration);
 }
 
+function isVisible(element: HTMLElement): boolean {
+	return element.getClientRects().length > 0 && element.getBoundingClientRect().width > 0;
+}
+
+function findVisibleChrome(player: HTMLElement): HTMLElement | null {
+	return Array.from(player.querySelectorAll<HTMLElement>(".ytp-chrome-bottom")).find(isVisible) ?? null;
+}
+
+function findVisibleProgressBar(chrome: HTMLElement): HTMLElement | null {
+	return (
+		Array.from(chrome.querySelectorAll<HTMLElement>(".ytp-progress-bar-container")).find(isVisible) ??
+		chrome.querySelector<HTMLElement>(".ytp-progress-bar-container")
+	);
+}
+
+function setText(element: HTMLElement, value: string): void {
+	if (element.textContent !== value) element.textContent = value;
+}
+
+function setTransform(element: HTMLElement, value: string): void {
+	if (element.style.transform !== value) element.style.transform = value;
+}
+
+function getBufferedRatio(video: HTMLVideoElement, bufferedRanges: BufferedRange[]): number {
+	const currentRange = bufferedRanges.find(
+		(range) => video.currentTime >= range.start && video.currentTime <= range.end,
+	);
+	const range = currentRange ?? bufferedRanges[bufferedRanges.length - 1];
+	return range ? calculateProgressRatio(range.end, video.duration) : 0;
+}
+
 function updateControls(): void {
 	const video = boundVideo;
 	if (!active || !video?.isConnected) return;
 
-	const player = video.closest("#movie_player");
+	const player = video.closest<HTMLElement>(".html5-video-player") ?? document.getElementById("movie_player");
 	if (!player || isLiveVideo(video)) return;
 
-	const timeElement = player.querySelector<HTMLElement>(".ytp-time-current");
-	if (timeElement) timeElement.textContent = formatElapsedTime(video.currentTime);
+	// YouTube can keep a hidden mini-player control tree before the visible one.
+	const chrome = findVisibleChrome(player);
+	if (!chrome) return;
 
-	const chapterContainer = player.querySelector<HTMLElement>(".ytp-chapters-container");
-	if (!chapterContainer) return;
+	const timeElement = chrome.querySelector<HTMLElement>(".ytp-time-current");
+	if (timeElement) setText(timeElement, formatElapsedTime(video.currentTime));
 
-	const containerRect = chapterContainer.getBoundingClientRect();
-	const scrubber = player.querySelector<HTMLElement>(".ytp-scrubber-container");
-	if (scrubber) {
-		const playedPosition = calculateProgressRatio(video.currentTime, video.duration) * containerRect.width;
-		scrubber.style.transform = `translateX(${playedPosition}px)`;
+	const progressBar = findVisibleProgressBar(chrome);
+	if (!progressBar) return;
+
+	const chapterContainer = progressBar.querySelector<HTMLElement>(".ytp-chapters-container");
+	const track = chapterContainer ?? progressBar;
+	const trackRect = track.getBoundingClientRect();
+	if (!Number.isFinite(trackRect.width) || trackRect.width <= 0) return;
+
+	const progressRatio = calculateProgressRatio(video.currentTime, video.duration);
+	const scrubber = progressBar.querySelector<HTMLElement>(".ytp-scrubber-container");
+	if (scrubber) setTransform(scrubber, `translateX(${progressRatio * trackRect.width}px)`);
+
+	const bufferedRanges = readBufferedRanges(video);
+	const overallPlayed = progressBar.querySelector<HTMLElement>(".ytp-play-progress");
+	const overallBuffered = progressBar.querySelector<HTMLElement>(".ytp-load-progress");
+
+	if (!chapterContainer) {
+		if (overallPlayed) setTransform(overallPlayed, `scaleX(${progressRatio})`);
+		if (overallBuffered) setTransform(overallBuffered, `scaleX(${getBufferedRatio(video, bufferedRanges)})`);
+		return;
 	}
 
 	const chapterElements = Array.from(chapterContainer.children).filter(
@@ -72,33 +133,112 @@ function updateControls(): void {
 	);
 	const chapters: ChapterSegment[] = chapterElements.map((chapter) => {
 		const rect = chapter.getBoundingClientRect();
-		return { start: rect.left - containerRect.left, width: rect.width };
+		return { start: rect.left - trackRect.left, width: rect.width };
 	});
 	const progress = calculateChapterProgress({
 		currentTime: video.currentTime,
 		duration: video.duration,
-		trackWidth: containerRect.width,
+		trackWidth: trackRect.width,
 		chapters,
-		bufferedRanges: readBufferedRanges(video),
+		bufferedRanges,
 	});
 
 	chapterElements.forEach((chapter, index) => {
 		const played = chapter.querySelector<HTMLElement>(".ytp-play-progress");
 		const buffered = chapter.querySelector<HTMLElement>(".ytp-load-progress");
-		if (played) played.style.transform = `scaleX(${progress.played[index]})`;
-		if (buffered) buffered.style.transform = `scaleX(${progress.buffered[index]})`;
+		if (played) setTransform(played, `scaleX(${progress.played[index]})`);
+		if (buffered) setTransform(buffered, `scaleX(${progress.buffered[index]})`);
 	});
 }
 
+function scheduleFrame(): void {
+	if (!active || !loopRunning) return;
+
+	const video = boundVideo as FrameVideo | null;
+	if (!video) {
+		stopLoop();
+		return;
+	}
+
+	if (typeof video.requestVideoFrameCallback === "function") {
+		frameCallbackHandle = video.requestVideoFrameCallback(() => {
+			frameCallbackHandle = null;
+			onFrame();
+		});
+		return;
+	}
+
+	animationFrameHandle = requestAnimationFrame(() => {
+		animationFrameHandle = null;
+		onFrame();
+	});
+}
+
+function onFrame(): void {
+	if (!active || !loopRunning) return;
+
+	updateControls();
+
+	const video = boundVideo;
+	if (!video || video.paused || video.ended || document.hidden) {
+		stopLoop();
+		return;
+	}
+
+	scheduleFrame();
+}
+
+function startLoop(): void {
+	if (!active || loopRunning) return;
+
+	const video = boundVideo;
+	if (!video || video.paused || video.ended) return;
+
+	loopRunning = true;
+	scheduleFrame();
+}
+
+function stopLoop(): void {
+	loopRunning = false;
+
+	if (frameCallbackHandle !== null) {
+		(boundVideo as FrameVideo | null)?.cancelVideoFrameCallback?.(frameCallbackHandle);
+		frameCallbackHandle = null;
+	}
+
+	if (animationFrameHandle !== null) {
+		cancelAnimationFrame(animationFrameHandle);
+		animationFrameHandle = null;
+	}
+}
+
+function handleVideoEvent(event: Event): void {
+	if (event.type === "play" || event.type === "playing") {
+		updateControls();
+		startLoop();
+		return;
+	}
+
+	if (event.type === "pause" || event.type === "ended" || event.type === "emptied") {
+		updateControls();
+		stopLoop();
+		return;
+	}
+
+	updateControls();
+}
+
 function unbindVideo(): void {
+	stopLoop();
 	if (!boundVideo) return;
-	VIDEO_EVENTS.forEach((eventName) => boundVideo?.removeEventListener(eventName, updateControls));
+	VIDEO_EVENTS.forEach((eventName) => boundVideo?.removeEventListener(eventName, handleVideoEvent));
 	boundVideo = null;
 }
 
 function bindVideo(video: HTMLVideoElement | null): void {
 	if (video === boundVideo) {
 		updateControls();
+		startLoop();
 		return;
 	}
 
@@ -106,8 +246,9 @@ function bindVideo(video: HTMLVideoElement | null): void {
 	if (!video || !active) return;
 
 	boundVideo = video;
-	VIDEO_EVENTS.forEach((eventName) => video.addEventListener(eventName, updateControls));
+	VIDEO_EVENTS.forEach((eventName) => video.addEventListener(eventName, handleVideoEvent));
 	updateControls();
+	startLoop();
 }
 
 function queueRebind(): void {
@@ -177,12 +318,25 @@ export function initControlPanelSync(): void {
 	if (initialized) return;
 	initialized = true;
 
-	registerSettingListener("EnableControlPanelAutohide", reconcile);
-	registerSettingListener("enableExtension", reconcile);
+	registerSettingListener("EnableControlPanelAutohide", reconcile, true);
+	registerSettingListener("enableExtension", reconcile, true);
 	onYoutubeNavigate(() => {
 		unbindVideo();
 		observedPlayer = null;
 		void reconcile();
+
+		if (navigationRetry) clearTimeout(navigationRetry);
+		navigationRetry = setTimeout(() => {
+			navigationRetry = null;
+			void reconcile();
+		}, 500);
+	});
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) {
+			stopLoop();
+			return;
+		}
+		startLoop();
 	});
 	void reconcile();
 }

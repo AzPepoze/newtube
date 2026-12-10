@@ -187,8 +187,9 @@
 	}
 
 	:global(.styleshift-settings-list) {
+		--settings-list-bottom-pad: 50px;
 		gap: 20px;
 		padding-inline: 20px;
-		padding-bottom: 50px;
+		padding-bottom: var(--settings-list-bottom-pad);
 	}
 </style>

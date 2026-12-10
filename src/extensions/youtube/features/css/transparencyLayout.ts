@@ -20,8 +20,6 @@ ytd-video-preview,
 ytd-button-renderer.ytd-live-chat-frame,
 #player-container,
 .ytp-endscreen-content,
-ytd-thumbnail-overlay-time-status-renderer badge-shape,
-yt-thumbnail-bottom-overlay-view-model badge-shape,
 .ytSearchboxComponentInputBox,
 .ytGridShelfViewModelGridShelfBottomButtonContainer
 {

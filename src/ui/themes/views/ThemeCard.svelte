@@ -3,8 +3,8 @@
 	import Icon from "@base/Icon.svelte";
 	import IconButton from "@base/IconButton.svelte";
 	import { fade } from "svelte/transition";
-	import YoutubeHomePreview from "./YoutubeHomePreview.svelte";
-	import { getPreviewColors } from "../previewColors";
+	import YoutubeHomePreview from "@ui/components/youtube/views/YoutubeHomePreview.svelte";
+	import { getPreviewColors } from "@ui/components/youtube/previewColors";
 	import { openThemePreviewOverlay } from "../themeManagerService";
 
 	let {
@@ -91,7 +91,7 @@
 
 	function handleCardClick() {
 		if (isLoading) return;
-		if (isStoreItem) {
+		if (isStoreItem && !isInstalled) {
 			openThemePreviewOverlay({
 				theme: currentThemeObject,
 				isStoreItem,
@@ -171,6 +171,12 @@
 				{/if}
 			</div>
 
+			{#if isHovered && !isActive && (!isStoreItem || isInstalled)}
+				<div class="click-apply-hint" transition:fade={{ duration: 150 }}>
+					<span>Click to apply</span>
+				</div>
+			{/if}
+
 			{#if imageList.length > 1 && isHovered}
 				<div class="slide-indicators" transition:fade={{ duration: 150 }}>
 					{#each imageList as _, idx (idx)}
@@ -240,22 +246,38 @@
 
 	<div class="card-actions-drawer">
 		<div class="card-actions">
+			{#if !isStoreItem || isInstalled}
+				<button
+					type="button"
+					class="apply-action-btn below-tooltip"
+					data-tooltip={isActive ? "Active theme" : "Apply theme"}
+					aria-label={isActive ? "Active theme" : `Apply ${name} theme`}
+					disabled={isActive}
+					onclick={(e) => {
+						e.stopPropagation();
+						if (!isLoading) onApply(id);
+					}}
+				>
+					<Icon name="check" size={18} />
+				</button>
+			{/if}
 			{#if onApplyLivePreview}
 				<button
 					type="button"
-					class="live-preview-btn"
-					title="Preview on YouTube"
-					aria-label="Preview on YouTube"
+					class="live-preview-btn below-tooltip"
+					data-tooltip="Live preview on YouTube"
+					aria-label="Live preview on YouTube"
 					onclick={(e) => {
 						e.stopPropagation();
 						onApplyLivePreview?.(currentThemeObject);
 					}}
 				>
-					<Icon name="play_arrow" size={18} />
+					<Icon name="web_asset" size={18} />
 				</button>
 			{/if}
 			<IconButton
 				icon="visibility"
+				tooltip="Preview theme"
 				onClick={(e) => {
 					e.stopPropagation();
 					openThemePreviewOverlay({
@@ -274,6 +296,7 @@
 				{#if themeId}
 					<IconButton
 						icon="openInNew"
+						tooltip="Open in store"
 						onClick={(e) => {
 							e.stopPropagation();
 							window.open(`${NEWTUBE_STORE_THEMES_URL}/${themeId}`, "_blank");
@@ -284,6 +307,7 @@
 				{/if}
 				<IconButton
 					icon="export"
+					tooltip="Export theme"
 					onClick={(e) => {
 						e.stopPropagation();
 						onExport?.(id);
@@ -293,6 +317,7 @@
 				/>
 				<IconButton
 					icon="delete"
+					tooltip="Delete theme"
 					onClick={(e) => {
 						e.stopPropagation();
 						onDelete?.(id);
@@ -300,19 +325,10 @@
 					size={18}
 					className="delete-btn"
 				/>
-			{:else if isInstalled}
-				<IconButton
-					icon="check_circle"
-					onClick={(e) => {
-						e.stopPropagation();
-						onApply(id);
-					}}
-					size={18}
-					className="apply-btn"
-				/>
-			{:else}
+			{:else if !isInstalled}
 				<IconButton
 					icon="save"
+					tooltip="Save to collection"
 					onClick={(e) => {
 						e.stopPropagation();
 						onSave?.(id);
@@ -322,6 +338,7 @@
 				/>
 				<IconButton
 					icon="download"
+					tooltip="Install and apply"
 					onClick={(e) => {
 						e.stopPropagation();
 						onApply(id);
@@ -383,6 +400,7 @@
 			box-shadow 0.3s ease;
 		display: flex;
 		flex-direction: column;
+		cursor: pointer;
 
 		&.active {
 			border: 2px solid var(--theme-0);
@@ -605,6 +623,22 @@
 			justify-content: center;
 		}
 
+		.click-apply-hint {
+			position: absolute;
+			inset: 0;
+			z-index: 6;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			background: rgba(0, 0, 0, 0.45);
+			color: #ffffff;
+			font-size: 14px;
+			font-weight: 600;
+			white-space: nowrap;
+			pointer-events: none;
+		}
+
 		.slide-indicators {
 			position: absolute;
 			top: 10px;
@@ -776,6 +810,32 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
+
+		.apply-action-btn {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 10px;
+			border: 0;
+			border-radius: 8px;
+			background: var(--theme-0);
+			color: var(--fg-opacity-100);
+			font: inherit;
+			cursor: pointer;
+			transition:
+				transform 0.2s,
+				opacity 0.2s;
+
+			&:hover:not(:disabled) {
+				opacity: 0.85;
+				transform: scale(1.05);
+			}
+
+			&:disabled {
+				opacity: 0.55;
+				cursor: default;
+			}
+		}
 
 		.live-preview-btn {
 			display: flex;

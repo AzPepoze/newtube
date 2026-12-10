@@ -251,8 +251,10 @@ export type Setting = (
 
 			constantCss?: string | SettingCssCallback;
 			setupFunction?: string | SettingAction;
-			uiFunction?: string | ((this: SettingByType<"custom">, frame: HTMLElement) => void);
+			uiFunction?: string | ((this: SettingByType<"custom">, frame: HTMLElement) => void | (() => void));
 			transparent?: boolean;
+			/** Marks a live preview; the settings window floats it beside the window, or lists it at the top if no side fits. */
+			preview?: boolean;
 
 			editable?: boolean;
 	  }

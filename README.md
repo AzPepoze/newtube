@@ -51,21 +51,6 @@
 
 ---
 
-# Table of Contents
-
-- [Install the Extension](#install-the-extension)
-  - [Browser store](#browser-store)
-  - [Releases](#releases)
-- [Statistics](#statistics)
-  - [Chrome Web Store Statistics](#chrome-web-store-statistics)
-  - [Firefox Add-on Statistics](#firefox-add-on-statistics)
-- [Prerequisites](#prerequisites)
-- [Build from Source](#build-from-source)
-- [Development](#development)
-- [Stars](#stars)
-
----
-
 # Install the Extension
 
 - #### Browser store
@@ -89,7 +74,7 @@
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) 1.4.4 (pinned in `.bun-version` and `package.json`)
+- [Bun](https://bun.sh/) 1.4.4 (pinned in `package.json`)
 - [Firefox](https://www.firefox.com) (for web-ext testing)
 
 TypeScript stays pinned to 6.0.3 because template generation uses its compiler API, and

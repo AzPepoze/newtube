@@ -11,6 +11,7 @@ const CATEGORIES_DIR = path.join(import.meta.dir, "../../../src/extensions/youtu
 const NO_STORED_VALUE = new Set([
 	"AnimationVideoControlsPanelAutohide",
 	"FontManager",
+	"ThumbnailPreview",
 	"ThumbnailSlideOnHoverAnimationPadding",
 	"YouTubeSetCurrentVideoAsBackground",
 ]);

@@ -9,6 +9,8 @@
 		"build:prod": "bun utils/build.ts --production",
 		"release": "bun utils/build.ts --release",
 		"check": "bun utils/check.ts",
+		"browser": "bun utils/browser/cli.ts",
+		"test:e2e": "bun utils/browser/cli.ts scenario all",
 		"format": "prettier --write .",
 		"test:firefox": "web-ext run --pref gfx.webrender.all=true --source-dir=./out/dist/firefox",
 		"test:chromium": "web-ext run --target=chromium --source-dir=./out/dist/chromium"
@@ -27,8 +29,10 @@
 		"material-icons": "^1.13.14"
 	},
 	"devDependencies": {
+		"@types/bun": "^1.4.5",
 		"@types/chrome": "^0.3.6",
 		"@types/node": "^26.6.5",
+		"@typescript/native-preview": "7.0.0-dev.20260707.2",
 		"chokidar": "^6.0.0",
 		"concurrently": "^10.0.6",
 		"dotenv": "^18.0.9",

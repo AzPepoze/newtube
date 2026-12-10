@@ -38,16 +38,24 @@
 	} = $props();
 
 	const controller = $derived(new SettingRendererController(setting));
+	$effect(() => {
+		const current = controller;
+		return () => current.destroy();
+	});
 	const HIDE_DURATION_MS = 250;
 	let domNode = $state<HTMLElement | null>(null);
 	// Stays mounted while the hide animation plays, so the setting can collapse first.
 	let isMounted = $state(false);
 	let isCollapsing = $state(false);
+	let isExpanding = $state(false);
 	let collapsedHeight = $state<number | null>(null);
 	let collapsedGap = $state(0);
 	const collapseStyle = $derived(
-		collapsedHeight === null ? "" : `max-height: ${collapsedHeight}px; --collapse-gap: ${collapsedGap}px;`,
+		collapsedHeight === null
+			? ""
+			: `max-height: ${collapsedHeight}px; --collapse-gap: ${collapsedGap}px; --collapse-duration: ${HIDE_DURATION_MS}ms;`,
 	);
+	const frameStateClass = $derived(isCollapsing ? "is-collapsing" : isExpanding ? "is-expanding" : "");
 	let previewStatus = $state("");
 	const previewContext: HoverPreviewContext = {
 		resolve: () => createHoverPreviewConfig(setting, category, (status) => (previewStatus = status)),
@@ -66,16 +74,19 @@
 	);
 
 	$effect(() => {
-		if (!controller.isHidden) {
-			isMounted = true;
-			untrack(() => resetCollapse());
+		if (controller.isHidden) {
+			if (untrack(() => isMounted)) untrack(() => collapseThenUnmount());
 			return;
 		}
-		if (isMounted) untrack(() => collapseThenUnmount());
+		// Load-time resolves happen before the controller is ready, so only later changes animate.
+		const shouldExpand = controller.isReady && !untrack(() => isMounted);
+		isMounted = true;
+		untrack(() => (shouldExpand ? expandThenSettle() : resetCollapse()));
 	});
 
 	function resetCollapse() {
 		isCollapsing = false;
+		isExpanding = false;
 		collapsedHeight = null;
 		collapsedGap = 0;
 	}
@@ -86,6 +97,7 @@
 	}
 
 	async function collapseThenUnmount() {
+		isExpanding = false;
 		// Pin the height and gap first, so the next style change animates from them.
 		collapsedHeight = domNode?.offsetHeight ?? null;
 		collapsedGap = domNode ? getParentRowGap(domNode) : 0;
@@ -96,6 +108,32 @@
 		await sleep(HIDE_DURATION_MS);
 		if (controller.isHidden) isMounted = false;
 		else resetCollapse();
+	}
+
+	function nextFrame() {
+		return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	}
+
+	// Mirror of collapseThenUnmount: mount collapsed, then grow to the content height.
+	async function expandThenSettle() {
+		isCollapsing = true;
+		collapsedHeight = 0;
+		await tick();
+		if (!domNode || controller.isHidden) return;
+		collapsedGap = getParentRowGap(domNode);
+		await tick();
+		if (controller.isHidden) return;
+		// Let the collapsed style paint before the target height is set, so the grow animates.
+		await nextFrame();
+		await nextFrame();
+		if (controller.isHidden || !domNode) return;
+		// Content-box frame with padding 0 while collapsed, so scrollHeight is the content height.
+		collapsedHeight = domNode.scrollHeight;
+		isCollapsing = false;
+		isExpanding = true;
+
+		await sleep(HIDE_DURATION_MS);
+		if (!controller.isHidden) resetCollapse();
 	}
 
 	function dragAction(node: HTMLElement) {
@@ -113,7 +151,6 @@
 	const isLocked = $derived(setting.lock?.condition ?? false);
 
 	onDestroy(() => {
-		controller.destroy();
 		if (setting.id) unregisterSettingUi(setting.id);
 	});
 </script>
@@ -124,9 +161,7 @@
 		type={setting.type}
 		className="{controller.isDeveloperMode ? 'developer-mode' : ''} {isLocked
 			? 'styleshift-setting-hard-locked'
-			: ''} {!controller.requirementsMet ? 'styleshift-setting-requirement-warning' : ''} {isCollapsing
-			? 'is-collapsing'
-			: ''}"
+			: ''} {!controller.requirementsMet ? 'styleshift-setting-requirement-warning' : ''} {frameStateClass}"
 		style="{controller.isDeveloperMode && setting.type !== 'subText' && setting.type !== 'text'
 			? 'gap: 10px;'
 			: ''} {isLocked || !controller.requirementsMet
@@ -297,18 +332,23 @@
 	}
 
 	/* A negative bottom margin cancels the parent gap that follows the frame, so removing it does not jump. */
+	/* Shared by the hide and show runs, so both use the same duration and easing. */
+	:global(.styleshift-setting-frame.is-collapsing),
+	:global(.styleshift-setting-frame.is-expanding) {
+		overflow: hidden;
+		transition:
+			max-height var(--collapse-duration) ease,
+			padding var(--collapse-duration) ease,
+			margin var(--collapse-duration) ease,
+			opacity 0.2s ease !important;
+	}
+
 	:global(.styleshift-setting-frame.is-collapsing) {
 		max-height: 0 !important;
 		padding-top: 0 !important;
 		padding-bottom: 0 !important;
 		margin-bottom: calc(-1 * var(--collapse-gap, 0px)) !important;
 		opacity: 0;
-		overflow: hidden;
-		transition:
-			max-height 0.25s ease,
-			padding 0.25s ease,
-			margin 0.25s ease,
-			opacity 0.2s ease !important;
 	}
 
 	:global(.styleshift-setting-frame.styleshift-setting-hard-locked .styleshift-setting-row-content) {

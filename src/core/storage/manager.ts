@@ -1,6 +1,7 @@
 import { sleep } from "@/core/shared/utilities";
 import { createError } from "@core/shared/notifications";
 import { getOptionalExternalStorageKeys } from "@extensions/youtube/index";
+import { applySettingMoves } from "@settings/migrations";
 import { logger } from "@shared/logger";
 import { currentContextDomain } from "../shared/context";
 
@@ -49,6 +50,16 @@ export async function initializeStorageConnection(): Promise<void> {
 		cachedStorageData = {};
 	}
 	isStorageInitialized = true;
+	await migrateStoredSettings();
+}
+
+async function migrateStoredSettings(): Promise<void> {
+	const stored = cachedStorageData["currentSettings"];
+	if (!stored || typeof stored !== "object") return;
+	const migrated = applySettingMoves(stored);
+	if (JSON.stringify(migrated) === JSON.stringify(stored)) return;
+	cachedStorageData["currentSettings"] = migrated;
+	await persistCachedDataToStorage();
 }
 
 async function ensureInitialized(): Promise<void> {

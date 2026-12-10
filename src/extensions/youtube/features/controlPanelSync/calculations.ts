@@ -22,7 +22,7 @@ type ChapterProgressInput = {
 };
 
 function clamp(value: number): number {
-	return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+	return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 }
 
 export function calculateProgressRatio(currentTime: number, duration: number): number {
@@ -30,7 +30,10 @@ export function calculateProgressRatio(currentTime: number, duration: number): n
 }
 
 function scalesAtPosition(position: number, chapters: ChapterSegment[]): number[] {
-	return chapters.map(({ start, width }) => clamp((position - start) / width));
+	return chapters.map(({ start, width }) => {
+		if (!Number.isFinite(width) || width <= 0) return 0;
+		return clamp((position - start) / width);
+	});
 }
 
 export function calculateChapterProgress({
@@ -40,10 +43,13 @@ export function calculateChapterProgress({
 	chapters,
 	bufferedRanges,
 }: ChapterProgressInput): { played: number[]; buffered: number[] } {
-	const validDuration = Number.isFinite(duration) && duration > 0;
-	const playedPosition = calculateProgressRatio(currentTime, duration) * trackWidth;
+	const validTrack = Number.isFinite(trackWidth) && trackWidth > 0;
+	const playedPosition = validTrack ? calculateProgressRatio(currentTime, duration) * trackWidth : 0;
 	const currentBuffer = bufferedRanges.find((range) => currentTime >= range.start && currentTime <= range.end);
-	const bufferedPosition = validDuration && currentBuffer ? clamp(currentBuffer.end / duration) * trackWidth : 0;
+	const bufferedPosition =
+		validTrack && Number.isFinite(duration) && duration > 0 && currentBuffer
+			? clamp(currentBuffer.end / duration) * trackWidth
+			: 0;
 
 	return {
 		played: scalesAtPosition(playedPosition, chapters),

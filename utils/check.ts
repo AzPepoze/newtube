@@ -1,6 +1,7 @@
-import { spawn, spawnSync } from "child_process";
-import { log } from "./shared/logger";
-import { ROOT, extensionConfig, getBinaryPath } from "./shared/paths";
+import { spawn } from "child_process";
+import * as fs from "fs";
+import * as path from "path";
+import { ROOT, ensureDir, extensionConfig, getBinaryPath } from "./shared/paths";
 
 interface TaskResult {
 	description: string;
@@ -8,32 +9,92 @@ interface TaskResult {
 	success: boolean;
 }
 
-const taskResults: TaskResult[] = [];
-
-function runTaskSync(command: string, args: string[], description: string) {
-	log.info(description);
-	const startTime = Date.now();
-	const binPath = getBinaryPath(command);
-
-	const result = spawnSync(binPath, args, { stdio: "inherit", shell: true, cwd: ROOT });
-	const duration = (Date.now() - startTime) / 1000;
-
-	if (result.status !== 0) {
-		log.error(`Task failed: ${description}`);
-		taskResults.push({ description, duration, success: false });
-		process.exit(result.status || 1);
-	}
-
-	log.success(`Task complete: ${description} (${duration.toFixed(2)}s)`);
-	taskResults.push({ description, duration, success: true });
+interface Task {
+	description: string;
+	command: string;
+	args: string[];
 }
 
-async function runTaskAsync(command: string, args: string[], description: string): Promise<void> {
-	return new Promise((resolve, reject) => {
-		const startTime = Date.now();
-		const binPath = getBinaryPath(command);
-		const child = spawn(binPath, args, { shell: true, cwd: ROOT });
+const CACHE_DIR = path.join(ROOT, "node_modules", ".cache");
+const PRETTIER_CACHE = path.join(CACHE_DIR, "prettier", ".prettier-cache");
+const ESLINT_CACHE = path.join(CACHE_DIR, "eslint", ".eslintcache");
+const TSGO_BUILD_INFO = path.join(CACHE_DIR, "tsgo", "tsconfig.tsbuildinfo");
+const TSC_BUILD_INFO = path.join(CACHE_DIR, "tsc", "tsconfig.tsbuildinfo");
 
+const hasTsgo = fs.existsSync(path.join(ROOT, "node_modules", ".bin", "tsgo"));
+const colorEnabled = Boolean(process.stdout.isTTY) && !("NO_COLOR" in process.env);
+
+const taskResults: TaskResult[] = [];
+
+function colorize(code: number, text: string): string {
+	return colorEnabled ? `\x1b[${code}m${text}\x1b[0m` : text;
+}
+
+function statusTag(success: boolean): string {
+	return success ? colorize(32, "PASS") : colorize(31, "FAIL");
+}
+
+function printTitle(title: string) {
+	console.log(`\n${title}`);
+	console.log("=".repeat(60));
+}
+
+function printTaskOutput(task: Task, output: string) {
+	if (!output.trim()) return;
+
+	console.log(`\n--- ${task.description} ---`);
+	process.stdout.write(output);
+}
+
+function prettierTask(fix: boolean): Task {
+	return {
+		description: fix ? "Prettier - Auto-formatting code" : "Prettier - Formatting validation",
+		command: getBinaryPath("prettier"),
+		args: [fix ? "--write" : "--check", "--cache", "--cache-location", PRETTIER_CACHE, "--log-level", "warn", "."],
+	};
+}
+
+function eslintTask(fix: boolean): Task {
+	return {
+		description: fix ? "ESLint - Auto-fixing issues" : "ESLint - Final validation",
+		command: getBinaryPath("eslint"),
+		args: [...(fix ? ["--fix"] : []), "--cache", "--cache-location", ESLINT_CACHE, "src", "utils"],
+	};
+}
+
+function svelteCheckTask(): Task {
+	const args = ["--tsconfig", "./tsconfig.json", "--compiler-warnings", "css_unused_selector:error", "--incremental"];
+	if (hasTsgo) args.push("--tsgo");
+
+	return {
+		description: "Svelte-Check - Verifying types & Svelte logic",
+		command: getBinaryPath("svelte-check"),
+		args,
+	};
+}
+
+function typeScriptTask(): Task {
+	// tsgo (native TypeScript) is several times faster than tsc for the same diagnostics.
+	const command = getBinaryPath(hasTsgo ? "tsgo" : "tsc");
+	return {
+		description: "TypeScript - Checking for unused variables and parameters",
+		command,
+		args: [
+			"--noEmit",
+			"--noUnusedLocals",
+			"--noUnusedParameters",
+			"--incremental",
+			"--tsBuildInfoFile",
+			hasTsgo ? TSGO_BUILD_INFO : TSC_BUILD_INFO,
+		],
+	};
+}
+
+function runTask(task: Task): Promise<boolean> {
+	const startTime = Date.now();
+
+	return new Promise((resolve) => {
+		const child = spawn(task.command, task.args, { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
 		let output = "";
 
 		child.stdout?.on("data", (data) => {
@@ -46,41 +107,68 @@ async function runTaskAsync(command: string, args: string[], description: string
 
 		child.on("close", (code) => {
 			const duration = (Date.now() - startTime) / 1000;
-			console.log(`\n--- ${description} ---`);
-			process.stdout.write(output);
+			const success = code === 0;
 
-			if (code !== 0) {
-				log.error(`Task failed: ${description} (Exit code: ${code})`);
-				taskResults.push({ description, duration, success: false });
-				reject(new Error(`Task failed: ${description}`));
-			} else {
-				log.success(`Task complete: ${description} (${duration.toFixed(2)}s)`);
-				taskResults.push({ description, duration, success: true });
-				resolve();
+			printTaskOutput(task, output);
+			taskResults.push({ description: task.description, duration, success });
+
+			if (!success) {
+				console.error(`${statusTag(false)} ${task.description} exited with code ${code}`);
 			}
+
+			resolve(success);
 		});
 
 		child.on("error", (err) => {
-			log.error(`Failed to start task: ${description}`);
-			reject(err);
+			const duration = (Date.now() - startTime) / 1000;
+
+			taskResults.push({ description: task.description, duration, success: false });
+			console.error(`${statusTag(false)} ${task.description} could not start`);
+			console.error(err);
+			resolve(false);
 		});
 	});
 }
 
-function printSummary() {
-	log.header("Health Check Summary");
-	console.log(`${"Task".padEnd(50)} | ${"Status".padEnd(10)} | ${"Duration"}`);
-	console.log("-".repeat(75));
+async function runTasks(tasks: Task[]): Promise<boolean> {
+	const results = await Promise.all(tasks.map(runTask));
+	return results.every(Boolean);
+}
 
-	taskResults.forEach((res) => {
-		const status = res.success ? "\x1b[32mPASS\x1b[0m" : "\x1b[31mFAIL\x1b[0m";
-		console.log(`${res.description.padEnd(50)} | ${status.padEnd(19)} | ${res.duration.toFixed(2)}s`);
+function printSummary(tasks: Task[]) {
+	const results = new Map(taskResults.map((result) => [result.description, result]));
+
+	const rows = tasks.map((task) => {
+		const result = results.get(task.description);
+		return {
+			description: task.description,
+			status: result?.success ? "PASS" : "FAIL",
+			success: Boolean(result?.success),
+			duration: `${(result?.duration ?? 0).toFixed(2)}s`,
+		};
 	});
-	console.log("-".repeat(75));
+
+	const taskWidth = Math.max("Task".length, ...rows.map((row) => row.description.length));
+	const statusWidth = Math.max("Status".length, ...rows.map((row) => row.status.length));
+	const durationWidth = Math.max("Duration".length, ...rows.map((row) => row.duration.length));
+	const tableWidth = taskWidth + statusWidth + durationWidth + 4;
+
+	console.log("\nSummary");
+	console.log("-".repeat(tableWidth));
+	console.log(`${"Task".padEnd(taskWidth)}  ${"Status".padEnd(statusWidth)}  ${"Duration".padStart(durationWidth)}`);
+	console.log("-".repeat(tableWidth));
+
+	for (const row of rows) {
+		const paddedStatus = row.status.padEnd(statusWidth);
+		const status = row.success ? colorize(32, paddedStatus) : colorize(31, paddedStatus);
+		console.log(`${row.description.padEnd(taskWidth)}  ${status}  ${row.duration.padStart(durationWidth)}`);
+	}
+
+	console.log("-".repeat(tableWidth));
 }
 
 async function runCheck() {
-	log.header(`${extensionConfig.name} - Codebase Health Check`);
+	printTitle(`${extensionConfig.name} - Codebase Health Check`);
 
 	const args = process.argv.slice(2);
 	const hasFilters = args.some((a) => a.startsWith("--"));
@@ -91,61 +179,61 @@ async function runCheck() {
 	const shouldRunEslint = !hasFilters || args.includes("--eslint");
 	const shouldRunPrettier = !hasFilters || args.includes("--prettier");
 
+	ensureDir(path.dirname(PRETTIER_CACHE));
+	ensureDir(path.dirname(ESLINT_CACHE));
+	ensureDir(path.dirname(TSGO_BUILD_INFO));
+	ensureDir(path.dirname(TSC_BUILD_INFO));
+
+	if (!hasTsgo) {
+		console.log(`${colorize(33, "WARN")} tsgo not installed, falling back to tsc (run: bun install)`);
+	}
+
 	const startTime = Date.now();
+	const executedTasks: Task[] = [];
 
-	if (shouldRunFix) {
-		runTaskSync("prettier", ["--write", "."], "Prettier - Auto-formatting code");
-		runTaskSync("eslint", ["--fix", "src", "utils"], "ESLint - Auto-fixing issues");
-	}
+	// One parallel pass: auto-fix and checks run together. When fixing, a tool appears once in fix mode.
+	const tasks: Task[] = [];
 
-	const parallelTasks: Promise<void>[] = [];
+	if (shouldRunPrettier || shouldRunFix) tasks.push(prettierTask(shouldRunFix));
+	if (shouldRunEslint || shouldRunFix) tasks.push(eslintTask(shouldRunFix));
+	if (shouldRunSvelte) tasks.push(svelteCheckTask());
+	if (shouldRunTsc) tasks.push(typeScriptTask());
 
-	if (shouldRunSvelte) {
-		parallelTasks.push(
-			runTaskAsync(
-				"svelte-check",
-				["--tsconfig", "./tsconfig.json", "--compiler-warnings", "css_unused_selector:error"],
-				"Svelte-Check - Verifying types & Svelte logic",
-			),
-		);
-	}
+	if (tasks.length > 0) {
+		console.log(`\nRunning ${tasks.length} checks in parallel...`);
+		executedTasks.push(...tasks);
 
-	if (shouldRunTsc) {
-		parallelTasks.push(
-			runTaskAsync(
-				"tsc",
-				["--noEmit", "--noUnusedLocals", "--noUnusedParameters"],
-				"TypeScript - Checking for unused variables and parameters",
-			),
-		);
-	}
-
-	if (shouldRunEslint) {
-		parallelTasks.push(runTaskAsync("eslint", ["src", "utils"], "ESLint - Final validation"));
-	}
-
-	if (shouldRunPrettier) {
-		parallelTasks.push(runTaskAsync("prettier", ["--check", "."], "Prettier - Formatting validation"));
-	}
-
-	if (parallelTasks.length > 0) {
-		log.info(`Starting ${parallelTasks.length} parallel checks...`);
-		try {
-			await Promise.all(parallelTasks);
-		} catch (_error) {
-			printSummary();
+		if (!(await runTasks(tasks))) {
+			printSummary(executedTasks);
+			console.log(`\nHealth check failed in ${((Date.now() - startTime) / 1000).toFixed(2)}s.`);
 			process.exit(1);
 		}
 	}
 
-	printSummary();
-	const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-	log.header(`✨ Health check passed in ${duration}s!`);
-	console.log("🚀 The codebase is clean and ready for development.");
+	// Cached re-check after fixing catches anything the concurrent fix passes may have clobbered.
+	if (shouldRunFix) {
+		const verifyTasks: Task[] = [];
+		if (shouldRunPrettier) verifyTasks.push(prettierTask(false));
+		if (shouldRunEslint) verifyTasks.push(eslintTask(false));
+
+		if (verifyTasks.length > 0) {
+			executedTasks.push(...verifyTasks);
+
+			if (!(await runTasks(verifyTasks))) {
+				printSummary(executedTasks);
+				console.log(`\nHealth check failed in ${((Date.now() - startTime) / 1000).toFixed(2)}s.`);
+				process.exit(1);
+			}
+		}
+	}
+
+	printSummary(executedTasks);
+	console.log(`\nHealth check passed in ${((Date.now() - startTime) / 1000).toFixed(2)}s.`);
 }
 
-runCheck().catch((_error) => {
-	log.error("Fatal error during check:", _error);
+runCheck().catch((error) => {
+	console.error(`${statusTag(false)} Fatal error during check`);
+	console.error(error);
 	process.exit(1);
 });
 

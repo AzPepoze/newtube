@@ -64,7 +64,7 @@ test("detects the main YouTube page modes", () => {
 
 test("builds report v2 with complete settings and an anonymized page", () => {
 	const report = buildDiagnosticsReport(baseInput);
-	expect(report.meta.reportVersion).toBe(5);
+	expect(report.meta.reportVersion).toBe(6);
 	expect(report.meta.generatedAt).toBe("2026-01-01T00:00:00.000Z");
 	expect(report.meta.extension).toEqual({ name: "NewTube", version: "1.2.3" });
 	expect(report.page.url).toBe("https://www.youtube.com/watch");
@@ -160,4 +160,10 @@ test("layout outline reports missing regions as null", () => {
 	const outline = buildLayoutOutline({ querySelector: () => null }, { player: "ytd-player" });
 	expect(outline.regions.player).toBeNull();
 	expect(outline.nodeCount).toBe(0);
+});
+
+test("carries the YouTube flags into the report and defaults them to null", () => {
+	const youtube = { clientVersion: "2.20260101.00.00", flagCount: 1, enabledFlags: ["abc"] };
+	expect(buildDiagnosticsReport({ ...baseInput, youtube }).youtube).toEqual(youtube);
+	expect(buildDiagnosticsReport(baseInput).youtube).toBeNull();
 });

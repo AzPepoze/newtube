@@ -51,6 +51,7 @@ export async function clearTheme() {
 
 	const props = [
 		"--nt-theme-color",
+		"--nt-theme-color-base",
 		"--nt-theme-transparent",
 		"--nt-theme-accent",
 		"--nt-playlist-hover-bg",
@@ -67,7 +68,7 @@ export async function clearTheme() {
 		"--nt-timeline-load",
 		"--nt-player-bg",
 		"--nt-theme-shadow",
-		"--nt-theme-control-panel-button-group",
+		"--nt-player-button-group-bg",
 		"--nt-thumbnail-live-badge-bg",
 		"--nt-thumbnail-live-badge-text",
 		"--nt-control-panel-icon-color",
@@ -138,6 +139,10 @@ export function enableThemeByVideo() {
 			const themeRgb = hsvToRgb(hsv);
 			const themeRgba = (a: number) => `rgba(${themeRgb.r}, ${themeRgb.g}, ${themeRgb.b}, ${a})`;
 
+			if (!body.style.getPropertyValue("--nt-theme-color-base")) {
+				const userColor = getComputedStyle(body).getPropertyValue("--nt-theme-color").trim();
+				setProp("--nt-theme-color-base", userColor || "#FF0000");
+			}
 			setProp("--nt-theme-color", themeRgba(1));
 			setProp("--nt-theme-transparent", themeRgba(0.3));
 			setProp("--nt-theme-accent", themeRgba(0.3));
@@ -146,7 +151,7 @@ export function enableThemeByVideo() {
 			setProp("--nt-text-channel", themeRgba(1));
 			setProp("--nt-search-bg-hover", themeRgba(0.3));
 			setProp("--nt-theme-shadow", themeRgba(0.5));
-			setProp("--nt-theme-control-panel-button-group", themeRgba(0.2));
+			setProp("--nt-player-button-group-bg", themeRgba(0.2));
 
 			const timeBgHsv = { ...hsv, v: hsv.v * 0.4 };
 			const timeBgRgb = hsvToRgb(timeBgHsv);

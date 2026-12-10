@@ -42,13 +42,6 @@ html[watch-color-update]
 	background: transparent !important;
 }
 
-ytd-thumbnail-overlay-time-status-renderer,
-ytd-thumbnail-overlay-bottom-panel-renderer,
-yt-thumbnail-bottom-overlay-view-model
-{
-	height: var(--nt-timestamp-height) !important;
-}
-
 #hearted-border.ytd-creator-heart-renderer
 {
 	opacity:0 !important;

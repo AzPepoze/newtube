@@ -10,7 +10,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableBackground",
-			name: "Enable Background",
+			name: "Custom background",
 			description:
 				"Toggle the entire custom background system. When enabled, you can apply custom images, colors, blurs, or YouTube videos to the page background.",
 			value: true,
@@ -20,7 +20,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "dropdown",
 			id: "BackgroundMode",
-			name: "Background Mode",
+			name: "Background type",
 			description:
 				"Select the type of background to display: Image (static or custom), Solid Color (flat color fill), Thumbnail (current video's thumbnail), or YouTube (embed a YouTube video).",
 			value: "Image",
@@ -30,19 +30,17 @@ export const backgroundCategory: Category = {
 				{ label: "Video Thumbnail", value: "Thumbnail" },
 				{ label: "YouTube Video", value: "YouTube" },
 			],
+			hideWhenUnmet: true,
 			require: { EnableBackground: true },
 		},
-
 		{
 			type: "subText",
-			text: "Image & Thumbnail Mode",
-			hideWhenUnmet: true,
-			require: { EnableBackground: true, BackgroundMode: ["Image", "Thumbnail"] },
+			text: "Image & thumbnail mode",
 		},
 		{
 			type: "imageInput",
 			id: "BackgroundImageUrl",
-			name: "Background Image",
+			name: "Image",
 			description:
 				"Upload or paste a URL for your custom background image. This image will be placed behind all YouTube content.",
 			value: "https://cdn.wallpapersafari.com/74/55/4dgN3G.jpg",
@@ -50,22 +48,19 @@ export const backgroundCategory: Category = {
 			hideWhenUnmet: true,
 			require: { EnableBackground: true, BackgroundMode: "Image" },
 		},
-
 		{
 			type: "color",
 			id: "BackgroundTintColor",
-			name: "Tint Color",
+			name: "Tint color",
 			description:
 				"Applies a color overlay on top of your background image or as a solid background color if no image is used. Useful for improving readability.",
 			value: "#000000ae",
 			varCss: "--nt-bg-main",
-			hideWhenUnmet: true,
-			require: { EnableBackground: true, BackgroundMode: ["Image", "Solid"] },
 		},
 		{
 			type: "numberSlide",
 			id: "BackgroundBlurAmount",
-			name: "Blur Intensity",
+			name: "Image blur",
 			description:
 				"Applies a soft blur effect to the background image. This helps content stand out and creates a more modern, 'frosted glass' aesthetic.",
 			value: 10,
@@ -79,7 +74,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "BackgroundImageSize",
-			name: "Image Size",
+			name: "Image size",
 			description: "Scales the background image. 100% covers the screen, while higher values zoom in.",
 			value: 100,
 			min: 0,
@@ -91,7 +86,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "BackgroundImagePositionX",
-			name: "Position X",
+			name: "Image position X",
 			description: "Shifts the background image horizontally. 50% is centered.",
 			value: 50,
 			min: 0,
@@ -103,7 +98,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "BackgroundImagePositionY",
-			name: "Position Y",
+			name: "Image position Y",
 			description: "Shifts the background image vertically. 50% is centered.",
 			value: 50,
 			min: 0,
@@ -115,7 +110,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "checkbox",
 			id: "BackgroundImageRepeat",
-			name: "Image Repeat",
+			name: "Repeat image",
 			description: "If enabled, the background image will tile/repeat. Best for small patterns or textures.",
 			value: false,
 			enableCss: `:root { --nt-bg-repeat: repeat; }`,
@@ -123,18 +118,14 @@ export const backgroundCategory: Category = {
 			hideWhenUnmet: true,
 			require: { EnableBackground: true, BackgroundMode: ["Image", "Thumbnail"] },
 		},
-
 		{
 			type: "subText",
-			text: "YouTube Video Mode",
-			hideWhenUnmet: true,
-			require: { EnableBackground: true, BackgroundMode: "YouTube" },
+			text: "YouTube video mode",
 		},
-
 		{
 			type: "button",
 			id: "YouTubeSetCurrentVideoAsBackground",
-			name: "Set Current Video as Background",
+			name: "Use current video",
 			description:
 				"Click this button while viewing a YouTube video to automatically extract and set it as your background",
 			icon: "ondemand_video",
@@ -146,11 +137,10 @@ export const backgroundCategory: Category = {
 			hideWhenUnmet: true,
 			require: { EnableBackground: true, BackgroundMode: "YouTube" },
 		},
-
 		{
 			type: "textInput",
 			id: "YouTubeBackgroundVideoId",
-			name: "YouTube Embed URL",
+			name: "YouTube video link",
 			description:
 				"Paste the full embed URL from YouTube's share feature. (Recommended to use the Set Current Video button)",
 			value: "",
@@ -160,7 +150,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "checkbox",
 			id: "YouTubeBackgroundMuted",
-			name: "Mute",
+			name: "Mute video",
 			description: "Keep the YouTube video muted. Muting is required for autoplay to work in most browsers.",
 			value: true,
 			hideWhenUnmet: true,
@@ -169,7 +159,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "checkbox",
 			id: "YouTubeBackgroundControls",
-			name: "Show Controls",
+			name: "Show video controls",
 			description: "Display the YouTube player controls. If disabled, the player will be minimal and less intrusive.",
 			value: false,
 			hideWhenUnmet: true,
@@ -178,7 +168,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "YouTubeBackgroundOpacity",
-			name: "YouTube Opacity",
+			name: "Video opacity",
 			description:
 				"Controls the transparency of the YouTube video background. Lower values make it more transparent, revealing content behind it.",
 			value: 50,
@@ -192,7 +182,7 @@ export const backgroundCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "YouTubeBackgroundBlur",
-			name: "YouTube Blur",
+			name: "Video blur",
 			description: "Applies a blur effect to the YouTube video background. Ideal for focus and ambient vibes.",
 			value: 0,
 			min: 0,

@@ -5,6 +5,7 @@ import { SvelteDate } from "svelte/reactivity";
 import { applyExposure, DEFAULT_EXPOSURE, estimateExposureBytes } from "./exposure";
 import { buildReplicaDocument } from "./sandbox/replica";
 import { formatReportSize } from "./shareFormat";
+import { SHARE_PRESETS, matchPreset } from "./sharePresets";
 import type { DiagnosticsReport, ExposureOptions } from "./types";
 import { parseReportText, SHARE_REPORT_STORAGE_KEY } from "./viewer/reportInput";
 
@@ -43,6 +44,7 @@ export function createSharePageState() {
 
 	const filteredReport = $derived(rawReport ? applyExposure(rawReport, options) : null);
 	const sizeLabel = $derived(filteredReport ? formatReportSize(estimateExposureBytes(filteredReport)) : "");
+	const activePresetId = $derived(matchPreset(options));
 
 	function buildPreviewHtml(): string {
 		const snapshot = filteredReport?.snapshot;
@@ -77,6 +79,13 @@ export function createSharePageState() {
 		schedulePreview();
 	}
 
+	function applyPreset(id: string): void {
+		const preset = SHARE_PRESETS.find((item) => item.id === id);
+		if (!preset) return;
+		options = { ...preset.values };
+		schedulePreview();
+	}
+
 	async function copyJson(): Promise<void> {
 		if (!filteredReport) return;
 		try {
@@ -108,6 +117,12 @@ export function createSharePageState() {
 		get sizeLabel() {
 			return sizeLabel;
 		},
+		get activePresetId() {
+			return activePresetId;
+		},
+		get presets() {
+			return SHARE_PRESETS;
+		},
 		get previewHtml() {
 			return previewHtml;
 		},
@@ -116,6 +131,7 @@ export function createSharePageState() {
 		},
 		loadStoredReport,
 		setOption,
+		applyPreset,
 		copyJson,
 		saveFile,
 		cancel,
