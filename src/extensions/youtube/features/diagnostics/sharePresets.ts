@@ -15,7 +15,7 @@ export interface SharePreset {
 }
 
 const EXPOSURE_KEYS = Object.keys(DEFAULT_EXPOSURE) as ExposureKey[];
-const PRIVATE_HIDDEN_KEYS: ExposureKey[] = ["text", "names", "images", "video", "links", "alt"];
+const PRIVATE_HIDDEN_KEYS: ExposureKey[] = ["text", "names", "images", "video", "links", "alt", "fonts"];
 const SETTINGS_ONLY_KEYS: ExposureKey[] = ["settings", "css", "browser", "youtube"];
 
 // ============================

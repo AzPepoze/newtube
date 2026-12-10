@@ -21,9 +21,9 @@ describe("SHARE_PRESETS", () => {
 		expect(Object.values(presetById("none").values).some(Boolean)).toBe(false);
 	});
 
-	test("Private hides text, names, images, video, links and alt, and keeps the rest on", () => {
+	test("Private hides personal content and icon fonts, and keeps the rest on", () => {
 		const values = presetById("private").values;
-		const hidden = ["text", "names", "images", "video", "links", "alt"];
+		const hidden = ["text", "names", "images", "video", "links", "alt", "fonts"];
 		for (const key of hidden) expect(values[key]).toBe(false);
 		for (const key of Object.keys(values).filter((key) => !hidden.includes(key))) expect(values[key]).toBe(true);
 	});
@@ -54,5 +54,9 @@ describe("matchPreset", () => {
 	test("ignores key order", () => {
 		const reversed = Object.fromEntries(Object.entries(presetById("none").values).reverse());
 		expect(matchPreset(reversed)).toBe("none");
+	});
+
+	test("the default share options match the Private preset", () => {
+		expect(matchPreset(DEFAULT_EXPOSURE)).toBe("private");
 	});
 });
