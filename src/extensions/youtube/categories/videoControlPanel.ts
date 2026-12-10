@@ -224,8 +224,8 @@ export const videoControlPanelCategory: Category = {
 			hoverPreview: { selectors: ["#ytd-player .ytp-chrome-bottom .ytp-button"] },
 			name: "Button Group Color",
 			description:
-				"Sets the background color for groups of buttons within the control bar, such as the play button or volume control.",
-			value: "#5bbdff20",
+				"Sets the background color of the player overlay pill behind button groups in the control bar, such as the play button or volume control. This is the former Overlay Background setting.",
+			value: "#5bbdff4d",
 			varCss: "--nt-player-button-group-bg",
 			constantCss: `
 				#movie_player {

@@ -49,7 +49,6 @@ export const colorThemeCategory: Category = {
                     --yt-live-chat-vem-background-color: var(--nt-topbar-bg) !important;
                     --ytmusic-background: transparent !important;
                     --yt-spec-themed-green: var(--nt-theme-color) !important;
-                    --yt-spec-overlay-background-medium-light: var(--nt-theme-control-panel-button-group) !important;
 					--yt-spec-outline: var(--nt-theme-transparent) !important;
 					--yt-endpoint-hover-color: var(--nt-theme-color) !important;
                 }
@@ -190,14 +189,6 @@ export const colorThemeCategory: Category = {
                     background: var(--nt-sidebar-bg) !important;
                 }
             `,
-		},
-		{
-			type: "color",
-			id: "ThemeOverlayColor",
-			name: "Overlay Background",
-			description: "Sets the background color for overlay elements like button groups in the video player.",
-			value: "#5bbdff20",
-			varCss: "--nt-theme-control-panel-button-group",
 		},
 		{
 			type: "color",
