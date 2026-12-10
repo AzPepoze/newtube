@@ -10,6 +10,7 @@
 	import {
 		PREVIEW_PLACEMENT,
 		pickPreviewPlacement,
+		previewCardWidth,
 		previewMaxHeight,
 		type ViewportSize,
 	} from "@ui/settings/previewPlacement";
@@ -25,10 +26,18 @@
 	} = $props();
 
 	let viewport = $state<ViewportSize>({ width: 0, height: 0 });
+	let bodyWidth = $state(0);
 	const placement = $derived(pickPreviewPlacement(viewport));
 	const maxHeight = $derived(previewMaxHeight(placement, viewport.height));
+	const cardWidth = $derived(
+		previewCardWidth({
+			availableWidth: placement === "side" ? PREVIEW_PLACEMENT.sideColumnWidth : bodyWidth,
+			maxHeight,
+			aspect: PREVIEW_PLACEMENT.previewAspect,
+		}),
+	);
 	const previewStyle = $derived(
-		`--preview-max-height: ${maxHeight}px; --preview-gap: ${PREVIEW_PLACEMENT.gap}px; --preview-side-width: ${PREVIEW_PLACEMENT.sideColumnWidth}px;`,
+		`--preview-max-height: ${maxHeight}px; --preview-gap: ${PREVIEW_PLACEMENT.gap}px; --preview-card-width: ${cardWidth}px;`,
 	);
 
 	/** A live preview: a previewImage, or a custom setting flagged preview. */
@@ -42,14 +51,16 @@
 	const rows = $derived(category.settings.filter((setting) => !isPreviewSetting(setting)));
 	const rowKeys = $derived(settingKeys(rows));
 
-	/** Tracks the settings scroll viewport size, so the preview placement follows the window. */
+	/** Tracks the settings scroll viewport and this body's width, so the preview card scales with the window. */
 	function measureViewport(node: HTMLElement) {
 		const scroller = node.closest<HTMLElement>(".styleshift-scrollable");
 		if (!scroller) return {};
 		const observer = new ResizeObserver(() => {
 			viewport = { width: scroller.clientWidth, height: scroller.clientHeight };
+			bodyWidth = node.clientWidth;
 		});
 		observer.observe(scroller);
+		observer.observe(node);
 		return { destroy: () => observer.disconnect() };
 	}
 
@@ -140,18 +151,13 @@
 		display: flex;
 		justify-content: center;
 		box-sizing: border-box;
+		width: var(--preview-card-width);
+		max-width: 100%;
+		margin-inline: auto;
 		max-height: var(--preview-max-height);
 		overflow: hidden;
 		background: linear-gradient(var(--fg-opacity-05), var(--fg-opacity-05)), var(--window-bg);
 		border-radius: 20px;
-
-		:global(img) {
-			width: auto;
-			height: auto;
-			max-width: 100%;
-			max-height: var(--preview-max-height);
-			object-fit: contain;
-		}
 	}
 
 	.styleshift-preview-top {
@@ -168,7 +174,7 @@
 
 	.styleshift-preview-side {
 		top: var(--preview-gap);
-		width: var(--preview-side-width);
+		margin-inline: 0;
 		flex: none;
 		align-self: flex-start;
 		background: none;

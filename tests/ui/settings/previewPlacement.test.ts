@@ -1,6 +1,11 @@
 // @ts-nocheck
 import { describe, expect, test } from "bun:test";
-import { PREVIEW_PLACEMENT, pickPreviewPlacement, previewMaxHeight } from "../../../src/ui/settings/previewPlacement";
+import {
+	PREVIEW_PLACEMENT,
+	pickPreviewPlacement,
+	previewCardWidth,
+	previewMaxHeight,
+} from "../../../src/ui/settings/previewPlacement";
 
 describe("pickPreviewPlacement", () => {
 	test("wide viewports use the side column", () => {
@@ -42,5 +47,26 @@ describe("previewMaxHeight", () => {
 
 	test("bottom takes 35% of the height", () => {
 		expect(previewMaxHeight("bottom", 1000)).toBeCloseTo(350);
+	});
+});
+
+describe("previewCardWidth", () => {
+	test("fits the available width when the height allows more", () => {
+		expect(previewCardWidth({ availableWidth: 500, maxHeight: 400, aspect: 16 / 9 })).toBe(500);
+	});
+
+	test("is limited by maxHeight times aspect when the width is wide", () => {
+		expect(previewCardWidth({ availableWidth: 1000, maxHeight: 180, aspect: 16 / 9 })).toBeCloseTo(320);
+	});
+
+	test("side column caps at the column width", () => {
+		expect(
+			previewCardWidth({ availableWidth: PREVIEW_PLACEMENT.sideColumnWidth, maxHeight: 800, aspect: 16 / 9 }),
+		).toBe(PREVIEW_PLACEMENT.sideColumnWidth);
+	});
+
+	test("never goes negative", () => {
+		expect(previewCardWidth({ availableWidth: -5, maxHeight: 100, aspect: 16 / 9 })).toBe(0);
+		expect(previewCardWidth({ availableWidth: 300, maxHeight: -10, aspect: 16 / 9 })).toBe(0);
 	});
 });
