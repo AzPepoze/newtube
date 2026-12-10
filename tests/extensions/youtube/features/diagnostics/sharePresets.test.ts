@@ -36,6 +36,10 @@ describe("SHARE_PRESETS", () => {
 		expect(on).toEqual(["browser", "css", "settings", "youtube"]);
 	});
 
+	test("labels are Private, Settings, All and None, in that order", () => {
+		expect(SHARE_PRESETS.map((preset) => preset.label)).toEqual(["Private", "Settings", "All", "None"]);
+	});
+
 	test("Private is the only recommended preset", () => {
 		expect(SHARE_PRESETS.filter((preset) => preset.recommended).map((preset) => preset.id)).toEqual(["private"]);
 	});
