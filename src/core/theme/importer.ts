@@ -392,7 +392,10 @@ export async function importThemeZipWithWorkflow() {
 		}
 		const imported = await importThemeCandidates(candidates);
 		await finishThemeBatchImport({ successful: imported.successful, failures: [...failures, ...imported.failures] });
-	} catch {}
+	} catch (error) {
+		logger.error("import", "ZIP import failed:", error);
+		createError("Theme ZIP import failed. See the console for details.");
+	}
 }
 
 export async function importThemeFromTextWorkflow() {
