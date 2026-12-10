@@ -23,7 +23,7 @@ export function presetColors({
 		ChannelNameColor: `${text}ff`,
 		ChipsBarBackgroundColor: `${surface}e6`,
 		ControlPanelBackgroundColor: `${surface}e6`,
-		ControlPanelButtonGroupColor: `${accent}4d`,
+		ControlPanelButtonGroupColor: `${accent}20`,
 		ControlPanelButtonHoverColor: `${accent}33`,
 		ControlPanelPopupBackgroundColor: `${surface}ff`,
 		ControlPanelTextColor: `${controls}ff`,

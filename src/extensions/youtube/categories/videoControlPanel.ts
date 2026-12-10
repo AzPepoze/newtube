@@ -225,7 +225,7 @@ export const videoControlPanelCategory: Category = {
 			name: "Button Group Color",
 			description:
 				"Sets the background color of the player overlay pill behind button groups in the control bar, such as the play button or volume control. This is the former Overlay Background setting.",
-			value: "#5bbdff4d",
+			value: "#5bbdff20",
 			varCss: "--nt-player-button-group-bg",
 			constantCss: `
 				#movie_player {

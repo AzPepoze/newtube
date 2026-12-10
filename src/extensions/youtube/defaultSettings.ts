@@ -31,7 +31,7 @@ export const currentLookSettings = {
 	ControlPanelBackgroundHeight: 70,
 	ControlPanelBlurAmount: 10,
 	ControlPanelBorderWidth: 1,
-	ControlPanelButtonGroupColor: "#5bbdff4d",
+	ControlPanelButtonGroupColor: "#5bbdff20",
 	ControlPanelButtonHoverColor: "#5bbdff20",
 	ControlPanelPopupBackgroundColor: "#00000080",
 	ControlPanelTextColor: "#9c80eaff",

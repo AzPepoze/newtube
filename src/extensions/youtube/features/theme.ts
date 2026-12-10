@@ -146,7 +146,7 @@ export function enableThemeByVideo() {
 			setProp("--nt-text-channel", themeRgba(1));
 			setProp("--nt-search-bg-hover", themeRgba(0.3));
 			setProp("--nt-theme-shadow", themeRgba(0.5));
-			setProp("--nt-player-button-group-bg", themeRgba(0.3));
+			setProp("--nt-player-button-group-bg", themeRgba(0.2));
 
 			const timeBgHsv = { ...hsv, v: hsv.v * 0.4 };
 			const timeBgRgb = hsvToRgb(timeBgHsv);
