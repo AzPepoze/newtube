@@ -9,6 +9,8 @@ export const PREVIEW_PLACEMENT = {
 	gap: 12,
 	heightRatio: { top: 0.4, bottom: 0.35 },
 	previewAspect: 16 / 9,
+	chromeMaxRatio: 0.5,
+	cardMinWidth: 200,
 } as const;
 
 // ============================
@@ -19,7 +21,7 @@ export type PreviewPlacement = "side" | "top" | "bottom";
 
 export type ViewportSize = { width: number; height: number };
 
-export type PreviewCardWidthInput = { availableWidth: number; maxHeight: number; aspect: number };
+export type PreviewCardWidthInput = { availableWidth: number; maxHeight: number; chromeHeight: number; aspect: number };
 
 // ============================
 // Main logic
@@ -38,7 +40,13 @@ export function previewMaxHeight(placement: PreviewPlacement, height: number): n
 	return height * PREVIEW_PLACEMENT.heightRatio[placement];
 }
 
-/** Widest card that fits the width and keeps its aspect-ratio height within maxHeight. */
-export function previewCardWidth({ availableWidth, maxHeight, aspect }: PreviewCardWidthInput): number {
-	return Math.max(0, Math.min(availableWidth, maxHeight * aspect));
+/**
+ * Widest card whose media fits the width, with the header and note (chrome) taken out of maxHeight.
+ * Chrome is capped at a share of maxHeight, and the card is at least cardMinWidth unless the width is smaller.
+ */
+export function previewCardWidth({ availableWidth, maxHeight, chromeHeight, aspect }: PreviewCardWidthInput): number {
+	const limit = Math.max(0, maxHeight);
+	const chrome = Math.min(Math.max(0, chromeHeight), limit * PREVIEW_PLACEMENT.chromeMaxRatio);
+	const fitWidth = Math.max(PREVIEW_PLACEMENT.cardMinWidth, (limit - chrome) * aspect);
+	return Math.max(0, Math.min(availableWidth, fitWidth));
 }

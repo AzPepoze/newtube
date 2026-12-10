@@ -27,18 +27,19 @@
 
 	let viewport = $state<ViewportSize>({ width: 0, height: 0 });
 	let bodyWidth = $state(0);
+	let chromeHeight = $state(0);
 	const placement = $derived(pickPreviewPlacement(viewport));
 	const maxHeight = $derived(previewMaxHeight(placement, viewport.height));
+	const availableWidth = $derived(placement === "side" ? PREVIEW_PLACEMENT.sideColumnWidth : bodyWidth);
 	const cardWidth = $derived(
 		previewCardWidth({
-			availableWidth: placement === "side" ? PREVIEW_PLACEMENT.sideColumnWidth : bodyWidth,
+			availableWidth,
 			maxHeight,
+			chromeHeight,
 			aspect: PREVIEW_PLACEMENT.previewAspect,
 		}),
 	);
-	const previewStyle = $derived(
-		`--preview-max-height: ${maxHeight}px; --preview-gap: ${PREVIEW_PLACEMENT.gap}px; --preview-card-width: ${cardWidth}px;`,
-	);
+	const previewStyle = $derived(`--preview-gap: ${PREVIEW_PLACEMENT.gap}px; --preview-card-width: ${cardWidth}px;`);
 
 	/** A live preview: a previewImage, or a custom setting flagged preview. */
 	function isPreviewSetting(setting: Setting): boolean {
@@ -64,6 +65,30 @@
 		return { destroy: () => observer.disconnect() };
 	}
 
+	/**
+	 * Sums the header and note heights (marked data-preview-chrome). It probes at the available width,
+	 * not the card's own width, so a narrow card cannot wrap its note and shrink itself to zero.
+	 */
+	function measureChrome(card: HTMLElement, availableWidth: number) {
+		let probeWidth = availableWidth;
+		const measure = () => {
+			card.style.width = `${probeWidth}px`;
+			const parts = card.querySelectorAll<HTMLElement>("[data-preview-chrome]");
+			chromeHeight = [...parts].reduce((sum, part) => sum + part.offsetHeight, 0);
+			card.style.width = "";
+		};
+		const observer = new ResizeObserver(measure);
+		observer.observe(card);
+		measure();
+		return {
+			update: (next: number) => {
+				probeWidth = next;
+				measure();
+			},
+			destroy: () => observer.disconnect(),
+		};
+	}
+
 	/** Lets a setting be dropped on a category's list, so empty categories can receive settings. */
 	function categoryDropZone(node: HTMLElement, target: Category) {
 		const parent = node.parentElement!;
@@ -77,7 +102,11 @@
 
 {#snippet previewBlock()}
 	{#if previews.length > 0}
-		<div class="styleshift-category-preview styleshift-preview-{placement}" style={previewStyle}>
+		<div
+			class="styleshift-category-preview styleshift-preview-{placement}"
+			style={previewStyle}
+			use:measureChrome={availableWidth}
+		>
 			{#each previews as setting, p (previewKeys[p])}
 				<SettingRenderer {setting} {category} highlight={searchQuery} layout={category.layout} />
 			{/each}
@@ -149,15 +178,19 @@
 		position: sticky;
 		z-index: 2;
 		display: flex;
-		justify-content: center;
+		flex-direction: column;
 		box-sizing: border-box;
 		width: var(--preview-card-width);
+		min-width: 0;
 		max-width: 100%;
 		margin-inline: auto;
-		max-height: var(--preview-max-height);
-		overflow: hidden;
 		background: linear-gradient(var(--fg-opacity-05), var(--fg-opacity-05)), var(--window-bg);
 		border-radius: 20px;
+
+		> :global(*) {
+			width: 100%;
+			min-width: 0;
+		}
 	}
 
 	.styleshift-preview-top {

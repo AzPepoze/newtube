@@ -52,21 +52,52 @@ describe("previewMaxHeight", () => {
 
 describe("previewCardWidth", () => {
 	test("fits the available width when the height allows more", () => {
-		expect(previewCardWidth({ availableWidth: 500, maxHeight: 400, aspect: 16 / 9 })).toBe(500);
+		expect(previewCardWidth({ availableWidth: 500, maxHeight: 400, chromeHeight: 0, aspect: 16 / 9 })).toBe(500);
 	});
 
 	test("is limited by maxHeight times aspect when the width is wide", () => {
-		expect(previewCardWidth({ availableWidth: 1000, maxHeight: 180, aspect: 16 / 9 })).toBeCloseTo(320);
+		expect(previewCardWidth({ availableWidth: 1000, maxHeight: 180, chromeHeight: 0, aspect: 16 / 9 })).toBeCloseTo(
+			320,
+		);
 	});
 
 	test("side column caps at the column width", () => {
 		expect(
-			previewCardWidth({ availableWidth: PREVIEW_PLACEMENT.sideColumnWidth, maxHeight: 800, aspect: 16 / 9 }),
+			previewCardWidth({
+				availableWidth: PREVIEW_PLACEMENT.sideColumnWidth,
+				maxHeight: 800,
+				chromeHeight: 0,
+				aspect: 16 / 9,
+			}),
 		).toBe(PREVIEW_PLACEMENT.sideColumnWidth);
 	});
 
+	test("chrome height comes out of maxHeight before the width is taken", () => {
+		expect(previewCardWidth({ availableWidth: 1000, maxHeight: 260, chromeHeight: 80, aspect: 16 / 9 })).toBeCloseTo(
+			320,
+		);
+	});
+
+	test("chrome is capped at half of maxHeight", () => {
+		expect(previewCardWidth({ availableWidth: 1000, maxHeight: 300, chromeHeight: 1000, aspect: 16 / 9 })).toBeCloseTo(
+			(300 - 150) * (16 / 9),
+		);
+	});
+
+	test("card is never narrower than 200px when the width allows it", () => {
+		expect(previewCardWidth({ availableWidth: 1000, maxHeight: 50, chromeHeight: 0, aspect: 16 / 9 })).toBe(
+			PREVIEW_PLACEMENT.cardMinWidth,
+		);
+		expect(previewCardWidth({ availableWidth: 1000, maxHeight: -10, chromeHeight: 0, aspect: 16 / 9 })).toBe(
+			PREVIEW_PLACEMENT.cardMinWidth,
+		);
+	});
+
+	test("the 200px minimum still yields to a narrower available width", () => {
+		expect(previewCardWidth({ availableWidth: 150, maxHeight: 50, chromeHeight: 0, aspect: 16 / 9 })).toBe(150);
+	});
+
 	test("never goes negative", () => {
-		expect(previewCardWidth({ availableWidth: -5, maxHeight: 100, aspect: 16 / 9 })).toBe(0);
-		expect(previewCardWidth({ availableWidth: 300, maxHeight: -10, aspect: 16 / 9 })).toBe(0);
+		expect(previewCardWidth({ availableWidth: -5, maxHeight: 100, chromeHeight: 0, aspect: 16 / 9 })).toBe(0);
 	});
 });
