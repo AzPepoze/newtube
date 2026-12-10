@@ -143,7 +143,7 @@ export const currentLookSettings = {
 	ThumbnailHoverBorderColor: "#659affff",
 	ThumbnailHoverBorderWidth: 1,
 	ThumbnailHoverOverlayEnabled: true,
-	ThumbnailHoverZoomScale: 1.075,
+	ThumbnailHoverZoomScale: 1,
 	ThumbnailLiveBadgeBackgroundColor: "#9c80eaff",
 	ThumbnailLiveBadgeTextColor: "#ffffffff",
 	ThumbnailLoadAnimationEnabled: true,

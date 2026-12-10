@@ -339,13 +339,20 @@ export const thumbnailCategory: Category = {
 			id: "ThumbnailHoverZoomScale",
 			hoverPreview: { selectors: ["ytd-thumbnail", "ytd-playlist-thumbnail", "yt-thumbnail-view-model"] },
 			name: "Hover zoom",
-			description: "Adjusts how much the thumbnail grows when 'Zoom' animation is selected.",
-			value: 1.075,
+			description: "How much thumbnails grow on hover. 1 means no zoom.",
+			value: 1,
 			min: 1,
 			max: 1.5,
 			step: 0.005,
 			varCss: "--nt-zoom-scale",
-			require: { ThumbnailHoverAnimationStyle: ["Zoom", "Slide&Zoom"] },
+			constantCss: `
+				ytd-thumbnail:not(.ytd-playlist-panel-video-renderer):hover,
+				ytd-playlist-thumbnail:hover,
+				yt-thumbnail-view-model:hover {
+					transform: scale(var(--nt-zoom-scale, 1)) !important;
+					z-index: 400;
+				}
+			`,
 		},
 		{
 			type: "checkbox",

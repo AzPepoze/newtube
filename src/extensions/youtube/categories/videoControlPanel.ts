@@ -302,6 +302,7 @@ export const videoControlPanelCategory: Category = {
                 .ytp-gradient-bottom {
                     box-shadow: var(--nt-global-shadow) !important;
                     border: var(--nt-global-outline) !important;
+                    border-width: var(--nt-player-border-width, 1px) !important;
                 }
             `,
 		},

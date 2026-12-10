@@ -225,8 +225,6 @@ export const logoCategory: Category = {
 			name: "Repeat logo",
 			description: "Tiles the custom logo image. Useful for small textures or patterns.",
 			value: false,
-			enableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: repeat; }`,
-			disableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: no-repeat; }`,
 			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
