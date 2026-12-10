@@ -9,6 +9,8 @@
 
 	let { share }: Props = $props();
 
+	const FRAME_DARK_STYLE = "background: var(--bg-welcome); color-scheme: dark;";
+
 	let pane = $state<HTMLElement>();
 	let paneWidth = $state(0);
 	let paneHeight = $state(0);
@@ -35,7 +37,9 @@
 		captureSize ? `width: ${captureSize.width * scale}px; height: ${captureSize.height * scale}px;` : "",
 	);
 	const frameStyle = $derived(
-		captureSize ? `width: ${captureSize.width}px; height: ${captureSize.height}px; transform: scale(${scale});` : "",
+		captureSize
+			? `width: ${captureSize.width}px; height: ${captureSize.height}px; transform: scale(${scale}); ${FRAME_DARK_STYLE}`
+			: "",
 	);
 	const hasSnapshot = $derived(Boolean(share.filteredReport?.snapshot?.root));
 
