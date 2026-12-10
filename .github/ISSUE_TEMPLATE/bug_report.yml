@@ -1,0 +1,83 @@
+name: Bug report
+description: Tell me about something that does not work.
+assignees:
+  - AzPepoze
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **Issues are public.** Anything you paste or attach here can be seen by anyone.
+        > Before you post, check screenshots, files and diagnostics for personal data:
+        > your account name or avatar, email, channel, watch history, private video titles, or links to your own images.
+        > Blur or remove what you do not want to share.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What is wrong, and what did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The page you were on and what you clicked.
+      placeholder: |
+        1. Open https://www.youtube.com/results?search_query=...
+        2. Turn on Settings > Thumbnails > Center the time
+        3. See ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Drag files here or paste them (Ctrl+V).
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Open the extension settings > Diagnostics, copy the report, and paste it here, or attach the exported file.
+        It includes your settings and your YouTube version flags, which help me see the same YouTube layout you have.
+        Check it for personal data first (see the warning above).
+
+  - type: textarea
+    id: theme
+    attributes:
+      label: Theme file (optional)
+      description: If the bug depends on your look, export your theme (Import or export theme) and attach the file here.
+
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      placeholder: e.g. 6.1.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Edge
+        - Brave
+        - Opera
+        - Vivaldi
+        - Firefox
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Windows 11, macOS 15, Ubuntu 24.04

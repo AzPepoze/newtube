@@ -7,7 +7,7 @@ First off, thank you for considering contributing to NewTube! It's people like y
 ### Reporting Bugs
 
 - Check the [Issues](https://github.com/AzPepoze/NewTube/issues) to see if the bug has already been reported.
-- If not, open a new issue using the [Bug Report template](.github/ISSUE_TEMPLATE/bug_report.md).
+- If not, open a new issue using the [Bug report form](https://github.com/AzPepoze/NewTube/issues/new?template=bug_report.yml).
 
 ### Suggesting Features
 
