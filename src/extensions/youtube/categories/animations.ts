@@ -182,9 +182,10 @@ export const animationCategory: Category = {
 				}
 
 				.ytSearchboxComponentSuggestionsContainer[hidden] {
-					display: none !important;
+					visibility: hidden !important;
 					opacity: 0 !important;
 					animation: fadeOutDown 0.3s ease-out forwards;
+					transition: visibility 0s linear 0.3s;
 					pointer-events: none;
 				}
 

@@ -249,7 +249,7 @@
 			{#if !isStoreItem || isInstalled}
 				<button
 					type="button"
-					class="apply-action-btn"
+					class="apply-action-btn below-tooltip"
 					data-tooltip={isActive ? "Active theme" : "Apply theme"}
 					aria-label={isActive ? "Active theme" : `Apply ${name} theme`}
 					disabled={isActive}
@@ -264,7 +264,7 @@
 			{#if onApplyLivePreview}
 				<button
 					type="button"
-					class="live-preview-btn"
+					class="live-preview-btn below-tooltip"
 					data-tooltip="Live preview on YouTube"
 					aria-label="Live preview on YouTube"
 					onclick={(e) => {
@@ -811,42 +811,6 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
-
-		.apply-action-btn[data-tooltip],
-		.live-preview-btn[data-tooltip] {
-			position: relative;
-
-			&::after {
-				content: attr(data-tooltip);
-				position: absolute;
-				top: calc(100% + 8px);
-				left: 50%;
-				transform: translate(-50%, -4px);
-				z-index: 30;
-				padding: 5px 9px;
-				border-radius: 6px;
-				background: rgba(0, 0, 0, 0.85);
-				color: #ffffff;
-				font-size: 11px;
-				font-weight: 600;
-				line-height: 1.2;
-				white-space: nowrap;
-				opacity: 0;
-				visibility: hidden;
-				pointer-events: none;
-				transition:
-					opacity 0.18s ease,
-					transform 0.18s ease,
-					visibility 0.18s;
-			}
-
-			&:hover::after,
-			&:focus-visible::after {
-				opacity: 1;
-				visibility: visible;
-				transform: translate(-50%, 0);
-			}
-		}
 
 		.apply-action-btn {
 			display: flex;

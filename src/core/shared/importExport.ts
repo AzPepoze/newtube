@@ -8,6 +8,7 @@ import type {
 	PersistedSetting,
 	PersistedStyleShiftData,
 } from "@settings/types/persistedSettings";
+import { applySettingMoves } from "@settings/migrations";
 import { assertCanonicalPersistedItems, assertNoLegacyPersistedFields } from "@settings/types/persistedSettings";
 import { logger } from "@shared/logger";
 
@@ -36,6 +37,12 @@ async function readOrderFile(loadedZip: any, path: string): Promise<string[] | n
 		throw new Error(`"${path}" must be an array of names.`);
 	}
 	return order;
+}
+
+function normalizeImportedValue(key: string, value: unknown): unknown {
+	if (key === "addOnStyleShiftItems" && Array.isArray(value)) return value.map(fromPersistedCategory);
+	if (key === "currentSettings" && isPlainObject(value)) return applySettingMoves(value);
+	return value;
 }
 
 /**
@@ -75,8 +82,7 @@ export async function importStyleShiftData(styleshiftData: PersistedStyleShiftDa
 		}
 		for (const thisKey of ALLOWED_STORAGE_KEYS) {
 			const value = styleshiftData[thisKey as keyof PersistedStyleShiftData];
-			savedData[thisKey] =
-				thisKey === "addOnStyleShiftItems" && Array.isArray(value) ? value.map(fromPersistedCategory) : value;
+			savedData[thisKey] = normalizeImportedValue(thisKey, value);
 		}
 
 		await setNullSave();
