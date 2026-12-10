@@ -15,6 +15,8 @@
 		type ViewportSize,
 	} from "@ui/settings/previewPlacement";
 
+	const PREVIEW_WIDTH_VAR = "--preview-card-width";
+
 	let {
 		category,
 		searchQuery = "",
@@ -72,10 +74,11 @@
 	function measureChrome(card: HTMLElement, availableWidth: number) {
 		let probeWidth = availableWidth;
 		const measure = () => {
-			card.style.width = `${probeWidth}px`;
+			const previous = card.style.getPropertyValue(PREVIEW_WIDTH_VAR);
+			card.style.setProperty(PREVIEW_WIDTH_VAR, `${probeWidth}px`);
 			const parts = card.querySelectorAll<HTMLElement>("[data-preview-chrome]");
 			chromeHeight = [...parts].reduce((sum, part) => sum + part.offsetHeight, 0);
-			card.style.width = "";
+			card.style.setProperty(PREVIEW_WIDTH_VAR, previous);
 		};
 		const observer = new ResizeObserver(measure);
 		observer.observe(card);
@@ -199,10 +202,20 @@
 		box-shadow: 0 6px 10px -6px rgb(0 0 0 / 0.4);
 	}
 
+	/* Bottom is a full-width bar; the media keeps its own width and is centered inside. */
+	/* Negative offset sinks the bar into the list's bottom padding so it touches the visible edge. */
 	.styleshift-preview-bottom {
-		bottom: 0;
-		padding-top: 10px;
-		box-shadow: 0 -6px 10px -6px rgb(0 0 0 / 0.4);
+		bottom: calc(var(--settings-list-bottom-pad, 0px) * -1);
+		width: 100%;
+		padding: 8px 12px;
+		border-radius: 0;
+		border-top: 1px solid var(--border-color);
+		box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.35);
+	}
+
+	.styleshift-category-preview.styleshift-preview-bottom > :global(*) {
+		width: var(--preview-card-width);
+		margin-inline: auto;
 	}
 
 	.styleshift-preview-side {
