@@ -244,7 +244,7 @@
 		</div>
 	</div>
 
-	<div class="card-actions-drawer" onclick={handleCardClick}>
+	<div class="card-actions-drawer">
 		<div class="card-actions">
 			{#if !isStoreItem || isInstalled}
 				<button
