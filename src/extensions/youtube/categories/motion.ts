@@ -16,7 +16,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationsGlobal",
-			name: "Global Animations",
+			name: "All animations",
 			description: "Enable or disable all added animations.",
 			enableCss: `
 				@keyframes fadeInUp {
@@ -130,7 +130,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationPageTransitions",
-			name: "Page Transitions",
+			name: "Page transitions",
 			description:
 				"Adds a smooth fade-in and slide-in motion effect when navigating between different video pages or search results.",
 			value: true,
@@ -143,7 +143,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationMenu",
-			name: "Menu Animations",
+			name: "Menus",
 			description:
 				"Applies a polished fade and scale-up animation to all dropdown menus, context menus, and popup windows.",
 			value: true,
@@ -167,7 +167,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationSearch",
-			name: "Search Animation",
+			name: "Search box",
 			description: "Adds a subtle animation to the search bar and search suggestions.",
 			value: true,
 			enableCss: `
@@ -197,7 +197,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationVideoTransitions",
-			name: "Smooth Loading",
+			name: "Smooth video loading",
 			description:
 				"Adds a subtle fade and scale animation when a new video starts playing, making the transition between videos feel more premium.",
 			value: true,
@@ -219,7 +219,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationThumbnailPreview",
-			name: "Thumbnail Previews Animation",
+			name: "Thumbnail previews",
 			description: "Adds a subtle fade-in animation to thumbnail previews.",
 			value: true,
 			enableCss: `
@@ -242,7 +242,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationThumbnailButton",
-			name: "Thumbnail Button Animation",
+			name: "Thumbnail buttons",
 			description: "Adds a subtle slide animation to thumbnail buttons.",
 			value: true,
 			enableCss: `
@@ -266,7 +266,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationThumbnailOverlay",
-			name: "Thumbnail Overlay Animation",
+			name: "Thumbnail overlays",
 			description: "Adds a subtle slide animation to thumbnail overlays.",
 			value: true,
 			enableCss: `
@@ -289,7 +289,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "ThumbnailSlideOnHoverAnimation",
-			name: "Thumbnail Slide On Hover",
+			name: "Slide on hover",
 			description: "Adds a subtle slide animation to thumbnail buttons.",
 			value: true,
 			enableCss: `
@@ -307,7 +307,7 @@ export const motionCategory: Category = {
 		{
 			type: "conditionSetting",
 			id: "ThumbnailSlideOnHoverAnimationPadding",
-			name: "Thumbnail Slide On Hover Animation",
+			name: "Slide on hover options",
 			condition: {
 				ThumbnailSlideOnHoverAnimation: true,
 				EnhancementSwapLayout: false,
@@ -326,7 +326,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationVideoControlsPanel",
-			name: "Video Controls Panel Animation",
+			name: "Player controls",
 			description: "Adds a subtle fade and slide animation to the video controls panel.",
 			value: true,
 			enableCss: `
@@ -354,7 +354,7 @@ export const motionCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AnimationHoverVideoPreview",
-			name: "Player Controls Hover Preview Animation",
+			name: "Timeline hover preview",
 			description:
 				"Adds scale and fade animations to the video preview that appears when hovering over the progress bar.",
 			value: true,

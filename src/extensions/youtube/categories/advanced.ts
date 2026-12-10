@@ -25,7 +25,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableTransparencyLayout",
-			name: "Transparency & Layout",
+			name: "See-through layout",
 			description: "Enables background transparency for various UI elements and general layout improvements.",
 			value: true,
 			enableCss: transparencyLayoutCss,
@@ -33,7 +33,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableVideoCentering",
-			name: "Video Centering",
+			name: "Center the video",
 			description: "Centers the video player within the viewport. Essential for the NewTube experience.",
 			value: true,
 			enableCss: videoCenteringCss,
@@ -41,7 +41,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableModernScrollbars",
-			name: "Modern Scrollbars",
+			name: "Modern scrollbars",
 			description: "Replaces default scrollbars with a custom thin design that matches your theme.",
 			value: true,
 			enableCss: scrollbarCss,
@@ -49,7 +49,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableShadowsOutlines",
-			name: "Professional Shadows",
+			name: "Shadows and outlines",
 			description: "Adds subtle shadows and outlines to thumbnails, popups, and other UI components.",
 			value: true,
 			enableCss: shadowsOutlinesCss,
@@ -57,7 +57,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableBorderRadius",
-			name: "Rounded Design",
+			name: "Rounded corners",
 			description: "Applies consistent rounding to corners of players, thumbnails, and menus.",
 			value: true,
 			enableCss: borderRadiusCss,
@@ -65,7 +65,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableAccentIntegration",
-			name: "Accent Integration",
+			name: "Theme color in icons",
 			description: "Ensures your custom theme colors apply to icons, progress bars, and selections.",
 			value: true,
 			enableCss: accentIntegrationCss,
@@ -73,7 +73,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableAnimationsTransitions",
-			name: "Smooth Transitions",
+			name: "Smooth transitions",
 			description: "Adds fluid transitions and micro-animations to buttons, icons, and menus.",
 			value: true,
 			enableCss: animationsTransitionsCss,
@@ -81,7 +81,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnablePlayerEnhancements",
-			name: "Player Enhancements",
+			name: "Player tweaks",
 			description: "Improves the video player UI with better controls, gradients, and end-screen tweaks.",
 			value: true,
 			enableCss: playerEnhancementsCss,
@@ -89,7 +89,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableUICleanup",
-			name: "Interface Cleanup",
+			name: "Interface cleanup",
 			description: "Removes clutter and fixes various styling inconsistencies across YouTube.",
 			value: true,
 			enableCss: uiCleanupCss,
@@ -104,7 +104,7 @@ export const advancedCategory: Category = {
 		},
 		{
 			id: "EnableAppLightTheme",
-			name: "Light Theme",
+			name: "Light theme",
 			description: "Switches the NewTube settings interface to a bright light theme.",
 			type: "checkbox",
 			value: false,
@@ -112,7 +112,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnablePerformanceMode",
-			name: "Performance Mode",
+			name: "Performance mode",
 			description:
 				"Disables all heavy visual effects like blurs, filters, transitions, and animations. Highly recommended for low-end PCs or to save battery.",
 			value: false,
@@ -125,7 +125,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "ExperimentalBlackToTransparent",
-			name: "Black to Transparent",
+			name: "Black to transparent",
 			description:
 				"Makes all black colors in the video perfectly transparent. This is great for videos with black backgrounds that you want to blend into your page background.",
 			value: false,
@@ -135,7 +135,7 @@ export const advancedCategory: Category = {
 		{
 			type: "checkbox",
 			id: "ExperimentalAudioVisualizer",
-			name: "Audio Visualizer",
+			name: "Audio visualizer",
 			description:
 				"Displays a real-time reactive audio spectrum visualizer at the bottom of the player. It pulses and moves to the beat of the music.",
 			value: false,

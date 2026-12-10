@@ -24,7 +24,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "VideoPlayerCornerRadius",
-			name: "Player Roundness",
+			name: "Player corner rounding",
 			description:
 				"Controls how rounded the corners of the main video player are. Higher values create a softer, more modern look.",
 			value: 20,
@@ -44,7 +44,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableEnhancedVideoAnimations",
-			name: "Enhanced UI",
+			name: "Enhanced player look",
 			description:
 				"Replaces standard YouTube volume and play/pause indicators with modern, high-quality animated versions.",
 			value: true,
@@ -96,7 +96,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableAutoTheaterMode",
-			name: "Auto Theater",
+			name: "Start in theater mode",
 			description:
 				"Automatically switches the player to 'Theater Mode' every time you open a new video for a larger viewing area.",
 			value: false,
@@ -105,7 +105,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableFullTheaterMode",
-			name: "Full-Height Mode",
+			name: "Full-height theater",
 			description: "Extends theater mode to fill the entire height of your window, hiding the header until you scroll.",
 			value: false,
 			enableCss: `
@@ -118,7 +118,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "HideTheaterModeBackground",
-			name: "Clear Theater BG",
+			name: "Clear theater background",
 			description:
 				"Removes the default black background that appears behind the video player when YouTube is in theater mode.",
 			value: true,
@@ -135,7 +135,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableAutoPictureInPicture",
-			name: "Auto PiP",
+			name: "Auto picture-in-picture",
 			description:
 				"Automatically shrinks the video into a small floating window when you switch browser tabs.\n\nNote: Need to click somewhere on the page after back to the tab to make the Auto PiP work.\n(Security limitations sorry for inconvenience.)",
 			value: false,
@@ -149,7 +149,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableAutoExitPictureInPicture",
-			name: "Auto Exit PiP",
+			name: "Auto exit picture-in-picture",
 			description: "Automatically restores the video to the main page as soon as you return to the tab.",
 			value: false,
 			enableFunction: enableAutoExitPip,
@@ -162,7 +162,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnhancementFlyoutPlayer",
-			name: "Flyout Player",
+			name: "Flyout player",
 			description:
 				"Attaches a small, persistent version of the video player to the corner of your screen when you scroll down to read comments. Keeps the video visible at all times.",
 			value: true,
@@ -182,7 +182,7 @@ export const videoPlayerCategory: Category = {
 			type: "color",
 			id: "EndScreenVideoHoverColor",
 			hoverPreview: { selectors: ["#ytd-player .ytp-videowall-still-info-content"] },
-			name: "Endscreen Hover",
+			name: "End screen hover color",
 			description: "The highlight color that appears when hovering over suggested videos at the end of a playback.",
 			value: "#00000050",
 			varCss: "--nt-endscreen-hover-bg",
@@ -195,7 +195,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "color",
 			id: "EndScreenOverlayColor",
-			name: "Endscreen Overlay",
+			name: "End screen overlay color",
 			description: "The background color applied to the endscreen video grid.",
 			value: "#00000080",
 			varCss: "--nt-endscreen-bg",
@@ -207,7 +207,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBars",
-			name: "Remove Black Bars",
+			name: "Remove black bars",
 			description: "Automatically detects and crops out black bars from videos to fill your screen better.",
 			value: false,
 			enableFunction: enableRemoveBlackBars,
@@ -216,7 +216,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "custom",
 			id: "RemoveBlackBarsMode",
-			name: "Crop Direction",
+			name: "Crop direction",
 			description:
 				"Choose whether to remove vertical (top/bottom), horizontal (left/right - experimental), or both black bars.",
 			value: "vertical",
@@ -228,7 +228,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBarsUltrawide",
-			name: "Fit Ultrawide",
+			name: "Fit ultrawide",
 			description:
 				"Optimizes the cropping logic specifically for ultrawide (21:9) monitors and videos, ensuring they fill the player correctly without stretching.",
 			value: true,
@@ -238,7 +238,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBarsDisableFullscreen",
-			name: "Disable in Fullscreen",
+			name: "Off in fullscreen",
 			description:
 				"Automatically disables the black bar removal feature when the video player is in fullscreen mode. This can help prevent visual artifacts on some displays.",
 			value: true,
@@ -248,7 +248,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBarsWorker",
-			name: "Worker Thread",
+			name: "Run in background thread",
 			description:
 				"Offloads the video analysis to a separate background thread. This prevents the main interface from stuttering or lagging during complex frame analysis.",
 			value: true,
@@ -258,7 +258,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBarsLazyCheck",
-			name: "Pixel Budget",
+			name: "Pixel budget",
 			description:
 				"Limits the number of pixels analyzed in each frame. Spreads the detection process over multiple frames to prevent CPU spikes and interface lag.",
 			value: true,
@@ -268,7 +268,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "RemoveBlackBarsLazyAmount",
-			name: "Budget Amount",
+			name: "Pixel budget amount",
 			description:
 				"The maximum number of pixels to check per frame. Lower values are lighter on the CPU but take more frames (drops) to complete a full scan.",
 			value: 50,
@@ -281,7 +281,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBarsDebugCanvas",
-			name: "Debug Canvas",
+			name: "Show debug canvas",
 			description:
 				"Visualizes the analysis process by showing a small canvas in the corner. Green lines indicate where the black bars were detected and cropped.",
 			value: false,
@@ -291,7 +291,7 @@ export const videoPlayerCategory: Category = {
 		{
 			type: "checkbox",
 			id: "RemoveBlackBarsDebugInfo",
-			name: "Debug Info",
+			name: "Show debug info",
 			description:
 				"Displays real-time technical statistics such as analysis latency, frame drops, and detection coordinates directly over the video player.",
 			value: false,

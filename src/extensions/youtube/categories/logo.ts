@@ -32,7 +32,7 @@ export const logoCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableTopLeftIconSyncTheme",
-			name: "Sync Logo Color",
+			name: "Use theme color",
 			description:
 				"Makes the play button of the default YouTube logo match your main theme color. The play symbol and wordmark keep their native colors. This setting is ignored if a 'Custom Logo' is enabled.",
 			value: true,
@@ -67,7 +67,7 @@ export const logoCategory: Category = {
 		{
 			type: "color",
 			id: "TopLeftIconPlayTriangleColor",
-			name: "Logo Play Button Color",
+			name: "Play button color",
 			description:
 				"Sets the color of the play button in the default YouTube logo when 'Sync Logo Color' is off. Defaults to YouTube red and stays independent of your main theme color.",
 			value: "#FF0000",
@@ -81,7 +81,7 @@ export const logoCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableCustomTopLeftIcon",
-			name: "Custom Logo",
+			name: "Custom logo image",
 			description: "Replaces the default YouTube logo in the top-left corner with your own image or animated GIF.",
 			value: true,
 			setupFunction: enableTopLeftIconChanger,
@@ -114,7 +114,7 @@ export const logoCategory: Category = {
 		{
 			type: "imageInput",
 			id: "TopLeftIconImageUrl",
-			name: "Logo Image",
+			name: "Logo image",
 			description: "Upload or paste a URL for your custom logo. Transparent PNGs or GIFs work best.",
 			value: "https://i.gifer.com/17xo.gif",
 			maxFileSize: 2000000,
@@ -123,7 +123,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconSize",
-			name: "Logo Size",
+			name: "Logo size",
 			description: "Adjusts the scale of your custom logo to fit perfectly within the header bar.",
 			value: 0.7,
 			min: 0.05,
@@ -134,7 +134,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconPositionX",
-			name: "Position X",
+			name: "Logo position X",
 			description: "Fine-tune the horizontal alignment of the custom logo.",
 			value: 50,
 			min: -500,
@@ -145,7 +145,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconPositionY",
-			name: "Position Y",
+			name: "Logo position Y",
 			description: "Fine-tune the vertical alignment of the custom logo.",
 			value: 50,
 			min: -500,
@@ -156,7 +156,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconCropTop",
-			name: "Crop Top (%)",
+			name: "Crop top (%)",
 			description: "Crop edges from the top of the logo non-destructively.",
 			value: 0,
 			min: 0,
@@ -167,7 +167,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconCropBottom",
-			name: "Crop Bottom (%)",
+			name: "Crop bottom (%)",
 			description: "Crop edges from the bottom of the logo non-destructively.",
 			value: 0,
 			min: 0,
@@ -178,7 +178,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconCropLeft",
-			name: "Crop Left (%)",
+			name: "Crop left (%)",
 			description: "Crop edges from the left of the logo non-destructively.",
 			value: 0,
 			min: 0,
@@ -189,7 +189,7 @@ export const logoCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "TopLeftIconCropRight",
-			name: "Crop Right (%)",
+			name: "Crop right (%)",
 			description: "Crop edges from the right of the logo non-destructively.",
 			value: 0,
 			min: 0,
@@ -200,7 +200,7 @@ export const logoCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableTopLeftIconFlip",
-			name: "Flip Logo",
+			name: "Flip logo",
 			description: "Mirror your custom logo horizontally.",
 			value: false,
 			enableCss: `ytd-topbar-logo-renderer { --nt-top-icon-flip: scaleX(-1); }`,
@@ -210,7 +210,7 @@ export const logoCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableTopLeftIconRepeat",
-			name: "Repeat Logo",
+			name: "Repeat logo",
 			description: "Tiles the custom logo image. Useful for small textures or patterns.",
 			value: false,
 			enableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: repeat; }`,
@@ -224,7 +224,7 @@ export const logoCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableCustomTabIcon",
-			name: "Custom Favicon",
+			name: "Custom tab icon",
 			description: "Replaces the default YouTube logo in your browser tab with a custom image of your choice.",
 			value: true,
 			setupFunction: enableTabIconChanger,
@@ -233,7 +233,7 @@ export const logoCategory: Category = {
 		{
 			type: "imageInput",
 			id: "TabIconImageUrl",
-			name: "Icon Image",
+			name: "Tab icon image",
 			description:
 				"Upload or paste a URL for the image you want to use as your browser tab icon. Works best with square PNG or ICO files.",
 			value: "https://newtube.azpepoze.com/favicon.ico",

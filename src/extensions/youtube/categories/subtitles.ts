@@ -8,7 +8,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableCustomSubtitles",
-			name: "Custom Subtitles",
+			name: "Custom subtitles",
 			description:
 				"Enables advanced styling for YouTube's closed captions. When active, you can customize colors, fonts, and shadows to make text easier to read.",
 			value: true,
@@ -35,7 +35,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "color",
 			id: "SubtitleTextColor",
-			name: "Text Color",
+			name: "Text color",
 			description: "Sets the primary color of the caption text.",
 			value: "#ffffffff",
 			varCss: "--nt-subtitle-color",
@@ -44,7 +44,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SubtitleFontWeight",
-			name: "Font Weight",
+			name: "Font weight",
 			description: "Adjusts the boldness of the subtitle font. Higher values make the text thicker and more prominent.",
 			value: 700,
 			min: 100,
@@ -56,7 +56,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SubtitleLetterSpacing",
-			name: "Letter Spacing",
+			name: "Letter spacing",
 			description: "Increases or decreases the horizontal space between each character in the subtitles.",
 			value: 2,
 			min: 0,
@@ -72,7 +72,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "color",
 			id: "SubtitleBackgroundColor",
-			name: "Background Color",
+			name: "Background color",
 			description:
 				"Changes the color of the box behind the subtitle text. Set to transparent for a floating text look.",
 			value: "#00000000",
@@ -82,7 +82,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableSubtitleBlur",
-			name: "Glass Background",
+			name: "Glass background",
 			description: "Applies a modern frosted-glass blur effect to the subtitle window background.",
 			value: false,
 			enableCss: `
@@ -95,7 +95,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SubtitleBlurAmount",
-			name: "Glass Intensity",
+			name: "Glass strength",
 			description: "Controls the strength of the frosted-glass blur effect behind the subtitles.",
 			value: 5,
 			min: 0,
@@ -107,7 +107,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableSubtitleBorder",
-			name: "Borders & Shadows",
+			name: "Outline and shadow",
 			description: "Applies your global outline or glow settings to the subtitle window for a consistent look.",
 			value: false,
 			enableCss: `
@@ -125,7 +125,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "color",
 			id: "SubtitleShadowColor",
-			name: "Shadow Color",
+			name: "Shadow color",
 			description:
 				"Sets the color of the drop shadow behind the subtitle text, helping it stand out against any background.",
 			value: "#000000ff",
@@ -135,7 +135,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SubtitleShadowBlur",
-			name: "Shadow Blur",
+			name: "Shadow blur",
 			description:
 				"Adjusts the softness of the subtitle shadow. Higher values create a soft glow, while lower values keep it sharp.",
 			value: 2,
@@ -148,7 +148,7 @@ export const subtitlesCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SubtitleShadowOffset",
-			name: "Shadow Distance",
+			name: "Shadow distance",
 			description: "Shifts the shadow position diagonally. Use this to create a 3D depth effect for your captions.",
 			value: 0,
 			min: -10,

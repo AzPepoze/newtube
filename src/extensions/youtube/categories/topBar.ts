@@ -15,7 +15,7 @@ export const topBarCategory: Category = {
 			type: "checkbox",
 			id: "EnableTopbarTransparency",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Adaptive Topbar",
+			name: "See-through top bar",
 			description:
 				"Makes the top header bar transparent by default and applies your custom background color only when you begin to scroll down.",
 			value: true,
@@ -64,7 +64,7 @@ export const topBarCategory: Category = {
 			type: "numberSlide",
 			id: "TopbarBlurAmount",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Blur",
+			name: "Top bar blur",
 			description: "Adjusts the blur intensity of the adaptive topbar.",
 			value: 10,
 			min: 0,
@@ -77,7 +77,7 @@ export const topBarCategory: Category = {
 			type: "color",
 			id: "TopbarBackgroundColor",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Color",
+			name: "Top bar color",
 			description:
 				"Customizes the background color of the top header. Best used with 'Adaptive Topbar' for a smooth transition while scrolling.",
 			value: "#00000080",
@@ -88,7 +88,7 @@ export const topBarCategory: Category = {
 			type: "checkbox",
 			id: "EnableTopbarBorder",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Borders",
+			name: "Top bar outline",
 			description: "Applies your global outline or shadow settings to the bottom of the top navigation bar.",
 			value: true,
 			enableCss: `
@@ -106,7 +106,7 @@ export const topBarCategory: Category = {
 			type: "checkbox",
 			id: "EnableEnhancedSearchStyle",
 			hoverPreview: { selectors: [".ytSearchboxComponentInputBox", ".ytSearchboxComponentSearchButton"] },
-			name: "Enhanced Search Style",
+			name: "Styled search box",
 			description:
 				"Adds a sleek slide-in and fade animation when the search bar is focused, enhancing the overall feel of the header.",
 			value: true,
@@ -124,7 +124,7 @@ export const topBarCategory: Category = {
 			type: "color",
 			id: "SearchSuggestionHoverColor",
 			hoverPreview: { selectors: [".ytSuggestionComponentSuggestion", "ytd-searchbox-spt .sbsb_c > li"] },
-			name: "Search Hover",
+			name: "Suggestion hover color",
 			description: "Sets the background highlight color when navigating through the search suggestion dropdown menu.",
 			value: "#ffffffff",
 			varCss: "--nt-search-bg-hover",
@@ -147,7 +147,7 @@ export const topBarCategory: Category = {
 			type: "color",
 			id: "ChipsBarBackgroundColor",
 			hoverPreview: { selectors: ["#chips-wrapper.ytd-feed-filter-chip-bar-renderer"] },
-			name: "Chips Bar Color",
+			name: "Chips bar color",
 			description:
 				"Changes the background color of the horizontal category list (the 'chips') found at the top of the home and search feeds.",
 			value: "#00000080",
@@ -162,7 +162,7 @@ export const topBarCategory: Category = {
 			type: "checkbox",
 			id: "EnableChipsBarBorder",
 			hoverPreview: { selectors: ["#chips-wrapper.ytd-feed-filter-chip-bar-renderer"] },
-			name: "Chips Bar Borders",
+			name: "Chips bar outline",
 			description: "Adds global outlines or shadows to the horizontal category chips bar.",
 			value: false,
 			enableCss: `
@@ -179,7 +179,7 @@ export const topBarCategory: Category = {
 		{
 			type: "color",
 			id: "SidebarBackgroundColor",
-			name: "Sidebar Surface",
+			name: "Menu color",
 			description: "Customizes the background color of the left-hand navigation menu.",
 			value: "#00000000",
 			varCss: "--nt-sidebar-bg",
@@ -196,7 +196,7 @@ export const topBarCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableFloatSidebar",
-			name: "Float sidebar",
+			name: "Floating menu",
 			description: "Make the sidebar float, container like.",
 			value: true,
 			enableCss: `
@@ -215,7 +215,7 @@ export const topBarCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SidebarRound",
-			name: "Sidebar Roundness",
+			name: "Menu corner rounding",
 			description: "Adjust the roundness of the sidebar corners.",
 			min: 0,
 			max: 100,
@@ -226,7 +226,7 @@ export const topBarCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableSidebarBlur",
-			name: "Sidebar Blur",
+			name: "Menu blur",
 			description: "Add a blur effect to the sidebar.",
 			value: false,
 			enableCss: `

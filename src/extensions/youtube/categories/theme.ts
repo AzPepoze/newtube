@@ -28,7 +28,7 @@ export const themeCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableThemeByVideo",
-			name: "Dynamic Video Theme",
+			name: "Color from video",
 			description:
 				"Automatically extracts the most prominent colors from the current video's thumbnail and applies them to your entire theme in real-time.",
 			value: false,
@@ -38,7 +38,7 @@ export const themeCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableSolidThemeByVideo",
-			name: "Solid Dynamic Background",
+			name: "Solid video color background",
 			description: "When using Dynamic Video Theme, this makes the background tint solid instead of semi-transparent.",
 			value: false,
 			require: { EnableThemeByVideo: true },
@@ -46,7 +46,7 @@ export const themeCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableStyleSync",
-			name: "Sync YouTube Styles",
+			name: "Match YouTube styles",
 			description:
 				"Forces YouTube's internal design system to use your custom colors. This ensures consistency in menus, buttons, and badges.",
 			value: true,
@@ -94,7 +94,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "MainThemeColor",
-			name: "Primary Accent",
+			name: "Main color",
 			description: "The main color used for highlights, active buttons, and primary UI accents.",
 			value: "#659affff",
 			varCss: "--nt-theme-color",
@@ -102,7 +102,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "TransparentThemeColor",
-			name: "Surface Accent",
+			name: "Surface color",
 			description: "A semi-transparent version of the theme color used for hover states and subtle backgrounds.",
 			value: "#659aff33",
 			varCss: "--nt-theme-transparent",
@@ -110,7 +110,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "ThemeAccentColor",
-			name: "Detail Accent",
+			name: "Detail color",
 			description: "A secondary accent color used for smaller details like borders and inactive badges.",
 			value: "#659aff66",
 			varCss: "--nt-theme-accent",
@@ -122,7 +122,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "PrimaryTextColor",
-			name: "Primary Text",
+			name: "Main text",
 			description: "Sets the color for all main text, including video titles.",
 			value: "#ffffffff",
 			varCss: "--nt-text-primary",
@@ -150,7 +150,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "SecondaryTextColor",
-			name: "Secondary Text",
+			name: "Secondary text",
 			description: "Sets the color for metadata, video descriptions, and comments.",
 			value: "#c4c4c4ff",
 			varCss: "--nt-text-secondary",
@@ -186,7 +186,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "ChannelNameColor",
-			name: "Channel Titles",
+			name: "Channel names",
 			description: "Specifically sets the color for channel names in the video owner section.",
 			value: "#ffffffff",
 			varCss: "--nt-text-channel",
@@ -203,7 +203,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "GlobalHoverBackgroundColor",
-			name: "Main Hover",
+			name: "Hover background",
 			description:
 				"Sets the background color for most clickable elements when you hover over them, such as menu items and buttons.",
 			value: "#659aff80",
@@ -219,7 +219,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "PlaylistHoverBackgroundColor",
-			name: "Playlist Hover",
+			name: "Playlist hover background",
 			description: "Specific background color for video items within a playlist when hovered.",
 			value: "#659aff80",
 			varCss: "--nt-playlist-hover-bg",
@@ -232,7 +232,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "GlobalHoverBorderColor",
-			name: "Border Hover",
+			name: "Hover outline",
 			description: "The color applied to outlines or shadows when you hover over an interactive element.",
 			value: "#099DFFFF",
 			varCss: "--nt-hover-color",
@@ -240,7 +240,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "GlobalClickBorderColor",
-			name: "Border Click",
+			name: "Click outline",
 			description: "The temporary color flash for borders or shadows when you click on an element.",
 			value: "#ffea00ff",
 			varCss: "--nt-click-color",
@@ -252,7 +252,7 @@ export const themeCategory: Category = {
 		{
 			type: "dropdown",
 			id: "GlobalStyleType",
-			name: "Style Mode",
+			name: "Style",
 			description:
 				"Select the primary visual enhancement for YouTube elements. 'Outline' adds a solid border, 'Shadow' creates a glowing depth effect, and 'None' keeps it flat.",
 			value: "Sha",
@@ -292,7 +292,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "GlobalBorderColor",
-			name: "Outline Color",
+			name: "Outline color",
 			description:
 				"Sets the color of the global outlines. It is also used as a fallback for the shadow glow when no Shadow Color is set.",
 			value: "#099DFF80",
@@ -302,7 +302,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "ThemeShadowColor",
-			name: "Shadow Color",
+			name: "Shadow color",
 			description: "Sets the color of the glow in Shadow mode. Only visible while 'Style Mode' is set to 'Shadow'.",
 			value: "#659aff80",
 			varCss: "--nt-theme-shadow",
@@ -311,7 +311,7 @@ export const themeCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "GlobalBorderSize",
-			name: "Effect Width",
+			name: "Outline width",
 			description: "Adjusts the thickness of borders or the spread distance of shadows.",
 			value: 8,
 			min: 1,
@@ -323,7 +323,7 @@ export const themeCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "GlobalCornerRadius",
-			name: "Corner Rounding",
+			name: "Corner rounding",
 			description:
 				"Controls the global roundness of thumbnails, buttons, and panels. Higher values create a more organic, bubbly look.",
 			value: 10,
@@ -340,7 +340,7 @@ export const themeCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "GlobalBlurAmount",
-			name: "Blur Intensity",
+			name: "Blur strength",
 			description:
 				"Adjusts the overall strength of the blur effect applied to various YouTube interface elements. Higher values create a more pronounced frosted-glass look.",
 			value: 5,
@@ -352,7 +352,7 @@ export const themeCategory: Category = {
 		{
 			type: "dropdown",
 			id: "BlurTargetSelection",
-			name: "Apply Blur To",
+			name: "Blur applies to",
 			description: "Choose which parts of the YouTube interface should have the blur effect applied to them.",
 			value: "none",
 			options: [
@@ -454,7 +454,7 @@ export const themeCategory: Category = {
 		{
 			type: "dropdown",
 			id: "ScrollbarWidthStandard",
-			name: "Scrollbar Width",
+			name: "Scrollbar width",
 			description: "Adjusts the scrollbar width for Chromium-based browsers (Chrome, Edge, Opera).",
 			value: "thin",
 			options: [
@@ -466,7 +466,7 @@ export const themeCategory: Category = {
 		{
 			type: "color",
 			id: "ScrollbarTrackColor",
-			name: "Track Color",
+			name: "Scrollbar track color",
 			description: "Sets the background color of the scrollbar track (the area behind the scrolling handle).",
 			value: "#00000000",
 			varCss: "--nt-scrollbar-track-color",

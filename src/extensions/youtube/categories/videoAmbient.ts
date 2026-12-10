@@ -10,7 +10,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "VideoAmbient",
-			name: "Video Ambient",
+			name: "Ambient light",
 			description:
 				"Creates an immersive, cinematic experience by projecting a blurred, ambient version of the current video onto the page background. (High resource usage)",
 			value: false,
@@ -20,7 +20,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "AutoRemoveAmbientMode",
-			name: "Auto Remove Ambient",
+			name: "Turn off YouTube ambient mode",
 			description: "Automatically disables YouTube's native ambient lighting effect to prevent visual conflicts.",
 			value: true,
 			enableFunction: enableAutoRemoveAmbient,
@@ -32,7 +32,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "VideoAmbientBlur",
-			name: "Blur Amount",
+			name: "Blur",
 			description: "Adjusts the strength of the Gaussian blur applied to the ambient video.",
 			value: 30,
 			min: 0,
@@ -92,7 +92,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "VideoAmbientSize",
-			name: "Zoom",
+			name: "Size",
 			description: "Adjusts the zoom level of the ambient video to better fill the viewport edges.",
 			value: 2.2,
 			min: 1,
@@ -104,7 +104,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "VideoAmbientStick",
-			name: "Stick to Video",
+			name: "Stick to video",
 			description: "Force the ambient background to stay aligned with the video player.",
 			value: false,
 			enableFunction: updateVideoAmbientSettings,
@@ -118,7 +118,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "dropdown",
 			id: "VideoAmbientRenderEngine",
-			name: "Render Engine",
+			name: "Render engine",
 			description:
 				"Select 'GPU' for high-performance hardware acceleration via WebGL, or 'CPU' if you encounter visual glitches or stability issues.",
 			value: "GPU",
@@ -151,7 +151,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "VideoAmbientWorker",
-			name: "Worker Thread",
+			name: "Run in background thread",
 			description:
 				"Runs the background rendering on a separate processing thread to keep the main YouTube interface smooth and responsive.",
 			value: true,
@@ -162,7 +162,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "VideoAmbientCheckLag",
-			name: "Lag Alert",
+			name: "Warn when laggy",
 			description:
 				"Actively monitors system performance and notifies you if the background effect is causing significant frame drops.",
 			value: true,
@@ -173,7 +173,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "VideoAmbientDisableFullscreen",
-			name: "Disable in Fullscreen",
+			name: "Off in fullscreen",
 			description: "Stops the background effect when the video is in fullscreen mode to save resources.",
 			value: true,
 			updateFunction: updateVideoAmbientSettings,
@@ -182,7 +182,7 @@ export const videoAmbientCategory: Category = {
 		{
 			type: "checkbox",
 			id: "VideoAmbientDebug",
-			name: "Debug Info",
+			name: "Show debug info",
 			description:
 				"Overlays real-time rendering statistics including FPS, latency, and engine status for troubleshooting.",
 			value: false,

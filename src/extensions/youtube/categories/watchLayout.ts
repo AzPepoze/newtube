@@ -21,7 +21,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "checkbox",
 			id: "CenterVideoTitleNormal",
-			name: "Center Title",
+			name: "Center title",
 			description: "Aligns the video title and description to the center of the page when in default view.",
 			value: true,
 			enableCss: `
@@ -44,7 +44,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "checkbox",
 			id: "CenterVideoTitleTheater",
-			name: "Center Title (Theater)",
+			name: "Center title in theater",
 			description: "Centers the video title overlay specifically when watching in theater or fullscreen mode.",
 			value: true,
 			enableCss: `
@@ -56,7 +56,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SpaceBelowVideoPlayer",
-			name: "Bottom Margin",
+			name: "Space below player",
 			description: "Adds extra vertical space below the video player before the details and comments start.",
 			value: 0,
 			min: 0,
@@ -76,7 +76,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "PlaylistPanelMaxHeightNormal",
-			name: "Playlist Height",
+			name: "Playlist height",
 			description: "Sets the maximum height of the playlist sidebar in standard viewing mode.",
 			value: 600,
 			min: 200,
@@ -94,7 +94,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "PlaylistPanelMaxHeightTheater",
-			name: "Playlist Height (Theater)",
+			name: "Playlist height in theater",
 			description: "Sets the maximum height of the playlist sidebar when watching in theater mode.",
 			value: 800,
 			min: 200,
@@ -116,7 +116,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnhancementSwapLayout",
-			name: "Swap Sidebar",
+			name: "Put recommendations on the left",
 			description:
 				"Swaps the positions of the video player and the sidebar (recommendations/chat). Moves the sidebar to the left and the video to the right.",
 			value: false,
@@ -134,7 +134,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnhancementIndependentScroll",
-			name: "Independent Scroll",
+			name: "Scroll recommendations separately",
 			description: "Allows you to scroll through the sidebar and video player independently.",
 			value: false,
 			enableCss: `
@@ -162,7 +162,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnhancementIndependentScrollFadeBorder",
-			name: "Independent Scroll Fade Border",
+			name: "Fade edges while scrolling",
 			description: "Adds a fade effect to the top and bottom of the sidebar when Independent Scroll is enabled.",
 			value: true,
 			enableCss: `
@@ -183,7 +183,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "conditionSetting",
 			id: "EnhancementIndependentScrollLayout-Video-Side",
-			name: "Independent Scroll Layout - Video | Sidebar",
+			name: "Separate scroll layout: video, recommendations",
 			condition: {
 				EnhancementSwapLayout: false,
 				EnhancementIndependentScroll: true,
@@ -202,7 +202,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "conditionSetting",
 			id: "EnhancementIndependentScrollLayout-Side-Video",
-			name: "Independent Scroll Layout - Sidebar | Video",
+			name: "Separate scroll layout: recommendations, video",
 			condition: {
 				EnhancementSwapLayout: true,
 				EnhancementIndependentScroll: true,
@@ -228,7 +228,7 @@ export const watchLayoutCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnhancementAutoChatReplay",
-			name: "Auto Chat Replay",
+			name: "Auto-open chat replay",
 			description:
 				"Automatically enables and expands the 'Chat Replay' window for premiered videos and past livestreams.",
 			value: false,
