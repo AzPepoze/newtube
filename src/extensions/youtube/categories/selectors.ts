@@ -52,6 +52,40 @@ export const SEARCH_SELECTOR = "ytd-masthead yt-searchbox, ytd-masthead ytd-sear
 export function joinSelectors(...selectors: string[]): string {
 	return [...new Set(selectors)].join(", ");
 }
+
+const OPENERS = "([";
+const CLOSERS = ")]";
+
+export function splitTopLevelSelectors(list: string): string[] {
+	const items: string[] = [];
+	let depth = 0;
+	let quote = "";
+	let start = 0;
+	for (let index = 0; index < list.length; index++) {
+		const char = list[index];
+		if (quote) {
+			if (char === quote) quote = "";
+		} else if (char === '"' || char === "'") {
+			quote = char;
+		} else if (OPENERS.includes(char)) {
+			depth++;
+		} else if (CLOSERS.includes(char)) {
+			depth = Math.max(0, depth - 1);
+		} else if (char === "," && depth === 0) {
+			items.push(list.slice(start, index).trim());
+			start = index + 1;
+		}
+	}
+	items.push(list.slice(start).trim());
+	return items.filter(Boolean);
+}
+
+export function scopeSelectors(prefix: string, list: string, suffix = ""): string {
+	const scope = prefix ? `${prefix} ` : "";
+	return splitTopLevelSelectors(list)
+		.map((item) => `${scope}${item}${suffix}`)
+		.join(", ");
+}
 export const primaryContainer = "ytd-watch-flexy #primary.ytd-watch-flexy";
 export const primaryInnerContainer = "ytd-watch-flexy #primary-inner.ytd-watch-flexy";
 export const secondaryContainer = "ytd-watch-flexy #secondary.ytd-watch-flexy";
