@@ -11,7 +11,7 @@ import {
 import { disableAutoShowChatReplay, setupAutoShowChatReplay } from "../features/video/chat";
 
 export const watchLayoutCategory: Category = {
-	category: { icon: "view_quilt", label: "Watch page layout" },
+	category: { icon: "view_quilt", label: "Layout" },
 	selector: joinSelectors(WATCH_DETAILS_SELECTOR, WATCH_SIDEBAR_SELECTOR),
 	settings: [
 		{

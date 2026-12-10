@@ -22,7 +22,7 @@ function setLogoKeepsOwnColor(keep: boolean) {
 }
 
 export const logoCategory: Category = {
-	category: { icon: "featured_video", label: "Logo and tab icon" },
+	category: { icon: "featured_video", label: "Logo" },
 	selector: TOP_LEFT_ICON_SELECTOR,
 	settings: [
 		{

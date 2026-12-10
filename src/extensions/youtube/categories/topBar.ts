@@ -4,7 +4,7 @@ import { SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR, joinSelectors 
 let topbarScrollHandler: (() => void) | null = null;
 
 export const topBarCategory: Category = {
-	category: { icon: "web_asset", label: "Top bar and menu" },
+	category: { icon: "web_asset", label: "Top bar" },
 	selector: joinSelectors(SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR),
 	settings: [
 		{
