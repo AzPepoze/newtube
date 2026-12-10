@@ -1,17 +1,14 @@
 /// <reference types="bun" />
 import path from "path";
 import { type Driver, waitFor } from "./driver";
-import { REPO, PORTS, portOpen } from "./launch-shared";
+import { REPO, portOpen } from "./launch-shared";
 
 const FIREFOX_BIN = process.env.FIREFOX_BIN ?? "/usr/bin/firefox";
 const EXTENSION_DIR = path.join(REPO, "out/dist/firefox");
 const WEB_EXT = path.join(REPO, "node_modules/.bin/web-ext");
 
-/** Starts headless Firefox through web-ext (fresh temp profile) with the built extension installed. */
-export async function launchFirefox(): Promise<() => Promise<void>> {
-	if (await portOpen(PORTS.firefox))
-		throw new Error(`Port ${PORTS.firefox} is already in use. Close the other browser first.`);
-
+/** Starts headless Firefox through web-ext with the built extension installed, debugging on `port`. Returns the web-ext process id. */
+export async function launchFirefox(port: number): Promise<number> {
 	const proc = Bun.spawn(
 		[
 			WEB_EXT,
@@ -26,22 +23,14 @@ export async function launchFirefox(): Promise<() => Promise<void>> {
 			"--start-url",
 			"about:blank",
 			"--arg=--headless",
-			`--arg=--remote-debugging-port=${PORTS.firefox}`,
+			`--arg=--remote-debugging-port=${port}`,
 			"--arg=--window-size=1920,1080",
 		],
 		{ cwd: REPO, stdout: "ignore", stderr: "ignore" },
 	);
 
-	await waitFor(() => portOpen(PORTS.firefox), { label: "Firefox debug port", timeoutMs: 60000 });
-	return async () => {
-		proc.kill();
-		await proc.exited;
-		// web-ext leaves the Firefox process running, so stop it through its debug-port argument.
-		const firefoxPids = Bun.spawnSync(["pgrep", "-f", `remote-debugging-port=${PORTS.firefox}`])
-			.stdout.toString()
-			.trim();
-		for (const pid of firefoxPids.split("\n").filter(Boolean)) process.kill(Number(pid));
-	};
+	await waitFor(() => portOpen(port), { label: "Firefox debug port", timeoutMs: 60000 });
+	return proc.pid;
 }
 
 /** Unwraps a WebDriver BiDi remote value into a plain JS value. */
@@ -71,8 +60,8 @@ function unwrapValue(value: any): any {
 }
 
 /** Connects to the first top-level tab over WebDriver BiDi. Dark YouTube via its preference cookie. */
-export async function connectFirefox(): Promise<Driver> {
-	const ws = new WebSocket(`ws://127.0.0.1:${PORTS.firefox}/session`);
+export async function connectFirefox(port: number): Promise<Driver> {
+	const ws = new WebSocket(`ws://127.0.0.1:${port}/session`);
 	await new Promise((resolve, reject) => {
 		ws.onopen = resolve;
 		ws.onerror = reject;

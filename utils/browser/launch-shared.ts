@@ -4,10 +4,9 @@ import path from "path";
 
 export const REPO = path.resolve(import.meta.dir, "../..");
 
-/** Fixed localhost debug ports. Only these two are ever opened. */
-export const PORTS = { chromium: 9222, firefox: 9223 } as const;
+export const BROWSERS = ["chromium", "firefox"] as const;
 
-export type BrowserName = keyof typeof PORTS;
+export type BrowserName = (typeof BROWSERS)[number];
 
 /** A new empty profile folder under out/, so each run starts from a clean state. */
 export function freshProfileDir(browser: BrowserName): string {
@@ -23,4 +22,12 @@ export async function portOpen(port: number): Promise<boolean> {
 	} catch {
 		return false;
 	}
+}
+
+/** Asks the OS for an unused localhost port by binding port 0, then releases it. */
+export function freePort(): number {
+	const server = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } });
+	const port = server.port;
+	server.stop(true);
+	return port;
 }

@@ -1,11 +1,20 @@
 /// <reference types="bun" />
-import { mkdirSync } from "fs";
+import { mkdirSync, readFileSync } from "fs";
 import path from "path";
-import { connectChromium, launchChromium } from "./chromium";
-import { connectFirefox, launchFirefox } from "./firefox";
 import { type Driver, sleep } from "./driver";
-import { type BrowserName, PORTS } from "./launch-shared";
-import { getUserSetting, setUserSetting } from "./storage";
+import { BROWSERS, type BrowserName } from "./launch-shared";
+import {
+	type BrowserSession,
+	SESSION_FILE,
+	attachSession,
+	connectBrowser,
+	launchSession,
+	sessionReport,
+	startSession,
+	stopAllSessions,
+	stopBrowser,
+} from "./session";
+import { getUserSetting, setUserSettings } from "./storage";
 import {
 	SCENARIOS,
 	SHOTS_DIR,
@@ -25,18 +34,42 @@ export interface CliOptions {
 	url: string;
 	out: string | undefined;
 	width: number | undefined;
+	port: number | undefined;
 }
 
-const BROWSERS: BrowserName[] = ["chromium", "firefox"];
 const STEP_SEPARATOR = "then";
-const SESSION_STEPS = ["set", "get", "open-settings", "watch", "wait", "eval", "shot"] as const;
+const SESSION_STEPS = [
+	"set",
+	"set-many",
+	"get",
+	"open-settings",
+	"watch",
+	"wait",
+	"eval",
+	"shot",
+	"cases",
+	"measure",
+] as const;
 type SessionStep = (typeof SESSION_STEPS)[number];
+const VALUE_FLAGS = ["--browser", "--url", "--out", "--width", "--port"];
+
+/** Extra data a step can use when it runs inside a `cases` loop. */
+interface StepContext {
+	caseRun?: { index: number; settings: Record<string, unknown>; startedAt: number };
+}
 
 // ============================
 // Parsing
 // ============================
 
-/** Parses `<command> [positional...] [--browser x] [--url x] [--out x]`. Throws on unknown browsers. */
+function parsePort(raw: string): number {
+	const port = Number(raw);
+	if (!Number.isInteger(port) || port < 1 || port > 65535)
+		throw new Error(`--port needs a number from 1 to 65535, got "${raw}"`);
+	return port;
+}
+
+/** Parses `<command> [positional...] [--browser x] [--url x] [--out x] [--width x] [--port x]`. Throws on unknown browsers. */
 export function parseArgs(argv: string[]): CliOptions {
 	const options: CliOptions = {
 		command: undefined,
@@ -45,10 +78,11 @@ export function parseArgs(argv: string[]): CliOptions {
 		url: YOUTUBE_URL,
 		out: undefined,
 		width: undefined,
+		port: undefined,
 	};
 	for (let index = 0; index < argv.length; index++) {
 		const arg = argv[index];
-		if (arg === "--browser" || arg === "--url" || arg === "--out" || arg === "--width") {
+		if (VALUE_FLAGS.includes(arg)) {
 			const value = argv[++index];
 			if (value === undefined) throw new Error(`${arg} needs a value`);
 			if (arg === "--browser") {
@@ -57,6 +91,7 @@ export function parseArgs(argv: string[]): CliOptions {
 				options.browser = value as BrowserName;
 			} else if (arg === "--url") options.url = value;
 			else if (arg === "--width") options.width = Number(value);
+			else if (arg === "--port") options.port = parsePort(value);
 			else options.out = value;
 		} else if (options.command === undefined) {
 			options.command = arg;
@@ -92,6 +127,25 @@ function parseJsonValue(raw: string): unknown {
 	}
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Parses a JSON object of setting values, e.g. `{"EnableControlPanelAutohide":false}`. */
+export function parseSettingsObject(raw: string | undefined, usage: string): Record<string, unknown> {
+	const data = parseJsonValue(raw ?? "");
+	expect(isPlainObject(data), `${usage} needs a JSON object`);
+	return data as Record<string, unknown>;
+}
+
+/** Parses the JSON list of cases for `cases`, e.g. `[{"A":true},{"A":false}]`. */
+export function parseCases(raw: string | undefined): Record<string, unknown>[] {
+	const data: unknown = parseJsonValue(raw ?? "");
+	if (!Array.isArray(data) || data.length === 0) throw new Error("usage: cases '[{...settings}, {...settings}]'");
+	expect(data.every(isPlainObject), "every case must be a JSON object of settings");
+	return data as Record<string, unknown>[];
+}
+
 function isSessionStep(name: string | undefined): name is SessionStep {
 	return SESSION_STEPS.includes(name as SessionStep);
 }
@@ -100,14 +154,18 @@ function isSessionStep(name: string | undefined): name is SessionStep {
 // Session steps
 // ============================
 
-async function runStep(driver: Driver, words: string[]): Promise<void> {
+async function runStep(driver: Driver, words: string[], context: StepContext = {}): Promise<void> {
 	const [name, ...args] = words;
 	if (name === "set") {
 		const [settingId, rawValue] = args;
 		expect(settingId && rawValue !== undefined, "usage: set <settingId> <jsonValue>");
 		const value = parseJsonValue(rawValue);
-		await setUserSetting(driver, settingId, value);
+		await setUserSettings(driver, { [settingId]: value });
 		console.log(`set ${settingId} = ${JSON.stringify(value)} (page reloaded)`);
+	} else if (name === "set-many") {
+		const settings = parseSettingsObject(args[0], "usage: set-many '<json object>'");
+		await setUserSettings(driver, settings);
+		console.log(`set ${Object.keys(settings).length} settings (page reloaded once)`);
 	} else if (name === "get") {
 		expect(args[0], "usage: get <settingId>");
 		const value = await getUserSetting(driver, args[0]);
@@ -128,6 +186,8 @@ async function runStep(driver: Driver, words: string[]): Promise<void> {
 		expect(args[0], 'usage: eval "<js>"');
 		const result = await driver.evaluate<unknown>(args.join(" "));
 		console.log(JSON.stringify(result));
+	} else if (name === "measure") {
+		await runMeasure(driver, args, context);
 	} else if (name === "shot") {
 		expect(args[0], "usage: shot <name>");
 		await shot(driver, args[0]);
@@ -137,18 +197,67 @@ async function runStep(driver: Driver, words: string[]): Promise<void> {
 	}
 }
 
+/** `measure "<js>"` or `measure --file <path>`: evaluates the expression and prints one JSON row. */
+async function runMeasure(driver: Driver, args: string[], context: StepContext): Promise<void> {
+	const file = args[1];
+	if (args[0] === "--file") expect(file, "usage: measure --file <path>");
+	const expression = args[0] === "--file" ? readFileSync(file, "utf8") : args.join(" ");
+	expect(expression.trim(), 'usage: measure "<js>" or measure --file <path>');
+	const value = await driver.evaluate<unknown>(expression);
+	const run = context.caseRun;
+	const row = run
+		? { case: run.index, settings: run.settings, value, ms: Math.round(performance.now() - run.startedAt) }
+		: { value };
+	console.log(JSON.stringify(row));
+}
+
+/**
+ * Runs the steps in order. A `cases` step applies each case with one reload, then runs the steps
+ * after it once per case, so `measure` prints one row per case.
+ */
+async function runChain(driver: Driver, steps: string[][]): Promise<void> {
+	const casesAt = steps.findIndex((step) => step[0] === "cases");
+	if (casesAt === -1) {
+		for (const step of steps) await runStep(driver, step);
+		return;
+	}
+	expect(steps.filter((step) => step[0] === "cases").length === 1, "use at most one cases step");
+	for (const step of steps.slice(0, casesAt)) await runStep(driver, step);
+	const after = steps.slice(casesAt + 1);
+	const cases = parseCases(steps[casesAt][1]);
+	for (const [index, settings] of cases.entries()) {
+		const startedAt = performance.now();
+		await setUserSettings(driver, settings);
+		for (const step of after) await runStep(driver, step, { caseRun: { index, settings, startedAt } });
+	}
+}
+
 // ============================
 // Browser sessions
 // ============================
 
-async function withBrowser<T>(browser: BrowserName, run: (driver: Driver) => Promise<T>): Promise<T> {
-	const stop = browser === "chromium" ? await launchChromium() : await launchFirefox();
-	const driver = browser === "chromium" ? await connectChromium() : await connectFirefox();
+/** Runs `run` on a driver. Attaches to the running session when there is one, else launches a fresh browser. */
+async function withBrowser<T>(
+	options: CliOptions,
+	run: (driver: Driver) => Promise<T>,
+	{ attach = true }: { attach?: boolean } = {},
+): Promise<T> {
+	const attached = attach ? await attachSession(options.browser) : null;
+	if (attached) return useSession(attached, run);
+	const session = await launchSession(options.browser, options.port);
+	try {
+		return await useSession(session, run);
+	} finally {
+		await stopBrowser(session);
+	}
+}
+
+async function useSession<T>(session: BrowserSession, run: (driver: Driver) => Promise<T>): Promise<T> {
+	const driver = await connectBrowser(session.browser, session.port);
 	try {
 		return await run(driver);
 	} finally {
 		await driver.close().catch(() => {});
-		await stop();
 	}
 }
 
@@ -160,13 +269,13 @@ interface ScenarioResult {
 }
 
 /** Runs every scenario in its own fresh browser, so first-run scenarios always see a clean profile. */
-async function runAllScenarios(browser: BrowserName): Promise<number> {
+async function runAllScenarios(options: CliOptions): Promise<number> {
 	const results: ScenarioResult[] = [];
 	const started = performance.now();
 	for (const name of Object.keys(SCENARIOS) as ScenarioName[]) {
 		const scenarioStart = performance.now();
 		try {
-			await withBrowser(browser, (driver) => SCENARIOS[name](driver));
+			await withBrowser(options, (driver) => SCENARIOS[name](driver), { attach: false });
 			results.push({ name, ok: true, seconds: (performance.now() - scenarioStart) / 1000 });
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
@@ -175,7 +284,7 @@ async function runAllScenarios(browser: BrowserName): Promise<number> {
 	}
 	const total = (performance.now() - started) / 1000;
 
-	console.log(`\nscenario summary on ${browser}`);
+	console.log(`\nscenario summary on ${options.browser}`);
 	for (const result of results) {
 		const status = result.ok ? "PASS" : "FAIL";
 		const reason = result.error ? `  ${result.error}` : "";
@@ -193,72 +302,109 @@ async function runAllScenarios(browser: BrowserName): Promise<number> {
 function usageText(): string {
 	return [
 		"Usage:",
+		"  bun run browser start [--browser chromium|firefox] [--port N]   keep a browser running (one command at a time reuses it)",
+		"  bun run browser status                                          print running sessions",
+		"  bun run browser stop                                            stop every session and delete its profile",
 		"  bun run browser shot [--browser chromium|firefox] [--url URL] [--out FILE]",
 		'  bun run browser eval "<js>" [--browser ...] [--url URL]',
-		"  bun run browser scenario <name>|all [--browser ...]",
-		"  bun run browser <step> [args] [then <step> [args] ...] [--browser ...]",
+		"  bun run browser scenario <name>|all [--browser ...]             always launches its own browser",
+		"  bun run browser <step> [args] [then <step> [args] ...] [--browser ...] [--port N]",
 		"",
 		"Scenarios: " + Object.keys(SCENARIOS).join(", ") + ", all",
 		"Steps (run in one browser session, joined with 'then'):",
 		"  set <settingId> <jsonValue>   write a setting into extension storage, then reload",
+		"  set-many '<json object>'      write several settings in one write, then reload once",
 		"  get <settingId>               print a setting from extension storage",
 		"  open-settings                 open YouTube home and the StyleShift settings window",
 		"  watch <videoUrl>              open a watch page and wait for its player",
 		"  wait <ms>                     pause",
 		'  eval "<js>"                   run page JS, print the JSON result',
+		"  cases '<json list>'           apply each case (one reload each), then run the steps after it per case",
+		'  measure "<js>"                run page JS and print one JSON row (per case after cases); --file <path> reads it',
 		"  shot <name>                   screenshot into out/shots/<name>.png",
 		"Example: bun run browser set EnableControlPanelAutohide false then watch " + STABLE_VIDEO_URL,
-		`Ports: chromium ${PORTS.chromium}, firefox ${PORTS.firefox}. Build first with bun run build.`,
+		'Example: bun run browser cases \'[{"EnableControlPanelAutohide":true},{"EnableControlPanelAutohide":false}]\' then measure "document.title"',
+		`Session file: ${SESSION_FILE}. Build first with bun run build.`,
 	].join("\n");
+}
+
+async function runStartCommand(options: CliOptions): Promise<void> {
+	const session = await startSession(options.browser, options.port);
+	console.log(JSON.stringify(session, null, 2));
+}
+
+async function runStopCommand(): Promise<void> {
+	const stopped = await stopAllSessions();
+	if (stopped.length === 0) console.log("No session running.");
+	for (const session of stopped) console.log(`stopped ${session.browser} on port ${session.port}`);
+}
+
+async function runStatusCommand(): Promise<void> {
+	const report = await sessionReport();
+	console.log(report.length === 0 ? "No session running." : JSON.stringify(report, null, 2));
+}
+
+async function runShotCommand(options: CliOptions): Promise<number> {
+	const out = options.out ?? path.join(SHOTS_DIR, `shot-${options.browser}.png`);
+	mkdirSync(path.dirname(out), { recursive: true });
+	await withBrowser(options, async (driver) => {
+		if (options.width) await driver.setViewport(options.width, 1080);
+		await driver.goto(options.url);
+		await sleep(2000);
+		await driver.screenshot(out);
+	});
+	console.log(`saved ${out}`);
+	return 0;
+}
+
+async function runEvalCommand(options: CliOptions): Promise<number> {
+	const expression = options.positional.join(" ");
+	expect(expression, "an expression to evaluate");
+	const value = await withBrowser(options, async (driver) => {
+		if (options.width) await driver.setViewport(options.width, 1080);
+		await driver.goto(options.url);
+		await sleep(2000);
+		return driver.evaluate(expression);
+	});
+	console.log(JSON.stringify(value, null, 2));
+	return 0;
+}
+
+async function runScenarioCommand(options: CliOptions): Promise<number> {
+	const name = options.positional[0];
+	if (name === "all") return runAllScenarios(options);
+	if (!name || !(name in SCENARIOS))
+		throw new Error(`Unknown scenario "${name}". Use one of: ${Object.keys(SCENARIOS).join(", ")}, all.`);
+	const files = await withBrowser(options, (driver) => SCENARIOS[name as ScenarioName](driver), { attach: false });
+	console.log(
+		`scenario ${name} passed on ${options.browser}. Screenshots: ${files.map((f) => path.join(SHOTS_DIR, f)).join(", ")}`,
+	);
+	return 0;
 }
 
 async function main(argv: string[]): Promise<number> {
 	const options = parseArgs(argv);
-	const { command, positional, browser } = options;
+	const { command, positional } = options;
 
-	if (command === "shot") {
-		const out = options.out ?? path.join(SHOTS_DIR, `shot-${browser}.png`);
-		mkdirSync(path.dirname(out), { recursive: true });
-		await withBrowser(browser, async (driver) => {
-			if (options.width) await driver.setViewport(options.width, 1080);
-			await driver.goto(options.url);
-			await sleep(2000);
-			await driver.screenshot(out);
-		});
-		console.log(`saved ${out}`);
+	if (command === "start") {
+		await runStartCommand(options);
 		return 0;
 	}
-
-	if (command === "eval") {
-		const expression = positional.join(" ");
-		expect(expression, "an expression to evaluate");
-		const value = await withBrowser(browser, async (driver) => {
-			if (options.width) await driver.setViewport(options.width, 1080);
-			await driver.goto(options.url);
-			await sleep(2000);
-			return driver.evaluate(expression);
-		});
-		console.log(JSON.stringify(value, null, 2));
+	if (command === "stop") {
+		await runStopCommand();
 		return 0;
 	}
-
-	if (command === "scenario") {
-		const name = positional[0];
-		if (name === "all") return runAllScenarios(browser);
-		if (!name || !(name in SCENARIOS))
-			throw new Error(`Unknown scenario "${name}". Use one of: ${Object.keys(SCENARIOS).join(", ")}, all.`);
-		const files = await withBrowser(browser, (driver) => SCENARIOS[name as ScenarioName](driver));
-		console.log(
-			`scenario ${name} passed on ${browser}. Screenshots: ${files.map((f) => path.join(SHOTS_DIR, f)).join(", ")}`,
-		);
+	if (command === "status") {
+		await runStatusCommand();
 		return 0;
 	}
+	if (command === "shot") return runShotCommand(options);
+	if (command === "eval") return runEvalCommand(options);
+	if (command === "scenario") return runScenarioCommand(options);
 
 	if (isSessionStep(command)) {
 		const steps = splitSteps([command, ...positional]);
-		await withBrowser(browser, async (driver) => {
-			for (const step of steps) await runStep(driver, step);
-		});
+		await withBrowser(options, (driver) => runChain(driver, steps));
 		return 0;
 	}
 

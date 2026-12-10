@@ -1,8 +1,7 @@
 /// <reference types="bun" />
-import { rmSync } from "fs";
 import path from "path";
 import { type Driver, waitFor } from "./driver";
-import { REPO, PORTS, freshProfileDir, portOpen } from "./launch-shared";
+import { REPO, portOpen } from "./launch-shared";
 
 const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? "/usr/bin/chromium";
 const EXTENSION_DIR = path.join(REPO, "out/dist/chromium");
@@ -48,9 +47,9 @@ function evaluateInTarget<T>(wsUrl: string, expression: string): Promise<T> {
 }
 
 /** Finds the background worker of the extension built into `out/dist/chromium`, matched by its manifest name. */
-async function findExtensionWorker(): Promise<string | null> {
+async function findExtensionWorker(port: number): Promise<string | null> {
 	const manifest = JSON.parse(await Bun.file(path.join(EXTENSION_DIR, "manifest.json")).text());
-	const targets: DevToolsTarget[] = await (await fetch(`http://127.0.0.1:${PORTS.chromium}/json/list`)).json();
+	const targets: DevToolsTarget[] = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 	const workers = targets.filter(
 		(target) => target.type === "service_worker" && target.url.startsWith("chrome-extension://"),
 	);
@@ -64,12 +63,8 @@ async function findExtensionWorker(): Promise<string | null> {
 	return null;
 }
 
-/** Starts a throwaway headless Chromium with the built extension loaded. Returns the stop function. */
-export async function launchChromium(): Promise<() => Promise<void>> {
-	if (await portOpen(PORTS.chromium))
-		throw new Error(`Port ${PORTS.chromium} is already in use. Close the other browser first.`);
-
-	const profile = freshProfileDir("chromium");
+/** Starts headless Chromium with the built extension loaded on `port`. Returns the process id. */
+export async function launchChromium(port: number, profile: string): Promise<number> {
 	const proc = Bun.spawn(
 		[
 			CHROMIUM_BIN,
@@ -77,7 +72,7 @@ export async function launchChromium(): Promise<() => Promise<void>> {
 			"--no-first-run",
 			"--disable-gpu",
 			"--window-size=1920,1080",
-			`--remote-debugging-port=${PORTS.chromium}`,
+			`--remote-debugging-port=${port}`,
 			`--user-data-dir=${profile}`,
 			`--load-extension=${EXTENSION_DIR}`,
 			`--disable-extensions-except=${EXTENSION_DIR}`,
@@ -86,19 +81,13 @@ export async function launchChromium(): Promise<() => Promise<void>> {
 		{ stdout: "ignore", stderr: "ignore" },
 	);
 
-	await waitFor(() => portOpen(PORTS.chromium), { label: "Chromium debug port", timeoutMs: 30000 });
-	return async () => {
-		proc.kill();
-		await proc.exited;
-		rmSync(profile, { recursive: true, force: true });
-	};
+	await waitFor(() => portOpen(port), { label: "Chromium debug port", timeoutMs: 30000 });
+	return proc.pid;
 }
 
 /** Connects to the first page tab over CDP. Dark YouTube via its preference cookie. */
-export async function connectChromium(): Promise<Driver> {
-	const created = await (
-		await fetch(`http://127.0.0.1:${PORTS.chromium}/json/new?about:blank`, { method: "PUT" })
-	).json();
+export async function connectChromium(port: number): Promise<Driver> {
+	const created = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
 	const ws = new WebSocket(created.webSocketDebuggerUrl);
 	await new Promise((resolve, reject) => {
 		ws.onopen = resolve;
@@ -147,7 +136,7 @@ export async function connectChromium(): Promise<Driver> {
 			});
 		},
 		async extensionEvaluate<T>(expression: string) {
-			const wsUrl = await waitFor(findExtensionWorker, {
+			const wsUrl = await waitFor(() => findExtensionWorker(port), {
 				label: "the extension background worker (open a page first so it starts)",
 				timeoutMs: WORKER_TIMEOUT_MS,
 			});
@@ -162,7 +151,7 @@ export async function connectChromium(): Promise<Driver> {
 		},
 		async close() {
 			ws.close();
-			await fetch(`http://127.0.0.1:${PORTS.chromium}/json/close/${created.id}`);
+			await fetch(`http://127.0.0.1:${port}/json/close/${created.id}`);
 		},
 	};
 	return driver;
