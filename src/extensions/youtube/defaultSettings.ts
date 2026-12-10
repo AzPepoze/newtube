@@ -71,6 +71,7 @@ export const currentLookSettings = {
 	EnableSubtitleBorder: false,
 	EnableThemeByVideo: false,
 	EnableTopLeftIconFlip: false,
+	EnableTopLeftIconFollowVideoTheme: true,
 	EnableTopLeftIconRepeat: false,
 	EnableTopLeftIconSyncTheme: true,
 	EnableTopbarBorder: true,

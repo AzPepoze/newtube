@@ -44,6 +44,7 @@ export const normalYoutubeSettings = {
 	EnableSettingsBackgroundBlur: false,
 	EnableShadowsOutlines: false,
 	EnableStyleSync: false,
+	EnableTopLeftIconFollowVideoTheme: false,
 	EnableTopLeftIconSyncTheme: false,
 	EnableTopbarBorder: false,
 	EnableTopbarTransparency: false,

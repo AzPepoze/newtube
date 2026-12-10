@@ -20,6 +20,12 @@ const LOGO_PLAY_BUTTON_SELECTOR = `
     #logo-icon svg path[fill="#FF0000"]
 `;
 
+const LOGO_KEEP_OWN_COLOR_ATTRIBUTE = "data-nt-logo-keep-own-color";
+
+function setLogoKeepsOwnColor(keep: boolean) {
+	document.documentElement.toggleAttribute(LOGO_KEEP_OWN_COLOR_ATTRIBUTE, keep);
+}
+
 export const topLeftIconCategory: Category = {
 	category: { icon: "featured_video", label: "Top-Left Icon" },
 	selector: TOP_LEFT_ICON_SELECTOR,
@@ -69,6 +75,9 @@ export const topLeftIconCategory: Category = {
                 ${LOGO_PLAY_BUTTON_SELECTOR} {
                     fill: var(--nt-theme-color, #FF0000) !important;
                 }
+                html[${LOGO_KEEP_OWN_COLOR_ATTRIBUTE}] :is(${LOGO_PLAY_BUTTON_SELECTOR}) {
+                    fill: var(--nt-theme-color-base, var(--nt-theme-color, #FF0000)) !important;
+                }
             `,
 			disableCss: `
                 ${LOGO_NATIVE_PARTS_CSS}
@@ -77,6 +86,17 @@ export const topLeftIconCategory: Category = {
                 }
             `,
 			require: { EnableCustomTopLeftIcon: false },
+		},
+		{
+			type: "checkbox",
+			id: "EnableTopLeftIconFollowVideoTheme",
+			name: "Follow video color",
+			description:
+				"When the theme changes color per video, the logo play button changes with it. Turn off to keep the theme color you set.",
+			value: true,
+			enableFunction: () => setLogoKeepsOwnColor(false),
+			disableFunction: () => setLogoKeepsOwnColor(true),
+			require: { EnableTopLeftIconSyncTheme: true },
 		},
 		{
 			type: "color",

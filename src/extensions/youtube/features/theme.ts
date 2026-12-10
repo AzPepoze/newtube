@@ -51,6 +51,7 @@ export async function clearTheme() {
 
 	const props = [
 		"--nt-theme-color",
+		"--nt-theme-color-base",
 		"--nt-theme-transparent",
 		"--nt-theme-accent",
 		"--nt-playlist-hover-bg",
@@ -138,6 +139,10 @@ export function enableThemeByVideo() {
 			const themeRgb = hsvToRgb(hsv);
 			const themeRgba = (a: number) => `rgba(${themeRgb.r}, ${themeRgb.g}, ${themeRgb.b}, ${a})`;
 
+			if (!body.style.getPropertyValue("--nt-theme-color-base")) {
+				const userColor = getComputedStyle(body).getPropertyValue("--nt-theme-color").trim();
+				setProp("--nt-theme-color-base", userColor || "#FF0000");
+			}
 			setProp("--nt-theme-color", themeRgba(1));
 			setProp("--nt-theme-transparent", themeRgba(0.3));
 			setProp("--nt-theme-accent", themeRgba(0.3));
