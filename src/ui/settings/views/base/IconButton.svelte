@@ -7,12 +7,14 @@
 		className = "",
 		style = "",
 		size = 20,
+		title = undefined,
 	}: {
 		icon: any;
 		onClick?: (event: MouseEvent) => void;
 		className?: string;
 		style?: string;
 		size?: number;
+		title?: string;
 	} = $props();
 </script>
 
@@ -21,6 +23,8 @@
 	onclick={onClick}
 	style={style + `min-width: ${size}px; min-height: ${size}px; padding: 10px;`}
 	type="button"
+	{title}
+	aria-label={title}
 >
 	{#if typeof icon === "string" && icon !== ""}
 		<Icon name={icon} {size} />

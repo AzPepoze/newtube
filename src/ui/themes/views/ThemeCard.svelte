@@ -252,8 +252,7 @@
 						if (!isLoading) onApply(id);
 					}}
 				>
-					<Icon name="check" size={16} />
-					<span>{isActive ? "Active" : "Apply"}</span>
+					<Icon name="check" size={18} />
 				</button>
 			{/if}
 			{#if onApplyLivePreview}
@@ -267,11 +266,12 @@
 						onApplyLivePreview?.(currentThemeObject);
 					}}
 				>
-					<Icon name="preview" size={18} />
+					<Icon name="web_asset" size={18} />
 				</button>
 			{/if}
 			<IconButton
 				icon="visibility"
+				title="Preview theme"
 				onClick={(e) => {
 					e.stopPropagation();
 					openThemePreviewOverlay({
@@ -290,6 +290,7 @@
 				{#if themeId}
 					<IconButton
 						icon="openInNew"
+						title="Open in store"
 						onClick={(e) => {
 							e.stopPropagation();
 							window.open(`${NEWTUBE_STORE_THEMES_URL}/${themeId}`, "_blank");
@@ -300,6 +301,7 @@
 				{/if}
 				<IconButton
 					icon="export"
+					title="Export theme"
 					onClick={(e) => {
 						e.stopPropagation();
 						onExport?.(id);
@@ -309,6 +311,7 @@
 				/>
 				<IconButton
 					icon="delete"
+					title="Delete theme"
 					onClick={(e) => {
 						e.stopPropagation();
 						onDelete?.(id);
@@ -319,6 +322,7 @@
 			{:else if !isInstalled}
 				<IconButton
 					icon="save"
+					title="Save to collection"
 					onClick={(e) => {
 						e.stopPropagation();
 						onSave?.(id);
@@ -328,6 +332,7 @@
 				/>
 				<IconButton
 					icon="download"
+					title="Install and apply"
 					onClick={(e) => {
 						e.stopPropagation();
 						onApply(id);
@@ -787,15 +792,13 @@
 		.apply-action-btn {
 			display: flex;
 			align-items: center;
-			gap: 4px;
-			padding: 10px 14px;
+			justify-content: center;
+			padding: 10px;
 			border: 0;
 			border-radius: 8px;
 			background: var(--theme-0);
 			color: var(--fg-opacity-100);
 			font: inherit;
-			font-size: 13px;
-			font-weight: 600;
 			cursor: pointer;
 			transition:
 				transform 0.2s,
