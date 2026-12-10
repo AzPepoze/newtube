@@ -51,7 +51,6 @@
 
 ---
 
-
 # Install the Extension
 
 - #### Browser store
