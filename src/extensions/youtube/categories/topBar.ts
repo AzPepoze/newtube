@@ -56,7 +56,6 @@ export const topBarCategory: Category = {
 
                 #masthead #background.ytd-masthead.scrolled {
                     background-color: var(--nt-topbar-bg, #00000080) !important;
-					backdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;
                 }
             `,
 		},
@@ -65,14 +64,17 @@ export const topBarCategory: Category = {
 			id: "TopbarBlurAmount",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
 			name: "Top bar blur",
-			description: "Adjusts the blur intensity of the adaptive topbar.",
+			description: "Blurs what is behind the top bar.",
 			value: 10,
 			min: 0,
 			max: 50,
 			step: 1,
 			varCss: "--nt-topbar-blur-amount",
-			hideWhenUnmet: true,
-			require: { EnableTopbarTransparency: true },
+			constantCss: `
+                #masthead #background.ytd-masthead {
+                    backdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;
+                }
+            `,
 		},
 		{
 			type: "color",
@@ -80,11 +82,9 @@ export const topBarCategory: Category = {
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
 			name: "Top bar color",
 			description:
-				"Customizes the background color of the top header. Best used with 'Adaptive Topbar' for a smooth transition while scrolling.",
+				"Customizes the background color of the top header. Best used with 'See-through top bar' for a smooth transition while scrolling.",
 			value: "#00000080",
 			varCss: "--nt-topbar-bg",
-			hideWhenUnmet: true,
-			require: { EnableTopbarTransparency: true },
 		},
 		{
 			type: "checkbox",

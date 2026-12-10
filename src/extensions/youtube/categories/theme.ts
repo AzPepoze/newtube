@@ -298,7 +298,6 @@ export const themeCategory: Category = {
 				"Sets the color of the global outlines. It is also used as a fallback for the shadow glow when no Shadow Color is set.",
 			value: "#099DFF80",
 			varCss: "--nt-border-color",
-			require: { GlobalStyleType: ["Out", "Sha"] },
 		},
 		{
 			type: "color",
@@ -319,7 +318,6 @@ export const themeCategory: Category = {
 			max: 50,
 			step: 1,
 			varCss: "--nt-border-width",
-			require: { GlobalStyleType: ["Out", "Sha"] },
 		},
 		{
 			type: "numberSlide",

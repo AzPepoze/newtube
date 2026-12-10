@@ -56,8 +56,6 @@ export const backgroundCategory: Category = {
 				"Applies a color overlay on top of your background image or as a solid background color if no image is used. Useful for improving readability.",
 			value: "#000000ae",
 			varCss: "--nt-bg-main",
-			hideWhenUnmet: true,
-			require: { EnableBackground: true, BackgroundMode: ["Image", "Solid"] },
 		},
 		{
 			type: "numberSlide",

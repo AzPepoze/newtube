@@ -312,8 +312,6 @@ export const thumbnailCategory: Category = {
 			description: "Sets the color of the glow and outline when a thumbnail is hovered.",
 			value: "#659affff",
 			varCss: "--nt-hover-color",
-			hideWhenUnmet: true,
-			require: { ThumbnailHoverOverlayEnabled: true },
 		},
 		{
 			type: "color",
@@ -323,8 +321,6 @@ export const thumbnailCategory: Category = {
 			description: "Sets the color of the border at the moment you click a thumbnail.",
 			value: "#ffffffff",
 			varCss: "--nt-click-color",
-			hideWhenUnmet: true,
-			require: { ThumbnailHoverOverlayEnabled: true },
 		},
 		{
 			type: "numberSlide",
@@ -337,8 +333,6 @@ export const thumbnailCategory: Category = {
 			max: 10,
 			step: 1,
 			varCss: "--nt-hover-border-width",
-			hideWhenUnmet: true,
-			require: { ThumbnailHoverOverlayEnabled: true },
 		},
 		{
 			type: "numberSlide",

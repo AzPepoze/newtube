@@ -94,8 +94,6 @@ export const subtitlesCategory: Category = {
                     backdrop-filter: blur(var(--nt-subtitle-blur-amount, 5px)) !important;
                 }
             `,
-			hideWhenUnmet: true,
-			require: { EnableCustomSubtitles: true },
 		},
 		{
 			type: "numberSlide",
@@ -108,7 +106,7 @@ export const subtitlesCategory: Category = {
 			step: 1,
 			varCss: "--nt-subtitle-blur-amount",
 			hideWhenUnmet: true,
-			require: { EnableCustomSubtitles: true, EnableSubtitleBlur: true },
+			require: { EnableSubtitleBlur: true },
 		},
 		{
 			type: "checkbox",
@@ -122,8 +120,6 @@ export const subtitlesCategory: Category = {
                     border: 1px solid var(--nt-border-color, #099DFF80) !important;
                 }
             `,
-			hideWhenUnmet: true,
-			require: { EnableCustomSubtitles: true },
 		},
 		{
 			type: "subText",
