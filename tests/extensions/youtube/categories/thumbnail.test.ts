@@ -42,7 +42,7 @@ test("timestamp bottom gap and watched progress theme settings are wired", () =>
 	expect(thumbnailSource).toContain("--nt-timestamp-bottom-gap");
 	expect(thumbnailSource).toContain("ThumbnailTimeWidth");
 	expect(thumbnailSource).toContain("width: 100% !important");
-	expect(thumbnailSource).toContain("translateY(5px)");
+	expect(thumbnailSource).toContain("transition: opacity .2s ease-out");
 	expect(thumbnailSource).toContain("ThumbnailProgressUseThemeColor");
 	expect(thumbnailSource).toContain("ThumbnailProgressColor");
 	expect(thumbnailSource).toContain("THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR");
