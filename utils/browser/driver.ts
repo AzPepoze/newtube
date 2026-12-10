@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 /** What every browser driver offers to the scenarios. */
 export interface Driver {
 	goto(url: string): Promise<void>;

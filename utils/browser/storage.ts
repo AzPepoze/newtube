@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { type Driver } from "./driver";
 
 // ============================

@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import path from "path";
 import { type Driver, waitFor } from "./driver";
 import { REPO, PORTS, portOpen } from "./launch-shared";

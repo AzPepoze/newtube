@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { rmSync } from "fs";
 import path from "path";
 import { type Driver, waitFor } from "./driver";
@@ -125,10 +126,10 @@ export async function connectChromium(): Promise<Driver> {
 	await send("Network.setCookie", { name: "PREF", value: "f6=400&hl=en", domain: ".youtube.com", path: "/" });
 	await send("Page.enable");
 
-	return {
+	const driver: Driver = {
 		async goto(url) {
 			await send("Page.navigate", { url });
-			await waitFor(async () => (await this.evaluate<string>("document.readyState")) === "complete", {
+			await waitFor(async () => (await driver.evaluate<string>("document.readyState")) === "complete", {
 				label: `load of ${url}`,
 				timeoutMs: 30000,
 			});
@@ -140,7 +141,7 @@ export async function connectChromium(): Promise<Driver> {
 		},
 		async reload() {
 			await send("Page.reload");
-			await waitFor(async () => (await this.evaluate<string>("document.readyState")) === "complete", {
+			await waitFor(async () => (await driver.evaluate<string>("document.readyState")) === "complete", {
 				label: "page reload",
 				timeoutMs: 30000,
 			});
@@ -164,4 +165,5 @@ export async function connectChromium(): Promise<Driver> {
 			await fetch(`http://127.0.0.1:${PORTS.chromium}/json/close/${created.id}`);
 		},
 	};
+	return driver;
 }

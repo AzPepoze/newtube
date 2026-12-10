@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { mkdirSync } from "fs";
 import path from "path";
 import { defaultSetting } from "../../src/extensions/youtube/defaultSettings";
