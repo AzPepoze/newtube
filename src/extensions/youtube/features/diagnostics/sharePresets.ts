@@ -35,9 +35,9 @@ function valuesWithout(disabled: ExposureKey[]): Record<ExposureKey, boolean> {
 // ============================
 
 export const SHARE_PRESETS: SharePreset[] = [
-	{ id: "all", label: "Share all", values: valuesWithOnly(EXPOSURE_KEYS) },
 	{ id: "private", label: "Private", recommended: true, values: valuesWithout(PRIVATE_HIDDEN_KEYS) },
-	{ id: "settings", label: "Settings only", values: valuesWithOnly(SETTINGS_ONLY_KEYS) },
+	{ id: "settings", label: "Settings", values: valuesWithOnly(SETTINGS_ONLY_KEYS) },
+	{ id: "all", label: "All", values: valuesWithOnly(EXPOSURE_KEYS) },
 	{ id: "none", label: "None", values: valuesWithOnly([]) },
 ];
 

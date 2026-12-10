@@ -11,6 +11,7 @@ import { createSettingsProps } from "./settingsProps.svelte";
 import { tick, unmount } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import { settingsUi } from "./settingsApi";
+import { floatingPreview } from "./floatingPreview.svelte";
 
 export function setupLeftTitleAnimation(title: HTMLElement) {
 	title.style.transform = "translateY(40px)";
@@ -95,6 +96,16 @@ async function fetchSettingsData(getCategory: (() => Category[] | Promise<Catego
 	};
 }
 
+function attachFloatingPreview(settingsWindow: SettingsWindow) {
+	const scroller = settingsWindow.contentElement.querySelector<HTMLElement>(".styleshift-settings-list");
+	if (!scroller) return;
+	floatingPreview.attach({
+		windowEl: settingsWindow.windowElement,
+		scroller,
+		host: settingsWindow.overlayFrame,
+	});
+}
+
 export async function createMainSettingsUi({
 	showCategoryList = true,
 	onCreate = null as ((styleshiftWindow: SettingsWindow) => void) | null,
@@ -125,6 +136,7 @@ export async function createMainSettingsUi({
 			},
 		});
 		svelteInstance = settingsUi.settingsWindow(svelteProps.props, settingsWindow.contentElement);
+		attachFloatingPreview(settingsWindow);
 	}
 
 	const returnObject = {
@@ -145,6 +157,7 @@ export async function createMainSettingsUi({
 							void returnObject.removeUi();
 						},
 						onWindowClosed: async () => {
+							floatingPreview.detach();
 							// Initialization may still be fetching settings when the titlebar closes.
 							if (svelteInstance) {
 								const instance = svelteInstance;

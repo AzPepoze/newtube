@@ -5,41 +5,78 @@ import {
 	THUMBNAIL_LIVE_BADGE_SELECTOR,
 	THUMBNAIL_SELECTOR,
 	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR,
-	THUMBNAIL_TIME_BADGE_SELECTOR,
+	THUMBNAIL_TIME_HOST_SELECTOR,
+	THUMBNAIL_TIME_INNER_HOST_SELECTOR,
+	THUMBNAIL_TIME_PILL_SELECTOR,
+	THUMBNAIL_TIME_RENDERER_HOST_SELECTOR,
+	THUMBNAIL_TIME_RENDERER_SELECTOR,
 	THUMBNAIL_TIME_SELECTORS,
 	THUMBNAIL_TIME_TEXT_SELECTOR,
+	THUMBNAIL_TIME_WRAPPER_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SELECTORS,
 	scopeSelectors,
 } from "./selectors";
 
-const THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR = `${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} > yt-thumbnail-badge-view-model`;
-const THUMBNAIL_TIME_BADGE_HOVER_SELECTOR = scopeSelectors(
-	"yt-thumbnail-view-model:hover yt-thumbnail-bottom-overlay-view-model",
-	THUMBNAIL_TIME_BADGE_SELECTOR,
+const THUMBNAIL_TIME_HOVER_HOST_SELECTOR = scopeSelectors(
+	"yt-thumbnail-view-model:hover",
+	THUMBNAIL_TIME_HOST_SELECTOR,
 );
+const THUMBNAIL_TIME_WIDTH_HOST_SELECTOR = `${THUMBNAIL_TIME_RENDERER_SELECTOR}, ${THUMBNAIL_TIME_WRAPPER_SELECTOR}`;
+const THUMBNAIL_TIME_HOST_RESET_CSS = `
+	${THUMBNAIL_TIME_HOST_SELECTOR} {
+		background-color: transparent !important;
+		border: 0 !important;
+		box-shadow: none !important;
+	}
+	${THUMBNAIL_TIME_RENDERER_HOST_SELECTOR} {
+		padding: 0 !important;
+	}
+	${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
+		width: 100% !important;
+	}
+`;
 
-function timestampWidthCss(width: string, stretchWrapper: boolean): string {
-	const wrapperCss = stretchWrapper
-		? `
-			${THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR} {
-				display: flex !important;
-				align-items: center !important;
-				justify-content: flex-end !important;
-				box-sizing: border-box !important;
-				width: 100% !important;
-				max-width: none !important;
-			}
-		`
-		: "";
-
-	return `${wrapperCss}
-		${THUMBNAIL_TIME_BADGE_SELECTOR} {
-			width: ${width} !important;
+function timestampWidthCss(hostWidth: string, pillWidth: string): string {
+	return `
+		${THUMBNAIL_TIME_WIDTH_HOST_SELECTOR} {
+			width: ${hostWidth} !important;
+			max-width: none !important;
+		}
+		${THUMBNAIL_TIME_PILL_SELECTOR} {
+			width: ${pillWidth} !important;
 			max-width: none !important;
 		}
 	`;
 }
+
+const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
+	${scopeSelectors(":root", THUMBNAIL_TIME_WIDTH_HOST_SELECTOR)} {
+		left: 0 !important;
+		right: 0 !important;
+		width: 100% !important;
+		max-width: none !important;
+		transform: none !important;
+		margin: 0 !important;
+	}
+	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
+		margin: 0 !important;
+	}
+	:root ${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+	${THUMBNAIL_TIME_PILL_SELECTOR} {
+		width: 100% !important;
+		max-width: none !important;
+		justify-content: center !important;
+		text-align: center !important;
+	}
+	${THUMBNAIL_TIME_TEXT_SELECTOR} {
+		width: 100% !important;
+		text-align: center !important;
+	}
+`;
 
 export const thumbnailCategory: Category = {
 	category: { icon: "image_search", label: "Thumbnails" },
@@ -73,7 +110,7 @@ export const thumbnailCategory: Category = {
 			value: "#ffffffff",
 			varCss: "--nt-text-timestamp",
 			constantCss: `
-				${THUMBNAIL_TIME_BADGE_SELECTOR},
+				${THUMBNAIL_TIME_PILL_SELECTOR},
 				${THUMBNAIL_TIME_TEXT_SELECTOR} {
 					color: var(--nt-text-timestamp, #ffffffff) !important;
 				}
@@ -87,7 +124,7 @@ export const thumbnailCategory: Category = {
 			description: "Sets the background color of the duration timestamp on video thumbnails.",
 			value: "#00000080",
 			varCss: "--nt-timestamp-bg",
-			constantCss: `${THUMBNAIL_TIME_BADGE_SELECTOR} { background-color: var(--nt-timestamp-bg, #00000080) !important; }`,
+			constantCss: `${THUMBNAIL_TIME_PILL_SELECTOR} { background-color: var(--nt-timestamp-bg, #00000080) !important; }`,
 		},
 		{
 			type: "numberSlide",
@@ -100,7 +137,7 @@ export const thumbnailCategory: Category = {
 			max: 30,
 			step: 1,
 			varCss: "--nt-timestamp-radius",
-			constantCss: `${THUMBNAIL_TIME_BADGE_SELECTOR} { border-radius: var(--nt-timestamp-radius, 10px) !important; }`,
+			constantCss: `${THUMBNAIL_TIME_PILL_SELECTOR} { border-radius: var(--nt-timestamp-radius, 10px) !important; }`,
 		},
 		{
 			type: "numberSlide",
@@ -115,7 +152,7 @@ export const thumbnailCategory: Category = {
 			varCss: "--nt-timestamp-height",
 			unit: "px",
 			constantCss: `
-				${THUMBNAIL_TIME_BADGE_SELECTOR} {
+				${THUMBNAIL_TIME_PILL_SELECTOR} {
 					box-sizing: border-box !important;
 					height: max(var(--nt-timestamp-height, 20px), 14px) !important;
 					min-height: 0 !important;
@@ -142,7 +179,7 @@ export const thumbnailCategory: Category = {
 				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
 					padding-bottom: var(--nt-timestamp-bottom-gap, 0px) !important;
 				}
-				ytd-thumbnail-overlay-time-status-renderer {
+				${THUMBNAIL_TIME_RENDERER_SELECTOR} {
 					bottom: var(--nt-timestamp-bottom-gap, 0px) !important;
 				}
 			`,
@@ -153,14 +190,14 @@ export const thumbnailCategory: Category = {
 			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
 			name: "Time width",
 			description:
-				"Auto fits the pill to its text. Pick a percentage to stretch it across the available thumbnail width; 100% fills it.",
+				"Auto fits the pill to its text. Pick a percentage to stretch it across the available thumbnail width. Full spans the whole thumbnail width at the bottom.",
 			value: "Auto",
 			options: [
-				{ label: "Auto", value: "Auto", enableCss: timestampWidthCss("auto", false) },
-				{ label: "25%", value: "25", enableCss: timestampWidthCss("25%", true) },
-				{ label: "50%", value: "50", enableCss: timestampWidthCss("50%", true) },
-				{ label: "75%", value: "75", enableCss: timestampWidthCss("75%", true) },
-				{ label: "100%", value: "100", enableCss: timestampWidthCss("100%", true) },
+				{ label: "Auto", value: "Auto", enableCss: timestampWidthCss("auto", "auto") },
+				{ label: "25%", value: "25", enableCss: timestampWidthCss("25%", "100%") },
+				{ label: "50%", value: "50", enableCss: timestampWidthCss("50%", "100%") },
+				{ label: "75%", value: "75", enableCss: timestampWidthCss("75%", "100%") },
+				{ label: "Full", value: "100", enableCss: THUMBNAIL_TIME_FULL_WIDTH_CSS },
 			],
 			constantCss: `
 				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
@@ -170,6 +207,7 @@ export const thumbnailCategory: Category = {
 					box-sizing: border-box !important;
 					width: 100% !important;
 				}
+				${THUMBNAIL_TIME_HOST_RESET_CSS}
 			`,
 		},
 		{
@@ -180,7 +218,7 @@ export const thumbnailCategory: Category = {
 			description: "Applies borders or shadows to the thumbnail time indicator based on your global settings.",
 			value: true,
 			enableCss: `
-				${THUMBNAIL_TIME_BADGE_SELECTOR} {
+				${THUMBNAIL_TIME_PILL_SELECTOR} {
 					box-shadow: var(--nt-global-shadow) !important;
 					border: var(--nt-global-outline) !important;
 				}
@@ -196,23 +234,23 @@ export const thumbnailCategory: Category = {
 			value: true,
 			enableCss: `
 				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR},
-				${THUMBNAIL_TIME_BADGE_WRAPPER_SELECTOR} {
+				${THUMBNAIL_TIME_WRAPPER_SELECTOR} {
 					justify-content: center !important;
 				}
 
-				ytd-thumbnail-overlay-time-status-renderer,
-				ytd-thumbnail-overlay-time-status-renderer badge-shape {
+				${THUMBNAIL_TIME_RENDERER_SELECTOR},
+				${THUMBNAIL_TIME_PILL_SELECTOR} {
 					justify-content: center !important;
 					text-align: center !important;
 				}
 
-				ytd-thumbnail-overlay-time-status-renderer > div {
+				${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 					display: flex !important;
 					justify-content: center !important;
 					margin-left: 0 !important;
 				}
 
-				ytd-thumbnail-overlay-time-status-renderer {
+				${THUMBNAIL_TIME_RENDERER_SELECTOR} {
 					left: 50% !important;
 					transform: translateX(-50%) !important;
 				}
@@ -227,16 +265,15 @@ export const thumbnailCategory: Category = {
 				"Automatically fades out the duration timestamp when you hover over a thumbnail, keeping the image clear.",
 			value: true,
 			enableCss: `
-				${THUMBNAIL_TIME_BADGE_SELECTOR} {
-					transition: opacity .2s ease-out, transform .2s ease-out;
+				${THUMBNAIL_TIME_HOST_SELECTOR} {
+					transition: opacity .2s ease-out;
 				}
 
-				${THUMBNAIL_TIME_BADGE_HOVER_SELECTOR} {
+				${THUMBNAIL_TIME_HOVER_HOST_SELECTOR} {
 					opacity: 0 !important;
-					transform: translateY(5px) !important;
 				}
 
-				ytd-thumbnail:hover ytd-thumbnail-overlay-time-status-renderer {
+				ytd-thumbnail:hover ${THUMBNAIL_TIME_RENDERER_SELECTOR} {
 					opacity: 0 !important;
 				}
 			`,

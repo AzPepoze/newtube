@@ -84,33 +84,14 @@
 		{ id: "live", label: "Live" },
 	];
 	const resolved = $derived(resolveThumbnailPreview(settings ?? storedSettings));
-	const badgeStyle = $derived(`
-		height: ${resolved.timestamp.height}px;
-		width: ${resolved.timestamp.width};
-		max-width: 100%;
-		border-radius: ${resolved.timestamp.radius}px;
-		background: ${resolved.timestamp.background};
-		color: ${resolved.timestamp.color};
-		border: ${resolved.timestamp.border};
-		box-shadow: ${resolved.timestamp.shadow};
-		line-height: ${resolved.timestamp.height}px;
-	`);
-	const liveStyle = $derived(`
-		height: ${resolved.timestamp.height}px;
-		border-radius: ${resolved.timestamp.radius}px;
-		background: ${resolved.liveBadge.background};
-		color: ${resolved.liveBadge.color};
-	`);
-	const badgeContainerStyle = $derived(`
-		padding: 0 8px ${resolved.timestamp.bottomGap}px;
-	`);
-	const thumbnailStyle = $derived(`
-		border-radius: ${resolved.thumbnailRadius}px;
-		--hover-color: ${resolved.hover.borderColor};
-		--click-color: ${resolved.hover.clickColor};
-		--hover-width: ${resolved.hover.borderWidth}px;
-		--progress-background: ${resolved.progress.background};
-	`);
+	const isLive = $derived(activeVariant === "live");
+	const badgeLabel = $derived(isLive ? liveLabel : timeLabel);
+	const badgeClass = $derived(
+		isLive
+			? "ytBadgeShapeHost ytBadgeShapeThumbnailLive ytBadgeShapeThumbnailBadge ytBadgeShapeModern ytBadgeShapeTypography"
+			: "ytBadgeShapeHost ytBadgeShapeThumbnailDefault ytBadgeShapeThumbnailBadge ytBadgeShapeModern ytBadgeShapeTypography",
+	);
+	const thumbnailStyle = $derived(`border-radius: ${resolved.thumbnailRadius}px;`);
 </script>
 
 <div class="youtube-thumbnail-preview {className}">
@@ -125,34 +106,42 @@
 		</div>
 	{/if}
 
-	<div
-		class="thumbnail"
-		data-preview-media
-		class:interactive
-		class:hover-enabled={resolved.hover.enabled}
-		class:hide-time-on-hover={resolved.timestamp.hideOnHover}
-		style={thumbnailStyle}
-	>
+	<yt-thumbnail-view-model class="thumbnail" data-preview-media style={thumbnailStyle}>
 		{#if image && !imageFailed}
 			<img class="thumbnail-image" src={image} alt="" onerror={() => (imageFailed = true)} />
 		{:else}
 			<div class="thumbnail-image thumbnail-image-fallback"></div>
 		{/if}
 
-		<div class="thumbnail-overlay">
-			<div class="progress-track" aria-hidden="true">
-				<span class="progress-played"></span>
+		<yt-thumbnail-bottom-overlay-view-model class="ytThumbnailBottomOverlayViewModelHost">
+			<div class="ytThumbnailBottomOverlayViewModelBadgeContainer ytThumbnailBottomOverlayViewModelBadgeContainerLarge">
+				<yt-thumbnail-badge-view-model class="ytThumbnailBadgeViewModelHost ytThumbnailBottomOverlayViewModelBadge">
+					<badge-shape class={badgeClass}>
+						<div class="ytBadgeShapeText">{badgeLabel}</div>
+					</badge-shape>
+				</yt-thumbnail-badge-view-model>
 			</div>
+		</yt-thumbnail-bottom-overlay-view-model>
 
-			<div class="badge-container" class:centered={resolved.timestamp.center} style={badgeContainerStyle}>
-				{#if activeVariant === "live"}
-					<div class="timestamp live" style={liveStyle}>{liveLabel}</div>
-				{:else}
-					<div class="timestamp" style={badgeStyle}>{timeLabel}</div>
-				{/if}
+		<yt-thumbnail-overlay-progress-bar-view-model
+			class="ytThumbnailOverlayProgressBarHost ytThumbnailOverlayProgressBarHostMedium"
+		>
+			<div class="ytThumbnailOverlayProgressBarHostProgressBar">
+				<div
+					class="ytThumbnailOverlayProgressBarHostProgressBarLeftSegment ytThumbnailOverlayProgressBarHostProgressBarSegment ytThumbnailOverlayProgressBarHostProgressBarInactiveSegment"
+					style="width: 0%;"
+				></div>
+				<div class="ytThumbnailOverlayProgressBarHostProgressBarContainer" style="width: 38%;">
+					<div
+						class="ytThumbnailOverlayProgressBarHostProgressBarSegment ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment ytThumbnailOverlayProgressBarHostProgressBarActiveSegment"
+					></div>
+				</div>
+				<div
+					class="ytThumbnailOverlayProgressBarHostProgressBarRightSegment ytThumbnailOverlayProgressBarHostProgressBarSegment ytThumbnailOverlayProgressBarHostProgressBarInactiveSegment"
+				></div>
 			</div>
-		</div>
-	</div>
+		</yt-thumbnail-overlay-progress-bar-view-model>
+	</yt-thumbnail-view-model>
 
 	{#if interactive}
 		<p class="preview-note" data-preview-chrome>Hover the thumbnail to test the glow and hide-on-hover settings.</p>
@@ -200,18 +189,6 @@
 		overflow: hidden;
 		background: #0f0f0f;
 		isolation: isolate;
-		transition:
-			outline-color 0.15s ease,
-			box-shadow 0.15s ease;
-	}
-
-	.thumbnail.interactive.hover-enabled:hover {
-		outline: var(--hover-width) solid var(--hover-color);
-		box-shadow: 0 0 15px var(--hover-color);
-	}
-
-	.thumbnail.interactive.hover-enabled:active {
-		outline-color: var(--click-color);
 	}
 
 	.thumbnail-image {
@@ -226,70 +203,11 @@
 		background: #272727;
 	}
 
-	.thumbnail-overlay {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		align-items: flex-end;
-		justify-content: flex-end;
-		pointer-events: none;
-	}
-
-	.badge-container {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: flex-end;
-		justify-content: flex-end;
-		box-sizing: border-box;
-		width: 100%;
-	}
-
-	.badge-container.centered {
-		justify-content: center;
-	}
-
-	.progress-track {
+	.ytThumbnailOverlayProgressBarHost {
 		position: absolute;
 		right: 0;
 		bottom: 0;
 		left: 0;
-		height: 4px;
-		background: rgba(0, 0, 0, 0.45);
-	}
-
-	.progress-played {
-		display: block;
-		width: 38%;
-		height: 100%;
-		background: var(--progress-background);
-	}
-
-	.timestamp {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		max-width: 100%;
-		padding: 0 4px;
-		font-size: 12px;
-		font-weight: 500;
-		white-space: nowrap;
-		pointer-events: none;
-		transition:
-			opacity 0.2s ease-out,
-			transform 0.2s ease-out;
-	}
-
-	.timestamp.live {
-		font-size: 10px;
-		font-weight: 700;
-		letter-spacing: 0.5px;
-	}
-
-	.hide-time-on-hover.interactive:hover .timestamp {
-		opacity: 0;
-		transform: translateY(5px);
 	}
 
 	.preview-note {

@@ -7,13 +7,8 @@
 	import AddSettingButton from "../developer/AddSettingButton.svelte";
 	import { settingKeys } from "@ui/settings/listKeys";
 	import { addDropTarget, removeDropTarget } from "@ui/settings/reorder";
-	import {
-		PREVIEW_PLACEMENT,
-		pickPreviewPlacement,
-		previewCardWidth,
-		previewMaxHeight,
-		type ViewportSize,
-	} from "@ui/settings/previewPlacement";
+	import { PREVIEW_PLACEMENT, previewCardWidth, previewMaxHeight } from "@ui/settings/previewPlacement";
+	import { floatingPreview, type PreviewSectionData } from "@ui/settings/floatingPreview.svelte";
 
 	const PREVIEW_WIDTH_VAR = "--preview-card-width";
 
@@ -27,15 +22,13 @@
 		isDeveloperMode?: boolean;
 	} = $props();
 
-	let viewport = $state<ViewportSize>({ width: 0, height: 0 });
+	let viewportHeight = $state(0);
 	let bodyWidth = $state(0);
 	let chromeHeight = $state(0);
-	const placement = $derived(pickPreviewPlacement(viewport));
-	const maxHeight = $derived(previewMaxHeight(placement, viewport.height));
-	const availableWidth = $derived(placement === "side" ? PREVIEW_PLACEMENT.sideColumnWidth : bodyWidth);
+	const maxHeight = $derived(previewMaxHeight(viewportHeight));
 	const cardWidth = $derived(
 		previewCardWidth({
-			availableWidth,
+			availableWidth: bodyWidth,
 			maxHeight,
 			chromeHeight,
 			aspect: PREVIEW_PLACEMENT.previewAspect,
@@ -53,13 +46,16 @@
 	const previewKeys = $derived(settingKeys(previews));
 	const rows = $derived(category.settings.filter((setting) => !isPreviewSetting(setting)));
 	const rowKeys = $derived(settingKeys(rows));
+	const sectionData = $derived<PreviewSectionData | null>(
+		previews.length > 0 ? { category, previews, highlight: searchQuery } : null,
+	);
 
-	/** Tracks the settings scroll viewport and this body's width, so the preview card scales with the window. */
+	/** Tracks the settings scroll viewport and this body's width, so the in-list fallback card scales with the window. */
 	function measureViewport(node: HTMLElement) {
 		const scroller = node.closest<HTMLElement>(".styleshift-scrollable");
 		if (!scroller) return {};
 		const observer = new ResizeObserver(() => {
-			viewport = { width: scroller.clientWidth, height: scroller.clientHeight };
+			viewportHeight = scroller.clientHeight;
 			bodyWidth = node.clientWidth;
 		});
 		observer.observe(scroller);
@@ -92,6 +88,12 @@
 		};
 	}
 
+	/** Registers this section with the floating card while its preview data is set. */
+	function floatingSection(node: HTMLElement, data: PreviewSectionData | null) {
+		const handle = floatingPreview.registerSection(node, data);
+		return { update: handle.update, destroy: handle.destroy };
+	}
+
 	/** Lets a setting be dropped on a category's list, so empty categories can receive settings. */
 	function categoryDropZone(node: HTMLElement, target: Category) {
 		const parent = node.parentElement!;
@@ -105,11 +107,7 @@
 
 {#snippet previewBlock()}
 	{#if previews.length > 0}
-		<div
-			class="styleshift-category-preview styleshift-preview-{placement}"
-			style={previewStyle}
-			use:measureChrome={availableWidth}
-		>
+		<div class="styleshift-category-preview" style={previewStyle} use:measureChrome={bodyWidth}>
 			{#each previews as setting, p (previewKeys[p])}
 				<SettingRenderer {setting} {category} highlight={searchQuery} layout={category.layout} />
 			{/each}
@@ -125,8 +123,8 @@
 		{isDeveloperMode}
 		editable={category.editable}
 	/>
-	<div class="styleshift-category-body styleshift-body-{placement}" use:measureViewport>
-		{#if placement === "top"}
+	<div class="styleshift-category-body" use:measureViewport use:floatingSection={sectionData}>
+		{#if floatingPreview.mode === "inline"}
 			{@render previewBlock()}
 		{/if}
 		<div class="styleshift-category-main">
@@ -139,9 +137,6 @@
 				{/if}
 			</div>
 		</div>
-		{#if placement !== "top"}
-			{@render previewBlock()}
-		{/if}
 	</div>
 </SettingsGroup>
 
@@ -179,6 +174,7 @@
 	/* The preview is scoped to its category body, so it scrolls away after the section ends. */
 	.styleshift-category-preview {
 		position: sticky;
+		top: 0;
 		z-index: 2;
 		display: flex;
 		flex-direction: column;
@@ -189,45 +185,12 @@
 		margin-inline: auto;
 		background: linear-gradient(var(--fg-opacity-05), var(--fg-opacity-05)), var(--window-bg);
 		border-radius: 20px;
+		box-shadow: 0 6px 10px -6px rgb(0 0 0 / 0.4);
+		padding-bottom: 10px;
 
 		> :global(*) {
 			width: 100%;
 			min-width: 0;
 		}
-	}
-
-	.styleshift-preview-top {
-		top: 0;
-		padding-bottom: 10px;
-		box-shadow: 0 6px 10px -6px rgb(0 0 0 / 0.4);
-	}
-
-	/* Bottom is a full-width bar; the media keeps its own width and is centered inside. */
-	/* Negative offset sinks the bar into the list's bottom padding so it touches the visible edge. */
-	.styleshift-preview-bottom {
-		bottom: calc(var(--settings-list-bottom-pad, 0px) * -1);
-		width: 100%;
-		padding: 8px 12px;
-		border-radius: 0;
-		border-top: 1px solid var(--border-color);
-		box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.35);
-	}
-
-	.styleshift-category-preview.styleshift-preview-bottom > :global(*) {
-		width: var(--preview-card-width);
-		margin-inline: auto;
-	}
-
-	.styleshift-preview-side {
-		top: var(--preview-gap);
-		margin-inline: 0;
-		flex: none;
-		align-self: flex-start;
-		background: none;
-	}
-
-	.styleshift-body-side {
-		flex-direction: row;
-		align-items: flex-start;
 	}
 </style>
