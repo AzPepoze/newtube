@@ -14,7 +14,7 @@ const thumbnailSource = readFileSync(
 );
 
 test("timestamp styles target the visible badge instead of the overlay hosts", () => {
-	expect(thumbnailSource).toContain("height: var(--nt-timestamp-height");
+	expect(thumbnailSource).toContain("height: max(var(--nt-timestamp-height, 20px), 14px)");
 	expect(thumbnailSource).toContain("border-radius: var(--nt-timestamp-radius");
 	expect(thumbnailSource).toContain("background-color: var(--nt-timestamp-bg");
 	expect(thumbnailSource).not.toContain("ytd-thumbnail-overlay-bottom-panel-renderer");
