@@ -1,9 +1,9 @@
 import { type Category } from "@settings/types/styleshiftTypes";
-import { SIDEBAR_SELECTOR } from "./selectors";
+import { SIDEBAR_SELECTOR, WATCH_SIDEBAR_SELECTOR, joinSelectors } from "./selectors";
 
-export const uiCleanerCategory: Category = {
-	category: { icon: "layers_clear", label: "UI Cleaner" },
-	selector: SIDEBAR_SELECTOR,
+export const cleanupCategory: Category = {
+	category: { icon: "layers_clear", label: "Cleanup" },
+	selector: joinSelectors(SIDEBAR_SELECTOR, WATCH_SIDEBAR_SELECTOR),
 	settings: [
 		{
 			type: "checkbox",
@@ -20,30 +20,8 @@ export const uiCleanerCategory: Category = {
             `,
 		},
 		{
-			type: "checkbox",
-			id: "HideTheaterModeBackground",
-			name: "Clear Theater BG",
-			description:
-				"Removes the default black background that appears behind the video player when YouTube is in theater mode.",
-			value: true,
-			enableCss: `
-                #full-bleed-container:has(div.html5-video-player:not(.ytp-fullscreen)) {
-                    background-color: transparent !important;
-                }
-            `,
-		},
-		{
-			type: "checkbox",
-			id: "RemoveChannelBannerBg",
-			name: "Remove BG for Channel Banner",
-			description: "Removes the background from the channel banner header.",
-			value: true,
-			enableCss: `
-                #page-header-container.ytd-tabbed-page-header,
-                yt-page-header-view-model {
-                    background: transparent !important;
-                }
-            `,
+			type: "subText",
+			text: "Side menu items",
 		},
 		{
 			type: "checkbox",
@@ -94,6 +72,47 @@ export const uiCleanerCategory: Category = {
                     display: none !important;
                 }
             `,
+		},
+		{
+			type: "subText",
+			text: "Channel pages",
+		},
+		{
+			type: "checkbox",
+			id: "RemoveChannelBannerBg",
+			name: "Remove BG for Channel Banner",
+			description: "Removes the background from the channel banner header.",
+			value: true,
+			enableCss: `
+                #page-header-container.ytd-tabbed-page-header,
+                yt-page-header-view-model {
+                    background: transparent !important;
+                }
+            `,
+		},
+		{
+			type: "checkbox",
+			id: "EnhancementBetterChannelTabs",
+			name: "Better Tabs",
+			description: "Applies rounded corners and inline margins to channel page tabs.",
+			value: true,
+			enableCss: `
+                #tabs-container.ytd-tabbed-page-header {
+                    border-radius: 10px !important;
+                }
+            `,
+		},
+		{
+			type: "checkbox",
+			id: "EnhancementBetterChannelName",
+			name: "Better Channel Name",
+			description: "Applies rounded corners to the channel name on the channel page.",
+			value: true,
+			enableCss: `
+				.dynamicTextViewModelHost {
+					border-radius: 10px;
+				}
+			`,
 		},
 	],
 };

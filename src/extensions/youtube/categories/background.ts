@@ -32,12 +32,9 @@ export const backgroundCategory: Category = {
 			],
 			require: { EnableBackground: true },
 		},
-
 		{
 			type: "subText",
 			text: "Image & Thumbnail Mode",
-			hideWhenUnmet: true,
-			require: { EnableBackground: true, BackgroundMode: ["Image", "Thumbnail"] },
 		},
 		{
 			type: "imageInput",
@@ -50,7 +47,6 @@ export const backgroundCategory: Category = {
 			hideWhenUnmet: true,
 			require: { EnableBackground: true, BackgroundMode: "Image" },
 		},
-
 		{
 			type: "color",
 			id: "BackgroundTintColor",
@@ -123,14 +119,10 @@ export const backgroundCategory: Category = {
 			hideWhenUnmet: true,
 			require: { EnableBackground: true, BackgroundMode: ["Image", "Thumbnail"] },
 		},
-
 		{
 			type: "subText",
 			text: "YouTube Video Mode",
-			hideWhenUnmet: true,
-			require: { EnableBackground: true, BackgroundMode: "YouTube" },
 		},
-
 		{
 			type: "button",
 			id: "YouTubeSetCurrentVideoAsBackground",
@@ -146,7 +138,6 @@ export const backgroundCategory: Category = {
 			hideWhenUnmet: true,
 			require: { EnableBackground: true, BackgroundMode: "YouTube" },
 		},
-
 		{
 			type: "textInput",
 			id: "YouTubeBackgroundVideoId",

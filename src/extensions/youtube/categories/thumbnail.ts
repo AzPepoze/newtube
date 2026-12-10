@@ -37,7 +37,7 @@ function timestampWidthCss(width: string, stretchWrapper: boolean): string {
 }
 
 export const thumbnailCategory: Category = {
-	category: { icon: "image_search", label: "Thumbnail" },
+	category: { icon: "image_search", label: "Thumbnails" },
 	selector: THUMBNAIL_SELECTOR,
 	settings: [
 		{
@@ -56,7 +56,7 @@ export const thumbnailCategory: Category = {
 		},
 		{
 			type: "subText",
-			text: "Timestamp",
+			text: "Time badge",
 		},
 		{
 			type: "color",
@@ -225,7 +225,7 @@ export const thumbnailCategory: Category = {
 		},
 		{
 			type: "subText",
-			text: "Watched Progress",
+			text: "Watched progress",
 		},
 		{
 			type: "checkbox",
@@ -257,7 +257,7 @@ export const thumbnailCategory: Category = {
 		},
 		{
 			type: "subText",
-			text: "Live Badge",
+			text: "Live badge",
 		},
 		{
 			type: "color",
@@ -281,7 +281,7 @@ export const thumbnailCategory: Category = {
 		},
 		{
 			type: "subText",
-			text: "Hover & Animation",
+			text: "Hover",
 		},
 		{
 			type: "checkbox",

@@ -1,20 +1,117 @@
 import { type Category } from "@settings/types/styleshiftTypes";
-import { disableFlyout, enableFlyout } from "../features/flyout/flyout";
+import {
+	WATCH_DETAILS_SELECTOR,
+	WATCH_SIDEBAR_SELECTOR,
+	primaryContainer,
+	primaryInnerContainer,
+	secondaryContainer,
+	secondaryInnerContainer,
+	joinSelectors,
+} from "./selectors";
 import { disableAutoShowChatReplay, setupAutoShowChatReplay } from "../features/video/chat";
-import { WATCH_SIDEBAR_SELECTOR } from "./selectors";
 
-export const primaryContainer = "ytd-watch-flexy #primary.ytd-watch-flexy";
-export const primaryInnerContainer = "ytd-watch-flexy #primary-inner.ytd-watch-flexy";
-export const secondaryContainer = "ytd-watch-flexy #secondary.ytd-watch-flexy";
-export const secondaryInnerContainer = "ytd-watch-flexy #secondary-inner.ytd-watch-flexy";
-
-export const enhancementCategory: Category = {
-	category: { icon: "auto_fix_high", label: "Enhancement" },
-	selector: WATCH_SIDEBAR_SELECTOR,
+export const watchLayoutCategory: Category = {
+	category: { icon: "view_quilt", label: "Watch page layout" },
+	selector: joinSelectors(WATCH_DETAILS_SELECTOR, WATCH_SIDEBAR_SELECTOR),
 	settings: [
 		{
 			type: "subText",
-			text: "Watching page",
+			text: "Title and spacing",
+		},
+		{
+			type: "checkbox",
+			id: "CenterVideoTitleNormal",
+			name: "Center Title",
+			description: "Aligns the video title and description to the center of the page when in default view.",
+			value: true,
+			enableCss: `
+				#title.ytd-watch-metadata,
+				#container.ytd-video-primary-info-renderer {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					margin-block: 30px;
+				}
+				ytd-watch-metadata.ytd-watch-flexy {
+					display: flex;
+					flex-direction: column;
+				}
+				h1.ytd-watch-metadata {
+					text-align: center;
+				}
+			`,
+		},
+		{
+			type: "checkbox",
+			id: "CenterVideoTitleTheater",
+			name: "Center Title (Theater)",
+			description: "Centers the video title overlay specifically when watching in theater or fullscreen mode.",
+			value: true,
+			enableCss: `
+				.ytp-big-mode .ytp-title-text {
+					text-align: center;
+				}
+    		`,
+		},
+		{
+			type: "numberSlide",
+			id: "SpaceBelowVideoPlayer",
+			name: "Bottom Margin",
+			description: "Adds extra vertical space below the video player before the details and comments start.",
+			value: 0,
+			min: 0,
+			max: 200,
+			step: 5,
+			varCss: "--nt-video-bottom-space",
+			constantCss: `
+				#below {
+					margin-top: var(--nt-video-bottom-space, 0px) !important;
+				}
+    		`,
+		},
+		{
+			type: "subText",
+			text: "Playlist",
+		},
+		{
+			type: "numberSlide",
+			id: "PlaylistPanelMaxHeightNormal",
+			name: "Playlist Height",
+			description: "Sets the maximum height of the playlist sidebar in standard viewing mode.",
+			value: 600,
+			min: 200,
+			max: 2000,
+			step: 10,
+			varCss: "--nt-playlist-height-normal",
+			constantCss: `
+				#items.ytd-playlist-panel-renderer,
+				#container.ytd-playlist-panel-renderer,
+				ytd-playlist-panel-renderer#playlist {
+					max-height: var(--nt-playlist-height-normal, 600px) !important;
+				}
+    		`,
+		},
+		{
+			type: "numberSlide",
+			id: "PlaylistPanelMaxHeightTheater",
+			name: "Playlist Height (Theater)",
+			description: "Sets the maximum height of the playlist sidebar when watching in theater mode.",
+			value: 800,
+			min: 200,
+			max: 2000,
+			step: 10,
+			varCss: "--nt-playlist-height-theater",
+			constantCss: `
+				ytd-watch-flexy[theater] #items.ytd-playlist-panel-renderer,
+				ytd-watch-flexy[theater] #container.ytd-playlist-panel-renderer,
+				ytd-watch-flexy[theater] ytd-playlist-panel-renderer#playlist {
+					max-height: var(--nt-playlist-height-theater, 800px) !important;
+				}
+    		`,
+		},
+		{
+			type: "subText",
+			text: "Recommendations column",
 		},
 		{
 			type: "checkbox",
@@ -125,19 +222,8 @@ export const enhancementCategory: Category = {
 			`,
 		},
 		{
-			type: "checkbox",
-			id: "EnhancementFlyoutPlayer",
-			name: "Flyout Player",
-			description:
-				"Attaches a small, persistent version of the video player to the corner of your screen when you scroll down to read comments. Keeps the video visible at all times.",
-			value: true,
-			enableFunction: enableFlyout,
-			disableFunction: disableFlyout,
-			enableCss: `
-				#player-container {
-					z-index: 2000 !important;
-				}
-      		`,
+			type: "subText",
+			text: "Chat",
 		},
 		{
 			type: "checkbox",
@@ -148,34 +234,6 @@ export const enhancementCategory: Category = {
 			value: false,
 			enableFunction: setupAutoShowChatReplay,
 			disableFunction: disableAutoShowChatReplay,
-		},
-		{
-			type: "subText",
-			text: "Channel page",
-		},
-		{
-			type: "checkbox",
-			id: "EnhancementBetterChannelTabs",
-			name: "Better Tabs",
-			description: "Applies rounded corners and inline margins to channel page tabs.",
-			value: true,
-			enableCss: `
-                #tabs-container.ytd-tabbed-page-header {
-                    border-radius: 10px !important;
-                }
-            `,
-		},
-		{
-			type: "checkbox",
-			id: "EnhancementBetterChannelName",
-			name: "Better Channel Name",
-			description: "Applies rounded corners to the channel name on the channel page.",
-			value: true,
-			enableCss: `
-				.dynamicTextViewModelHost {
-					border-radius: 10px;
-				}
-			`,
 		},
 	],
 };

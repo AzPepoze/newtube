@@ -1,6 +1,7 @@
 import { type Category } from "@settings/types/styleshiftTypes";
 import { disableTopLeftIconChanger, enableTopLeftIconChanger } from "../features/topLeftIcon";
 import { LOGO_PLAY_BUTTON_SELECTOR, TOP_LEFT_ICON_SELECTOR } from "./selectors";
+import { disableTabIconChanger, enableTabIconChanger } from "../features/tabIcon";
 
 // Restores the wordmark and play symbol to their native colors so the global
 // Accent Integration fill rule only recolors the play button.
@@ -20,42 +21,13 @@ function setLogoKeepsOwnColor(keep: boolean) {
 	document.documentElement.toggleAttribute(LOGO_KEEP_OWN_COLOR_ATTRIBUTE, keep);
 }
 
-export const topLeftIconCategory: Category = {
-	category: { icon: "featured_video", label: "Top-Left Icon" },
+export const logoCategory: Category = {
+	category: { icon: "featured_video", label: "Logo and tab icon" },
 	selector: TOP_LEFT_ICON_SELECTOR,
 	settings: [
 		{
-			type: "checkbox",
-			id: "EnableCustomTopLeftIcon",
-			name: "Custom Logo",
-			description: "Replaces the default YouTube logo in the top-left corner with your own image or animated GIF.",
-			value: true,
-			setupFunction: enableTopLeftIconChanger,
-			disableFunction: disableTopLeftIconChanger,
-			enableCss: `
-                ytd-topbar-logo-renderer .ytd-topbar-logo-renderer {
-                    opacity: 0;
-                }
-                ytd-topbar-logo-renderer {
-                    display: flex !important;
-                    align-items: center;
-                    justify-content: flex-start;
-                    height: 56px !important;
-                    min-width: 40px;
-					position: relative;
-                }
-                #nt-custom-logo {
-                    height: 100% !important;
-                    width: auto !important;
-                    object-fit: contain;
-                    transform: var(--nt-top-icon-flip) scale(--nt-top-icon-size);
-                    transition: height 0.2s;
-					position: absolute;
-					left: -50%;
-					top: -50%;
-					pointer-events: none;
-                }
-            `,
+			type: "subText",
+			text: "Logo color",
 		},
 		{
 			type: "checkbox",
@@ -101,6 +73,43 @@ export const topLeftIconCategory: Category = {
 			value: "#FF0000",
 			varCss: "--nt-logo-play-color",
 			require: { EnableCustomTopLeftIcon: false },
+		},
+		{
+			type: "subText",
+			text: "Custom logo",
+		},
+		{
+			type: "checkbox",
+			id: "EnableCustomTopLeftIcon",
+			name: "Custom Logo",
+			description: "Replaces the default YouTube logo in the top-left corner with your own image or animated GIF.",
+			value: true,
+			setupFunction: enableTopLeftIconChanger,
+			disableFunction: disableTopLeftIconChanger,
+			enableCss: `
+                ytd-topbar-logo-renderer .ytd-topbar-logo-renderer {
+                    opacity: 0;
+                }
+                ytd-topbar-logo-renderer {
+                    display: flex !important;
+                    align-items: center;
+                    justify-content: flex-start;
+                    height: 56px !important;
+                    min-width: 40px;
+					position: relative;
+                }
+                #nt-custom-logo {
+                    height: 100% !important;
+                    width: auto !important;
+                    object-fit: contain;
+                    transform: var(--nt-top-icon-flip) scale(--nt-top-icon-size);
+                    transition: height 0.2s;
+					position: absolute;
+					left: -50%;
+					top: -50%;
+					pointer-events: none;
+                }
+            `,
 		},
 		{
 			type: "imageInput",
@@ -207,6 +216,29 @@ export const topLeftIconCategory: Category = {
 			enableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: repeat; }`,
 			disableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: no-repeat; }`,
 			require: { EnableCustomTopLeftIcon: true },
+		},
+		{
+			type: "subText",
+			text: "Browser tab",
+		},
+		{
+			type: "checkbox",
+			id: "EnableCustomTabIcon",
+			name: "Custom Favicon",
+			description: "Replaces the default YouTube logo in your browser tab with a custom image of your choice.",
+			value: true,
+			setupFunction: enableTabIconChanger,
+			disableFunction: disableTabIconChanger,
+		},
+		{
+			type: "imageInput",
+			id: "TabIconImageUrl",
+			name: "Icon Image",
+			description:
+				"Upload or paste a URL for the image you want to use as your browser tab icon. Works best with square PNG or ICO files.",
+			value: "https://newtube.azpepoze.com/favicon.ico",
+			maxFileSize: 1000000,
+			require: { EnableCustomTabIcon: true },
 		},
 	],
 };

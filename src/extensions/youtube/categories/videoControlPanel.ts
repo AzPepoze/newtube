@@ -3,9 +3,28 @@ import { ytVideoContainerWatchMode, ytdPlayerWatchMode } from "../modules/youtub
 import { PLAYER_SELECTOR } from "./selectors";
 
 export const videoControlPanelCategory: Category = {
-	category: { icon: "settings_input_component", label: "Video Control Panel" },
+	category: { icon: "settings_input_component", label: "Player controls" },
 	selector: PLAYER_SELECTOR,
 	settings: [
+		{
+			type: "subText",
+			text: "Bar",
+		},
+		{
+			type: "checkbox",
+			id: "EnableControlPanelAutohide",
+			hoverPreview: { selectors: ["#ytd-player .ytp-chrome-bottom", "#ytd-player .ytp-gradient-bottom"] },
+			name: "Auto-Hide Bar",
+			description: "Automatically hides the control bar when your mouse is not moving over the player.",
+			value: true,
+			disableCss: `
+                div.html5-video-player:not(.ytp-fullscreen):not(.ytp-embed):not(.ytp-live).ytp-autohide .ytp-gradient-bottom,
+                div.html5-video-player:not(.ytp-fullscreen):not(.ytp-embed):not(.ytp-live).ytp-autohide .ytp-chrome-bottom {
+                    opacity: 1 !important;
+                    pointer-events: auto !important;
+                }
+            `,
+		},
 		{
 			type: "checkbox",
 			id: "EnableControlsBelowVideo",
@@ -84,19 +103,28 @@ export const videoControlPanelCategory: Category = {
 			`,
 		},
 		{
-			type: "checkbox",
-			id: "EnableControlPanelAutohide",
-			hoverPreview: { selectors: ["#ytd-player .ytp-chrome-bottom", "#ytd-player .ytp-gradient-bottom"] },
-			name: "Auto-Hide Bar",
-			description: "Automatically hides the control bar when your mouse is not moving over the player.",
-			value: true,
-			disableCss: `
-                div.html5-video-player:not(.ytp-fullscreen):not(.ytp-embed):not(.ytp-live).ytp-autohide .ytp-gradient-bottom,
-                div.html5-video-player:not(.ytp-fullscreen):not(.ytp-embed):not(.ytp-live).ytp-autohide .ytp-chrome-bottom {
-                    opacity: 1 !important;
-                    pointer-events: auto !important;
-                }
+			type: "numberSlide",
+			id: "ControlPanelBackgroundHeight",
+			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
+			name: "Bar Height",
+			description: "Increases or decreases the height of the control bar's background.",
+			value: 70,
+			min: 30,
+			max: 150,
+			step: 1,
+			varCss: "--nt-player-bg-height",
+			constantCss: `
+                .ytp-gradient-bottom { height: var(--nt-player-bg-height, 60px) !important; }
             `,
+		},
+		{
+			type: "checkbox",
+			id: "EnableControlPanelRemoveGradient",
+			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
+			name: "Remove Default Gradient",
+			description: "Removes the default dark gradient at the bottom of the video player.",
+			value: false,
+			enableCss: `.ytp-gradient-bottom { background-image: none !important; }`,
 		},
 		{
 			type: "checkbox",
@@ -120,6 +148,10 @@ export const videoControlPanelCategory: Category = {
             `,
 		},
 		{
+			type: "subText",
+			text: "Colors",
+		},
+		{
 			type: "color",
 			id: "ControlPanelBackgroundColor",
 			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
@@ -132,41 +164,6 @@ export const videoControlPanelCategory: Category = {
 				background-color: var(--nt-player-bg) !important;
 			}
 			`,
-		},
-		{
-			type: "checkbox",
-			id: "EnableControlPanelBlur",
-			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
-			name: "Glass Effect",
-			description: "Applies a frosted-glass blur effect to the background of the video control bar.",
-			value: true,
-			enableCss: `
-                .ytp-gradient-bottom {
-                    backdrop-filter: blur(var(--nt-player-blur-amount, 10px)) !important;
-                }
-            `,
-		},
-		{
-			type: "numberSlide",
-			id: "ControlPanelBlurAmount",
-			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
-			name: "Glass Intensity",
-			description: "Adjusts the strength of the frosted-glass effect on the control bar.",
-			value: 10,
-			min: 0,
-			max: 50,
-			step: 1,
-			varCss: "--nt-player-blur-amount",
-			require: { EnableControlPanelBlur: true },
-		},
-		{
-			type: "checkbox",
-			id: "EnableControlPanelRemoveGradient",
-			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
-			name: "Remove Default Gradient",
-			description: "Removes the default dark gradient at the bottom of the video player.",
-			value: false,
-			enableCss: `.ytp-gradient-bottom { background-image: none !important; }`,
 		},
 		{
 			type: "color",
@@ -263,19 +260,34 @@ export const videoControlPanelCategory: Category = {
 			`,
 		},
 		{
-			type: "numberSlide",
-			id: "ControlPanelBackgroundHeight",
+			type: "subText",
+			text: "Glass and outline",
+		},
+		{
+			type: "checkbox",
+			id: "EnableControlPanelBlur",
 			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
-			name: "Bar Height",
-			description: "Increases or decreases the height of the control bar's background.",
-			value: 70,
-			min: 30,
-			max: 150,
-			step: 1,
-			varCss: "--nt-player-bg-height",
-			constantCss: `
-                .ytp-gradient-bottom { height: var(--nt-player-bg-height, 60px) !important; }
+			name: "Glass Effect",
+			description: "Applies a frosted-glass blur effect to the background of the video control bar.",
+			value: true,
+			enableCss: `
+                .ytp-gradient-bottom {
+                    backdrop-filter: blur(var(--nt-player-blur-amount, 10px)) !important;
+                }
             `,
+		},
+		{
+			type: "numberSlide",
+			id: "ControlPanelBlurAmount",
+			hoverPreview: { selectors: ["#ytd-player .ytp-gradient-bottom"] },
+			name: "Glass Intensity",
+			description: "Adjusts the strength of the frosted-glass effect on the control bar.",
+			value: 10,
+			min: 0,
+			max: 50,
+			step: 1,
+			varCss: "--nt-player-blur-amount",
+			require: { EnableControlPanelBlur: true },
 		},
 		{
 			type: "checkbox",
@@ -303,6 +315,10 @@ export const videoControlPanelCategory: Category = {
 			step: 1,
 			varCss: "--nt-player-border-width",
 			require: { EnableControlPanelBorder: true },
+		},
+		{
+			type: "subText",
+			text: "Timeline",
 		},
 		{
 			type: "color",

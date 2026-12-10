@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { currentLookSettings } from "../../../../src/extensions/youtube/defaultSettings";
 
 const topLeftIconSource = readFileSync(
-	join(import.meta.dir, "../../../../src/extensions/youtube/categories/topLeftIcon.ts"),
+	join(import.meta.dir, "../../../../src/extensions/youtube/categories/logo.ts"),
 	"utf8",
 );
 

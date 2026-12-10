@@ -1,61 +1,39 @@
 import { type Category, type SeparateCategory } from "@settings/types/styleshiftTypes";
-import { animationCategory } from "./categories/animations";
+import { advancedCategory } from "./categories/advanced";
 import { backgroundCategory } from "./categories/background";
-import { betaFeaturesCategory } from "./categories/betaFeatures";
-import { blurCategory } from "./categories/blur";
-import { bordersShadowsCategory } from "./categories/bordersShadows";
-import { colorThemeCategory } from "./categories/colorTheme";
-import { enhancedCssCategory } from "./categories/enhancedCss";
-import { enhancementCategory } from "./categories/enhancement";
-import { fontsCategory } from "./categories/fonts";
-import { hoverClickColorCategory } from "./categories/hoverClickColor";
-import { removeBlackBarsCategory } from "./categories/removeBlackBars";
-import { scrollbarCategory } from "./categories/scrollbar";
-import { sidebarCategory } from "./categories/sidebar";
+import { cleanupCategory } from "./categories/cleanup";
+import { logoCategory } from "./categories/logo";
+import { motionCategory } from "./categories/motion";
 import { subtitlesCategory } from "./categories/subtitles";
-import { tabIconCategory } from "./categories/tabIcon";
 import { thumbnailCategory } from "./categories/thumbnail";
-import { topbarSearchCategory } from "./categories/topbarSearch";
-import { topLeftIconCategory } from "./categories/topLeftIcon";
-import { uiCleanerCategory } from "./categories/uiCleaner";
+import { themeCategory } from "./categories/theme";
+import { topBarCategory } from "./categories/topBar";
 import { videoAmbientCategory } from "./categories/videoAmbient";
 import { videoControlPanelCategory } from "./categories/videoControlPanel";
-import { videoLayoutCategory } from "./categories/videoLayout";
 import { videoPlayerCategory } from "./categories/videoPlayer";
+import { watchLayoutCategory } from "./categories/watchLayout";
 
 const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
-	{ isHeader: true, label: "Video Experience" },
+	{ isHeader: true, label: "Look" },
+	themeCategory,
+	backgroundCategory,
+	motionCategory,
+
+	{ isHeader: true, label: "Page" },
+	topBarCategory,
+	logoCategory,
+	thumbnailCategory,
+
+	{ isHeader: true, label: "Watch page" },
 	videoPlayerCategory,
 	videoControlPanelCategory,
-	videoLayoutCategory,
-	videoAmbientCategory,
-	removeBlackBarsCategory,
-
-	{ isHeader: true, label: "Overall Experience" },
-	enhancementCategory,
-
-	{ isHeader: true, label: "Visual Style" },
-	colorThemeCategory,
-	backgroundCategory,
-	blurCategory,
-	bordersShadowsCategory,
-	animationCategory,
-	hoverClickColorCategory,
-	enhancedCssCategory,
-	fontsCategory,
-
-	{ isHeader: true, label: "Components" },
 	subtitlesCategory,
-	thumbnailCategory,
-	topbarSearchCategory,
-	sidebarCategory,
-	topLeftIconCategory,
-	tabIconCategory,
+	videoAmbientCategory,
+	watchLayoutCategory,
 
-	{ isHeader: true, label: "Utility & Cleanup" },
-	scrollbarCategory,
-	uiCleanerCategory,
-	betaFeaturesCategory,
+	{ isHeader: true, label: "More" },
+	cleanupCategory,
+	advancedCategory,
 ];
 
 export function getDefaultItems() {

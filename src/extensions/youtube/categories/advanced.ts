@@ -11,11 +11,17 @@ import {
 	videoCenteringCss,
 } from "../features/mainCss";
 import { PLAYER_SELECTOR } from "./selectors";
+import { destroyBlackToTransparent, setupBlackToTransparent } from "../features/video/blackToTransparent";
+import { destroyAudioVisualizer, setupAudioVisualizer } from "../features/visualizer";
 
-export const enhancedCssCategory: Category = {
-	category: { icon: "auto_mode", label: "Enhanced CSS" },
+export const advancedCategory: Category = {
+	category: { icon: "tune", label: "Advanced" },
 	selector: PLAYER_SELECTOR,
 	settings: [
+		{
+			type: "subText",
+			text: "Style packs",
+		},
 		{
 			type: "checkbox",
 			id: "EnableTransparencyLayout",
@@ -87,6 +93,54 @@ export const enhancedCssCategory: Category = {
 			description: "Removes clutter and fixes various styling inconsistencies across YouTube.",
 			value: true,
 			enableCss: uiCleanupCss,
+		},
+		{
+			type: "subText",
+			text: "Beta",
+		},
+		{
+			type: "text",
+			html: "Warning: These features are experimental and may not work as expected. A page reload is often required.",
+		},
+		{
+			id: "EnableAppLightTheme",
+			name: "Light Theme",
+			description: "Switches the NewTube settings interface to a bright light theme.",
+			type: "checkbox",
+			value: false,
+		},
+		{
+			type: "checkbox",
+			id: "EnablePerformanceMode",
+			name: "Performance Mode",
+			description:
+				"Disables all heavy visual effects like blurs, filters, transitions, and animations. Highly recommended for low-end PCs or to save battery.",
+			value: false,
+			enableCss: `
+                * {
+                    backdrop-filter: none !important;
+                }
+            `,
+		},
+		{
+			type: "checkbox",
+			id: "ExperimentalBlackToTransparent",
+			name: "Black to Transparent",
+			description:
+				"Makes all black colors in the video perfectly transparent. This is great for videos with black backgrounds that you want to blend into your page background.",
+			value: false,
+			enableFunction: setupBlackToTransparent,
+			disableFunction: destroyBlackToTransparent,
+		},
+		{
+			type: "checkbox",
+			id: "ExperimentalAudioVisualizer",
+			name: "Audio Visualizer",
+			description:
+				"Displays a real-time reactive audio spectrum visualizer at the bottom of the player. It pulses and moves to the beat of the music.",
+			value: false,
+			enableFunction: setupAudioVisualizer,
+			disableFunction: destroyAudioVisualizer,
 		},
 	],
 };

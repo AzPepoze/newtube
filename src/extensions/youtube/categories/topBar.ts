@@ -1,12 +1,16 @@
 import { type Category } from "@settings/types/styleshiftTypes";
-import { SEARCH_SELECTOR } from "./selectors";
+import { SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR, joinSelectors } from "./selectors";
 
 let topbarScrollHandler: (() => void) | null = null;
 
-export const topbarSearchCategory: Category = {
-	category: { icon: "search", label: "Topbar & Search" },
-	selector: SEARCH_SELECTOR,
+export const topBarCategory: Category = {
+	category: { icon: "web_asset", label: "Top bar and menu" },
+	selector: joinSelectors(SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR),
 	settings: [
+		{
+			type: "subText",
+			text: "Top bar",
+		},
 		{
 			type: "checkbox",
 			id: "EnableTopbarTransparency",
@@ -81,6 +85,42 @@ export const topbarSearchCategory: Category = {
 			require: { EnableTopbarTransparency: true },
 		},
 		{
+			type: "checkbox",
+			id: "EnableTopbarBorder",
+			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
+			name: "Topbar Borders",
+			description: "Applies your global outline or shadow settings to the bottom of the top navigation bar.",
+			value: true,
+			enableCss: `
+                #background.ytd-masthead {
+                    box-shadow: var(--nt-global-shadow) !important;
+                    border-bottom: var(--nt-global-outline) !important;
+                }
+            `,
+		},
+		{
+			type: "subText",
+			text: "Search",
+		},
+		{
+			type: "checkbox",
+			id: "EnableEnhancedSearchStyle",
+			hoverPreview: { selectors: [".ytSearchboxComponentInputBox", ".ytSearchboxComponentSearchButton"] },
+			name: "Enhanced Search Style",
+			description:
+				"Adds a sleek slide-in and fade animation when the search bar is focused, enhancing the overall feel of the header.",
+			value: true,
+			enableCss: `
+                .ytSearchboxComponentInputBox {
+					border: none !important;
+				}
+
+				.ytSearchboxComponentSearchButton {
+					border-radius: var(--nt-border-radius);
+				}
+            `,
+		},
+		{
 			type: "color",
 			id: "SearchSuggestionHoverColor",
 			hoverPreview: { selectors: [".ytSuggestionComponentSuggestion", "ytd-searchbox-spt .sbsb_c > li"] },
@@ -100,18 +140,8 @@ export const topbarSearchCategory: Category = {
             `,
 		},
 		{
-			type: "checkbox",
-			id: "EnableTopbarBorder",
-			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Borders",
-			description: "Applies your global outline or shadow settings to the bottom of the top navigation bar.",
-			value: true,
-			enableCss: `
-                #background.ytd-masthead {
-                    box-shadow: var(--nt-global-shadow) !important;
-                    border-bottom: var(--nt-global-outline) !important;
-                }
-            `,
+			type: "subText",
+			text: "Filter chips",
 		},
 		{
 			type: "color",
@@ -143,22 +173,67 @@ export const topbarSearchCategory: Category = {
             `,
 		},
 		{
+			type: "subText",
+			text: "Side menu",
+		},
+		{
+			type: "color",
+			id: "SidebarBackgroundColor",
+			name: "Sidebar Surface",
+			description: "Customizes the background color of the left-hand navigation menu.",
+			value: "#00000000",
+			varCss: "--nt-sidebar-bg",
+			constantCss: `
+                #guide-content,
+                #guide-inner-content.ytd-app,
+                #guide-renderer,
+                ytd-guide-renderer,
+                ytd-mini-guide-renderer {
+                    background: var(--nt-sidebar-bg) !important;
+                }
+            `,
+		},
+		{
 			type: "checkbox",
-			id: "EnableEnhancedSearchStyle",
-			hoverPreview: { selectors: [".ytSearchboxComponentInputBox", ".ytSearchboxComponentSearchButton"] },
-			name: "Enhanced Search Style",
-			description:
-				"Adds a sleek slide-in and fade animation when the search bar is focused, enhancing the overall feel of the header.",
+			id: "EnableFloatSidebar",
+			name: "Float sidebar",
+			description: "Make the sidebar float, container like.",
 			value: true,
 			enableCss: `
-                .ytSearchboxComponentInputBox {
-					border: none !important;
+				#guide[position="left"] {
+					left: 10px;
+					bottom: 10px;
 				}
-
-				.ytSearchboxComponentSearchButton {
-					border-radius: var(--nt-border-radius);
+				
+				#guide[position="left"] > div {
+					height: 100%;
+					border-radius: var(--nt-sidebar-roundness);
+					overflow: hidden;
 				}
-            `,
+			`,
+		},
+		{
+			type: "numberSlide",
+			id: "SidebarRound",
+			name: "Sidebar Roundness",
+			description: "Adjust the roundness of the sidebar corners.",
+			min: 0,
+			max: 100,
+			step: 1,
+			value: 10,
+			varCss: "--nt-sidebar-roundness",
+		},
+		{
+			type: "checkbox",
+			id: "EnableSidebarBlur",
+			name: "Sidebar Blur",
+			description: "Add a blur effect to the sidebar.",
+			value: false,
+			enableCss: `
+				#guide[position="left"] {
+					backdrop-filter: blur(10px);
+				}
+			`,
 		},
 	],
 };

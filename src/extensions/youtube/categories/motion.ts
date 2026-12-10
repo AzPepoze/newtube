@@ -1,7 +1,7 @@
 import { type Category } from "@settings/types/styleshiftTypes";
 import { playerWatchModeSelector, ytPlayerWatchMode } from "../modules/youtube";
-import { secondaryContainer } from "./enhancement";
 import {
+	secondaryContainer,
 	LOCKUP_VIEW_MODEL_HORIZONTAL_SELECTOR,
 	LOCKUP_VIEW_MODEL_HOST_SELECTOR,
 	WATCH_SIDEBAR_SELECTOR,
@@ -9,8 +9,8 @@ import {
 
 const HORIZONTAL_LOCKUP_SELECTOR = `${LOCKUP_VIEW_MODEL_HOST_SELECTOR}${LOCKUP_VIEW_MODEL_HORIZONTAL_SELECTOR}`;
 
-export const animationCategory: Category = {
-	category: { icon: "slideshow", label: "Animations" },
+export const motionCategory: Category = {
+	category: { icon: "slideshow", label: "Motion" },
 	selector: WATCH_SIDEBAR_SELECTOR,
 	settings: [
 		{
@@ -213,6 +213,10 @@ export const animationCategory: Category = {
 			`,
 		},
 		{
+			type: "subText",
+			text: "Thumbnails",
+		},
+		{
 			type: "checkbox",
 			id: "AnimationThumbnailPreview",
 			name: "Thumbnail Previews Animation",
@@ -314,6 +318,10 @@ export const animationCategory: Category = {
 					margin-left: -20px !important;
 				}
 			`,
+		},
+		{
+			type: "subText",
+			text: "Player",
 		},
 		{
 			type: "checkbox",

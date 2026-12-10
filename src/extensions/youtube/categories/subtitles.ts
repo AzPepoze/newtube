@@ -2,7 +2,7 @@ import { type Category } from "@settings/types/styleshiftTypes";
 import { PLAYER_SELECTOR } from "./selectors";
 
 export const subtitlesCategory: Category = {
-	category: { icon: "closed_caption", label: "Subtitles & Captions" },
+	category: { icon: "closed_caption", label: "Subtitles" },
 	selector: PLAYER_SELECTOR,
 	settings: [
 		{
@@ -29,22 +29,16 @@ export const subtitlesCategory: Category = {
             `,
 		},
 		{
+			type: "subText",
+			text: "Text",
+		},
+		{
 			type: "color",
 			id: "SubtitleTextColor",
 			name: "Text Color",
 			description: "Sets the primary color of the caption text.",
 			value: "#ffffffff",
 			varCss: "--nt-subtitle-color",
-			require: { EnableCustomSubtitles: true },
-		},
-		{
-			type: "color",
-			id: "SubtitleBackgroundColor",
-			name: "Background Color",
-			description:
-				"Changes the color of the box behind the subtitle text. Set to transparent for a floating text look.",
-			value: "#00000000",
-			varCss: "--nt-subtitle-bg",
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -72,38 +66,17 @@ export const subtitlesCategory: Category = {
 			require: { EnableCustomSubtitles: true },
 		},
 		{
+			type: "subText",
+			text: "Background",
+		},
+		{
 			type: "color",
-			id: "SubtitleShadowColor",
-			name: "Shadow Color",
+			id: "SubtitleBackgroundColor",
+			name: "Background Color",
 			description:
-				"Sets the color of the drop shadow behind the subtitle text, helping it stand out against any background.",
-			value: "#000000ff",
-			varCss: "--nt-subtitle-shadow-color",
-			require: { EnableCustomSubtitles: true },
-		},
-		{
-			type: "numberSlide",
-			id: "SubtitleShadowBlur",
-			name: "Shadow Blur",
-			description:
-				"Adjusts the softness of the subtitle shadow. Higher values create a soft glow, while lower values keep it sharp.",
-			value: 2,
-			min: 0,
-			max: 20,
-			step: 1,
-			varCss: "--nt-subtitle-shadow-blur",
-			require: { EnableCustomSubtitles: true },
-		},
-		{
-			type: "numberSlide",
-			id: "SubtitleShadowOffset",
-			name: "Shadow Distance",
-			description: "Shifts the shadow position diagonally. Use this to create a 3D depth effect for your captions.",
-			value: 0,
-			min: -10,
-			max: 10,
-			step: 1,
-			varCss: "--nt-subtitle-shadow-offset",
+				"Changes the color of the box behind the subtitle text. Set to transparent for a floating text look.",
+			value: "#00000000",
+			varCss: "--nt-subtitle-bg",
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -143,6 +116,45 @@ export const subtitlesCategory: Category = {
                     border: 1px solid var(--nt-border-color, #099DFF80) !important;
                 }
             `,
+			require: { EnableCustomSubtitles: true },
+		},
+		{
+			type: "subText",
+			text: "Text shadow",
+		},
+		{
+			type: "color",
+			id: "SubtitleShadowColor",
+			name: "Shadow Color",
+			description:
+				"Sets the color of the drop shadow behind the subtitle text, helping it stand out against any background.",
+			value: "#000000ff",
+			varCss: "--nt-subtitle-shadow-color",
+			require: { EnableCustomSubtitles: true },
+		},
+		{
+			type: "numberSlide",
+			id: "SubtitleShadowBlur",
+			name: "Shadow Blur",
+			description:
+				"Adjusts the softness of the subtitle shadow. Higher values create a soft glow, while lower values keep it sharp.",
+			value: 2,
+			min: 0,
+			max: 20,
+			step: 1,
+			varCss: "--nt-subtitle-shadow-blur",
+			require: { EnableCustomSubtitles: true },
+		},
+		{
+			type: "numberSlide",
+			id: "SubtitleShadowOffset",
+			name: "Shadow Distance",
+			description: "Shifts the shadow position diagonally. Use this to create a 3D depth effect for your captions.",
+			value: 0,
+			min: -10,
+			max: 10,
+			step: 1,
+			varCss: "--nt-subtitle-shadow-offset",
 			require: { EnableCustomSubtitles: true },
 		},
 	],

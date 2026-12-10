@@ -4,7 +4,7 @@ import { disableVideoAmbient, enableVideoAmbient, updateVideoAmbientSettings } f
 import { PLAYER_SELECTOR } from "./selectors";
 
 export const videoAmbientCategory: Category = {
-	category: { icon: "fluorescent", label: "Video Ambient" },
+	category: { icon: "fluorescent", label: "Ambient light" },
 	selector: PLAYER_SELECTOR,
 	settings: [
 		{
@@ -26,68 +26,8 @@ export const videoAmbientCategory: Category = {
 			enableFunction: enableAutoRemoveAmbient,
 		},
 		{
-			type: "dropdown",
-			id: "VideoAmbientRenderEngine",
-			name: "Render Engine",
-			description:
-				"Select 'GPU' for high-performance hardware acceleration via WebGL, or 'CPU' if you encounter visual glitches or stability issues.",
-			value: "GPU",
-			updateFunction: updateVideoAmbientSettings,
-			options: [
-				{
-					label: "GPU (Faster)",
-					value: "GPU",
-				},
-				{
-					label: "CPU (Compatible)",
-					value: "CPU",
-				},
-			],
-			require: { VideoAmbient: true },
-		},
-		{
-			type: "checkbox",
-			id: "VideoAmbientWorker",
-			name: "Worker Thread",
-			description:
-				"Runs the background rendering on a separate processing thread to keep the main YouTube interface smooth and responsive.",
-			value: true,
-			enableFunction: updateVideoAmbientSettings,
-			disableFunction: updateVideoAmbientSettings,
-			require: { VideoAmbient: true },
-		},
-		{
-			type: "checkbox",
-			id: "VideoAmbientCheckLag",
-			name: "Lag Alert",
-			description:
-				"Actively monitors system performance and notifies you if the background effect is causing significant frame drops.",
-			value: true,
-			enableFunction: updateVideoAmbientSettings,
-			disableFunction: updateVideoAmbientSettings,
-			require: { VideoAmbient: true },
-		},
-		{
-			type: "checkbox",
-			id: "VideoAmbientDisableFullscreen",
-			name: "Disable in Fullscreen",
-			description: "Stops the background effect when the video is in fullscreen mode to save resources.",
-			value: true,
-			updateFunction: updateVideoAmbientSettings,
-			require: { VideoAmbient: true },
-		},
-		{
-			type: "numberSlide",
-			id: "VideoAmbientQuality",
-			name: "Resolution",
-			description:
-				"Controls the internal resolution of the background effect. Lower values significantly reduce GPU/CPU load.",
-			value: 50,
-			min: 10,
-			max: 100,
-			step: 10,
-			updateFunction: updateVideoAmbientSettings,
-			require: { VideoAmbient: true },
+			type: "subText",
+			text: "Look",
 		},
 		{
 			type: "numberSlide",
@@ -169,6 +109,74 @@ export const videoAmbientCategory: Category = {
 			value: false,
 			enableFunction: updateVideoAmbientSettings,
 			disableFunction: updateVideoAmbientSettings,
+			require: { VideoAmbient: true },
+		},
+		{
+			type: "subText",
+			text: "Performance",
+		},
+		{
+			type: "dropdown",
+			id: "VideoAmbientRenderEngine",
+			name: "Render Engine",
+			description:
+				"Select 'GPU' for high-performance hardware acceleration via WebGL, or 'CPU' if you encounter visual glitches or stability issues.",
+			value: "GPU",
+			updateFunction: updateVideoAmbientSettings,
+			options: [
+				{
+					label: "GPU (Faster)",
+					value: "GPU",
+				},
+				{
+					label: "CPU (Compatible)",
+					value: "CPU",
+				},
+			],
+			require: { VideoAmbient: true },
+		},
+		{
+			type: "numberSlide",
+			id: "VideoAmbientQuality",
+			name: "Resolution",
+			description:
+				"Controls the internal resolution of the background effect. Lower values significantly reduce GPU/CPU load.",
+			value: 50,
+			min: 10,
+			max: 100,
+			step: 10,
+			updateFunction: updateVideoAmbientSettings,
+			require: { VideoAmbient: true },
+		},
+		{
+			type: "checkbox",
+			id: "VideoAmbientWorker",
+			name: "Worker Thread",
+			description:
+				"Runs the background rendering on a separate processing thread to keep the main YouTube interface smooth and responsive.",
+			value: true,
+			enableFunction: updateVideoAmbientSettings,
+			disableFunction: updateVideoAmbientSettings,
+			require: { VideoAmbient: true },
+		},
+		{
+			type: "checkbox",
+			id: "VideoAmbientCheckLag",
+			name: "Lag Alert",
+			description:
+				"Actively monitors system performance and notifies you if the background effect is causing significant frame drops.",
+			value: true,
+			enableFunction: updateVideoAmbientSettings,
+			disableFunction: updateVideoAmbientSettings,
+			require: { VideoAmbient: true },
+		},
+		{
+			type: "checkbox",
+			id: "VideoAmbientDisableFullscreen",
+			name: "Disable in Fullscreen",
+			description: "Stops the background effect when the video is in fullscreen mode to save resources.",
+			value: true,
+			updateFunction: updateVideoAmbientSettings,
 			require: { VideoAmbient: true },
 		},
 		{
