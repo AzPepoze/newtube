@@ -14,7 +14,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version-file: .bun-version
+          bun-version-file: package.json
 
       - name: Install Dependencies
         run: bun install --frozen-lockfile

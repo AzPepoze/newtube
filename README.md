@@ -89,7 +89,7 @@
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) 1.4.4 (pinned in `.bun-version` and `package.json`)
+- [Bun](https://bun.sh/) 1.4.4 (pinned in `package.json`)
 - [Firefox](https://www.firefox.com) (for web-ext testing)
 
 TypeScript stays pinned to 6.0.3 because template generation uses its compiler API, and
