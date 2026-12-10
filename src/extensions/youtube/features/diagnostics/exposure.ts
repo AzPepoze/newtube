@@ -14,6 +14,7 @@ export const DEFAULT_EXPOSURE: ExposureOptions = {
 	layout: true,
 	browser: true,
 	screen: true,
+	youtube: true,
 };
 
 const URL_FUNCTION_PATTERN = /url\([^)]*\)/gi;
@@ -148,7 +149,7 @@ export function applyExposure(report: DiagnosticsReport, options: ExposureOption
 		layout: filterLayout(report.layout, options),
 		css: filterCss(report.css, options),
 		selectors: options.layout ? { ...report.selectors } : {},
-		youtube: report.youtube ?? null,
+		youtube: options.youtube ? (report.youtube ?? null) : null,
 	};
 	if (report.snapshot) filtered.snapshot = filterSnapshot(report.snapshot, options);
 	return filtered;

@@ -127,6 +127,7 @@ export interface ExposureOptions {
 	layout: boolean;
 	browser: boolean;
 	screen: boolean;
+	youtube: boolean;
 }
 
 export interface LayoutOutline {

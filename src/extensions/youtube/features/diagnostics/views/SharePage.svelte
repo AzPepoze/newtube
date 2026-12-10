@@ -65,9 +65,12 @@
 
 	<ExposurePanel
 		options={share.options}
+		presets={share.presets}
+		activePresetId={share.activePresetId}
 		sizeLabel={share.sizeLabel}
 		notice={share.notice}
 		onChange={handleChange}
+		onPreset={(id) => share.applyPreset(id)}
 		onCancel={() => share.cancel()}
 		onSaveFile={() => share.saveFile()}
 		onCopyJson={() => share.copyJson()}

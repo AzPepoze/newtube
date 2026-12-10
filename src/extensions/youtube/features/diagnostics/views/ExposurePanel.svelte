@@ -1,18 +1,33 @@
 <script lang="ts">
 	import { EXPOSURE_GROUPS, EXPOSURE_SWITCHES } from "../exposureSwitches";
 	import type { ExposureOptions } from "../types";
+	import type { SharePreset } from "../sharePresets";
 
 	interface Props {
 		options: ExposureOptions;
+		presets: SharePreset[];
+		activePresetId: string | null;
 		sizeLabel: string;
 		notice: string;
 		onChange: (key: keyof ExposureOptions, value: boolean) => void;
+		onPreset: (id: string) => void;
 		onCancel: () => void;
 		onSaveFile: () => void;
 		onCopyJson: () => void;
 	}
 
-	let { options, sizeLabel, notice, onChange, onCancel, onSaveFile, onCopyJson }: Props = $props();
+	let {
+		options,
+		presets,
+		activePresetId,
+		sizeLabel,
+		notice,
+		onChange,
+		onPreset,
+		onCancel,
+		onSaveFile,
+		onCopyJson,
+	}: Props = $props();
 
 	const groups = EXPOSURE_GROUPS.map((group) => ({
 		...group,
@@ -24,6 +39,19 @@
 	<h2 class="title">What to share</h2>
 
 	<div class="scroll">
+		<section class="presets" aria-label="Presets">
+			{#each presets as preset (preset.id)}
+				<button
+					class="preset"
+					class:active={preset.id === activePresetId}
+					type="button"
+					aria-pressed={preset.id === activePresetId}
+					onclick={() => onPreset(preset.id)}
+				>
+					{preset.label}{#if preset.recommended}<span class="tag">Recommended</span>{/if}
+				</button>
+			{/each}
+		</section>
 		{#each groups as group (group.id)}
 			<section class="group">
 				<h3 class="group-title">{group.label}</h3>
@@ -83,6 +111,44 @@
 		min-height: 0;
 		overflow-y: auto;
 		padding: 8px 16px;
+	}
+
+	.presets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.preset {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		border: 1px solid var(--border-color);
+		border-radius: 999px;
+		background: var(--bg-main);
+		color: var(--font-color);
+		font: inherit;
+		font-size: 13px;
+		cursor: pointer;
+	}
+
+	.preset.active {
+		border-color: var(--theme-0);
+		background: var(--theme-0);
+		color: #ffffff;
+		font-weight: 700;
+	}
+
+	.tag {
+		color: var(--font-color-dim);
+		font-size: 11px;
+	}
+
+	.preset.active .tag {
+		color: #ffffff;
 	}
 
 	.group {
