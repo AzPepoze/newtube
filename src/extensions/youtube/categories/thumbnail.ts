@@ -50,6 +50,34 @@ function timestampWidthCss(hostWidth: string, pillWidth: string): string {
 	`;
 }
 
+const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
+	${scopeSelectors(":root", THUMBNAIL_TIME_WIDTH_HOST_SELECTOR)} {
+		left: 0 !important;
+		right: 0 !important;
+		width: 100% !important;
+		max-width: none !important;
+		transform: none !important;
+		margin: 0 !important;
+	}
+	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
+		margin: 0 !important;
+	}
+	:root ${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+	${THUMBNAIL_TIME_PILL_SELECTOR} {
+		width: 100% !important;
+		max-width: none !important;
+		justify-content: center !important;
+		text-align: center !important;
+	}
+	${THUMBNAIL_TIME_TEXT_SELECTOR} {
+		width: 100% !important;
+		text-align: center !important;
+	}
+`;
+
 export const thumbnailCategory: Category = {
 	category: { icon: "image_search", label: "Thumbnails" },
 	selector: THUMBNAIL_SELECTOR,
@@ -161,14 +189,15 @@ export const thumbnailCategory: Category = {
 			id: "ThumbnailTimeWidth",
 			hoverPreview: { selectors: THUMBNAIL_TIME_SELECTORS },
 			name: "Time width",
-			description: "Auto fits the pill to its text. X",
+			description:
+				"Auto fits the pill to its text. Pick a percentage to stretch it across the available thumbnail width. Full spans the whole thumbnail width at the bottom.",
 			value: "Auto",
 			options: [
 				{ label: "Auto", value: "Auto", enableCss: timestampWidthCss("auto", "auto") },
 				{ label: "25%", value: "25", enableCss: timestampWidthCss("25%", "100%") },
 				{ label: "50%", value: "50", enableCss: timestampWidthCss("50%", "100%") },
 				{ label: "75%", value: "75", enableCss: timestampWidthCss("75%", "100%") },
-				{ label: "100%", value: "100", enableCss: timestampWidthCss("100%", "100%") },
+				{ label: "Full", value: "100", enableCss: THUMBNAIL_TIME_FULL_WIDTH_CSS },
 			],
 			constantCss: `
 				${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {

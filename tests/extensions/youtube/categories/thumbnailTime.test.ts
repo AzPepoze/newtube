@@ -62,3 +62,10 @@ test("the time pill gets exactly one background rule", () => {
 	);
 	expect(pillRules.length).toBe(1);
 });
+
+test("the Full time width option spans both thumbnail edges with the pill filling the host", () => {
+	const fullRules = cssStrings.filter((css) => css.includes(":root") && FULL_WIDTH_PATTERN.test(css));
+	expect(fullRules.length).toBe(1);
+	expect(fullRules[0]).toMatch(/width:\s*100% !important;/);
+	expect(fullRules[0]).toContain(THUMBNAIL_TIME_PILL_SELECTOR);
+});
