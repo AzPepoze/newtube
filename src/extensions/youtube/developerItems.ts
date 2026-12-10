@@ -73,7 +73,7 @@ async function pasteDiagnosticsReport() {
 
 const devOnlyItems: DevCategory[] = [
 	{
-		category: { icon: "swap_vert", label: "Import / Export Theme" },
+		category: { icon: "swap_vert", label: "Import or export theme" },
 		settings: [
 			{
 				type: "subText",

@@ -48,3 +48,11 @@ export const THUMBNAIL_WATCHED_PROGRESS_SELECTORS = [
 export const THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR =
 	".ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, ytd-thumbnail-overlay-resume-playback-renderer #progress";
 export const SEARCH_SELECTOR = "ytd-masthead yt-searchbox, ytd-masthead ytd-searchbox";
+
+export function joinSelectors(...selectors: string[]): string {
+	return [...new Set(selectors)].join(", ");
+}
+export const primaryContainer = "ytd-watch-flexy #primary.ytd-watch-flexy";
+export const primaryInnerContainer = "ytd-watch-flexy #primary-inner.ytd-watch-flexy";
+export const secondaryContainer = "ytd-watch-flexy #secondary.ytd-watch-flexy";
+export const secondaryInnerContainer = "ytd-watch-flexy #secondary-inner.ytd-watch-flexy";

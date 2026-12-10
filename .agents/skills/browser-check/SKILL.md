@@ -5,7 +5,7 @@ description: Check the built StyleShift extension in a real browser (headless Ch
 
 # Browser Check
 
-Drive the built extension in a real browser and look at the result. Tool in `utils/browser/`, tracked by git. Full guide: [docs/testing.md](../../../docs/testing.md).
+Drive the built extension in a real browser and look at the result. Tool in `utils/browser/`, tracked by git. Full guide: [CONTRIBUTING.md](../../../CONTRIBUTING.md#testing).
 
 ## Before you start
 

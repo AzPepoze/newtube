@@ -3,10 +3,10 @@ import type { ShortcutCommand } from "./tutorialShortcuts";
 export type TutorialTier = "core" | "optional";
 
 export const PANEL_CATEGORY = {
-	quickPalette: "Quick Palette",
+	quickPalette: "Quick palette",
 	customElements: "Custom Elements",
-	importExport: "Import / Export Theme",
-	extensionSettings: "Extension's settings",
+	importExport: "Import or export theme",
+	extensionSettings: "Extension settings",
 } as const;
 
 export interface TutorialChoice {
@@ -118,7 +118,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 			panelCategory: PANEL_CATEGORY.quickPalette,
 		},
 		try: "customize",
-		actionLabel: "Show Quick Palette",
+		actionLabel: "Show Quick palette",
 	},
 	{
 		id: "quick-customize",
@@ -134,7 +134,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 			panelCategory: PANEL_CATEGORY.quickPalette,
 		},
 		try: "quickCustomize",
-		actionLabel: "Show Quick Palette",
+		actionLabel: "Show Quick palette",
 	},
 	{
 		id: "themes-store",
@@ -187,7 +187,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 		show: {
 			panelCategory: PANEL_CATEGORY.extensionSettings,
 		},
-		actionLabel: "Show Extension's settings",
+		actionLabel: "Show Extension settings",
 	},
 	{
 		id: "dev-bridge",
@@ -216,7 +216,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 		show: {
 			panelCategory: PANEL_CATEGORY.extensionSettings,
 		},
-		actionLabel: "Show Extension's settings",
+		actionLabel: "Show Extension settings",
 		requiresDeveloperMode: true,
 	},
 	{

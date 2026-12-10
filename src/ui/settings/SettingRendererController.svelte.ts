@@ -25,6 +25,8 @@ export class SettingRendererController {
 	#developerModeOn = $state(false);
 	isDeveloperMode = $derived(this.#developerModeOn && (this.setting?.editable ?? false));
 	requirementsMet = $state(true);
+	// Set once init() has read the stored values, so the first load does not count as a show.
+	isReady = $state(false);
 	isHidden = $derived(Boolean(this.setting?.hideWhenUnmet) && !this.requirementsMet);
 	conditionsMet = $state(true);
 	requiredSettings = $state<Record<string, { name: string; value: any; type: string; options?: any }>>({});
@@ -106,6 +108,8 @@ export class SettingRendererController {
 		} catch (error) {
 			createError(`Failed to initialize setting "${this.setting.id || this.setting.type}".`);
 			logger.error("settings", `Init error for ${this.setting.id}:`, error);
+		} finally {
+			this.isReady = true;
 		}
 	}
 

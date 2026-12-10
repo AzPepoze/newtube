@@ -14,6 +14,7 @@ import {
 	type ScenarioName,
 	expect,
 	openSettings,
+	shot,
 	watchVideo,
 } from "./scenarios";
 
@@ -28,7 +29,7 @@ export interface CliOptions {
 
 const BROWSERS: BrowserName[] = ["chromium", "firefox"];
 const STEP_SEPARATOR = "then";
-const SESSION_STEPS = ["set", "get", "open-settings", "watch", "wait"] as const;
+const SESSION_STEPS = ["set", "get", "open-settings", "watch", "wait", "eval", "shot"] as const;
 type SessionStep = (typeof SESSION_STEPS)[number];
 
 // ============================
@@ -123,6 +124,14 @@ async function runStep(driver: Driver, words: string[]): Promise<void> {
 		expect(args[0] !== undefined && Number.isFinite(ms) && ms >= 0, "usage: wait <ms>");
 		await sleep(ms);
 		console.log(`waited ${ms}ms`);
+	} else if (name === "eval") {
+		expect(args[0], 'usage: eval "<js>"');
+		const result = await driver.evaluate<unknown>(args.join(" "));
+		console.log(JSON.stringify(result));
+	} else if (name === "shot") {
+		expect(args[0], "usage: shot <name>");
+		await shot(driver, args[0]);
+		console.log(`screenshot ${path.join(SHOTS_DIR, `${args[0]}.png`)}`);
 	} else {
 		throw new Error(`Unknown step "${name}". Use one of: ${SESSION_STEPS.join(", ")}.`);
 	}
@@ -196,6 +205,8 @@ function usageText(): string {
 		"  open-settings                 open YouTube home and the StyleShift settings window",
 		"  watch <videoUrl>              open a watch page and wait for its player",
 		"  wait <ms>                     pause",
+		'  eval "<js>"                   run page JS, print the JSON result',
+		"  shot <name>                   screenshot into out/shots/<name>.png",
 		"Example: bun run browser set EnableControlPanelAutohide false then watch " + STABLE_VIDEO_URL,
 		`Ports: chromium ${PORTS.chromium}, firefox ${PORTS.firefox}. Build first with bun run build.`,
 	].join("\n");

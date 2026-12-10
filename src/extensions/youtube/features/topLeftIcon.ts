@@ -3,13 +3,14 @@ import { registerSettingListener } from "@settings/engine/functions";
 import { computeImageTransformStyles } from "@/shared/utils/imageStyles";
 import { waitForElement } from "@core/shared/domHelpers";
 import { onYoutubeNavigate } from "../modules/youtube";
+import { applyRepeatStyles, getRepeatStyles } from "./topLeftIconRepeat";
 
 let logoObserver: MutationObserver | null = null;
 let tempObserver: MutationObserver | null = null;
 let navigateCleanup: (() => void) | null = null;
 
 async function updateLogo() {
-	const [enabled, url, scale, posX, posY, cropTop, cropBottom, cropLeft, cropRight, flip] = await Promise.all([
+	const [enabled, url, scale, posX, posY, cropTop, cropBottom, cropLeft, cropRight, flip, repeat] = await Promise.all([
 		getUserSetting("EnableCustomTopLeftIcon"),
 		getUserSetting("TopLeftIconImageUrl"),
 		getUserSetting("TopLeftIconSize"),
@@ -20,6 +21,7 @@ async function updateLogo() {
 		getUserSetting("TopLeftIconCropLeft"),
 		getUserSetting("TopLeftIconCropRight"),
 		getUserSetting("EnableTopLeftIconFlip"),
+		getUserSetting("EnableTopLeftIconRepeat"),
 	]);
 
 	const renderer = document.querySelector("ytd-topbar-logo-renderer");
@@ -29,6 +31,7 @@ async function updateLogo() {
 		if (!img) {
 			img = document.createElement("img");
 			img.id = "nt-custom-logo";
+			img.addEventListener("load", updateLogo);
 			renderer.appendChild(img);
 		} else if (img.parentElement !== renderer) {
 			renderer.appendChild(img);
@@ -53,7 +56,18 @@ async function updateLogo() {
 		img.style.translate = styles.translate;
 		img.style.clipPath = styles.clipPath;
 		img.style.transform = styles.transform;
+
+		const tileStyles = repeat
+			? getRepeatStyles(
+					url as string,
+					img.getBoundingClientRect(),
+					{ x: img.offsetLeft, y: img.offsetTop },
+					styles.transform,
+				)
+			: null;
+		applyRepeatStyles(renderer as HTMLElement, img, tileStyles);
 	} else {
+		if (renderer) applyRepeatStyles(renderer as HTMLElement, null, null);
 		const logo = document.querySelector("#nt-custom-logo");
 		if (logo) logo.remove();
 	}
@@ -99,6 +113,8 @@ export function disableTopLeftIconChanger() {
 	stopLogoObserver();
 	const logo = document.querySelector("#nt-custom-logo");
 	if (logo) logo.remove();
+	const renderer = document.querySelector("ytd-topbar-logo-renderer");
+	if (renderer) applyRepeatStyles(renderer as HTMLElement, null, null);
 }
 
 registerSettingListener("TopLeftIconImageUrl", updateLogo);
@@ -111,3 +127,4 @@ registerSettingListener("TopLeftIconCropBottom", updateLogo);
 registerSettingListener("TopLeftIconCropLeft", updateLogo);
 registerSettingListener("TopLeftIconCropRight", updateLogo);
 registerSettingListener("EnableTopLeftIconFlip", updateLogo);
+registerSettingListener("EnableTopLeftIconRepeat", updateLogo);

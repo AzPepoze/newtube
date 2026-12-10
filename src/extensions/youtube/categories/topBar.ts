@@ -1,17 +1,21 @@
 import { type Category } from "@settings/types/styleshiftTypes";
-import { SEARCH_SELECTOR } from "./selectors";
+import { SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR, joinSelectors } from "./selectors";
 
 let topbarScrollHandler: (() => void) | null = null;
 
-export const topbarSearchCategory: Category = {
-	category: { icon: "search", label: "Topbar & Search" },
-	selector: SEARCH_SELECTOR,
+export const topBarCategory: Category = {
+	category: { icon: "web_asset", label: "Top bar" },
+	selector: joinSelectors(SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR),
 	settings: [
+		{
+			type: "subText",
+			text: "Bar",
+		},
 		{
 			type: "checkbox",
 			id: "EnableTopbarTransparency",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Adaptive Topbar",
+			name: "See-through top bar",
 			description:
 				"Makes the top header bar transparent by default and applies your custom background color only when you begin to scroll down.",
 			value: true,
@@ -52,7 +56,6 @@ export const topbarSearchCategory: Category = {
 
                 #masthead #background.ytd-masthead.scrolled {
                     background-color: var(--nt-topbar-bg, #00000080) !important;
-					backdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;
                 }
             `,
 		},
@@ -60,31 +63,70 @@ export const topbarSearchCategory: Category = {
 			type: "numberSlide",
 			id: "TopbarBlurAmount",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Blur",
-			description: "Adjusts the blur intensity of the adaptive topbar.",
+			name: "Top bar blur",
+			description: "Blurs what is behind the top bar.",
 			value: 10,
 			min: 0,
 			max: 50,
 			step: 1,
 			varCss: "--nt-topbar-blur-amount",
-			require: { EnableTopbarTransparency: true },
+			constantCss: `
+                #masthead #background.ytd-masthead {
+                    backdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;
+                }
+            `,
 		},
 		{
 			type: "color",
 			id: "TopbarBackgroundColor",
 			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Color",
+			name: "Top bar color",
 			description:
-				"Customizes the background color of the top header. Best used with 'Adaptive Topbar' for a smooth transition while scrolling.",
+				"Customizes the background color of the top header. Best used with 'See-through top bar' for a smooth transition while scrolling.",
 			value: "#00000080",
 			varCss: "--nt-topbar-bg",
-			require: { EnableTopbarTransparency: true },
+		},
+		{
+			type: "checkbox",
+			id: "EnableTopbarBorder",
+			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
+			name: "Top bar outline",
+			description: "Applies your global outline or shadow settings to the bottom of the top navigation bar.",
+			value: true,
+			enableCss: `
+                #background.ytd-masthead {
+                    box-shadow: var(--nt-global-shadow) !important;
+                    border-bottom: var(--nt-global-outline) !important;
+                }
+            `,
+		},
+		{
+			type: "subText",
+			text: "Search",
+		},
+		{
+			type: "checkbox",
+			id: "EnableEnhancedSearchStyle",
+			hoverPreview: { selectors: [".ytSearchboxComponentInputBox", ".ytSearchboxComponentSearchButton"] },
+			name: "Styled search box",
+			description:
+				"Adds a sleek slide-in and fade animation when the search bar is focused, enhancing the overall feel of the header.",
+			value: true,
+			enableCss: `
+                .ytSearchboxComponentInputBox {
+					border: none !important;
+				}
+
+				.ytSearchboxComponentSearchButton {
+					border-radius: var(--nt-border-radius);
+				}
+            `,
 		},
 		{
 			type: "color",
 			id: "SearchSuggestionHoverColor",
 			hoverPreview: { selectors: [".ytSuggestionComponentSuggestion", "ytd-searchbox-spt .sbsb_c > li"] },
-			name: "Search Hover",
+			name: "Suggestion hover color",
 			description: "Sets the background highlight color when navigating through the search suggestion dropdown menu.",
 			value: "#ffffffff",
 			varCss: "--nt-search-bg-hover",
@@ -100,24 +142,14 @@ export const topbarSearchCategory: Category = {
             `,
 		},
 		{
-			type: "checkbox",
-			id: "EnableTopbarBorder",
-			hoverPreview: { selectors: ["#masthead #background.ytd-masthead"] },
-			name: "Topbar Borders",
-			description: "Applies your global outline or shadow settings to the bottom of the top navigation bar.",
-			value: true,
-			enableCss: `
-                #background.ytd-masthead {
-                    box-shadow: var(--nt-global-shadow) !important;
-                    border-bottom: var(--nt-global-outline) !important;
-                }
-            `,
+			type: "subText",
+			text: "Filter chips",
 		},
 		{
 			type: "color",
 			id: "ChipsBarBackgroundColor",
 			hoverPreview: { selectors: ["#chips-wrapper.ytd-feed-filter-chip-bar-renderer"] },
-			name: "Chips Bar Color",
+			name: "Chips bar color",
 			description:
 				"Changes the background color of the horizontal category list (the 'chips') found at the top of the home and search feeds.",
 			value: "#00000080",
@@ -132,7 +164,7 @@ export const topbarSearchCategory: Category = {
 			type: "checkbox",
 			id: "EnableChipsBarBorder",
 			hoverPreview: { selectors: ["#chips-wrapper.ytd-feed-filter-chip-bar-renderer"] },
-			name: "Chips Bar Borders",
+			name: "Chips bar outline",
 			description: "Adds global outlines or shadows to the horizontal category chips bar.",
 			value: false,
 			enableCss: `
@@ -143,22 +175,67 @@ export const topbarSearchCategory: Category = {
             `,
 		},
 		{
+			type: "subText",
+			text: "Side menu",
+		},
+		{
+			type: "color",
+			id: "SidebarBackgroundColor",
+			name: "Menu color",
+			description: "Customizes the background color of the left-hand navigation menu.",
+			value: "#00000000",
+			varCss: "--nt-sidebar-bg",
+			constantCss: `
+                #guide-content,
+                #guide-inner-content.ytd-app,
+                #guide-renderer,
+                ytd-guide-renderer,
+                ytd-mini-guide-renderer {
+                    background: var(--nt-sidebar-bg) !important;
+                }
+            `,
+		},
+		{
 			type: "checkbox",
-			id: "EnableEnhancedSearchStyle",
-			hoverPreview: { selectors: [".ytSearchboxComponentInputBox", ".ytSearchboxComponentSearchButton"] },
-			name: "Enhanced Search Style",
-			description:
-				"Adds a sleek slide-in and fade animation when the search bar is focused, enhancing the overall feel of the header.",
+			id: "EnableFloatSidebar",
+			name: "Floating menu",
+			description: "Make the sidebar float, container like.",
 			value: true,
 			enableCss: `
-                .ytSearchboxComponentInputBox {
-					border: none !important;
+				#guide[position="left"] {
+					left: 10px;
+					bottom: 10px;
 				}
-
-				.ytSearchboxComponentSearchButton {
-					border-radius: var(--nt-border-radius);
+				
+				#guide[position="left"] > div {
+					height: 100%;
+					border-radius: var(--nt-sidebar-roundness);
+					overflow: hidden;
 				}
-            `,
+			`,
+		},
+		{
+			type: "numberSlide",
+			id: "SidebarRound",
+			name: "Menu corner rounding",
+			description: "Adjust the roundness of the sidebar corners.",
+			min: 0,
+			max: 100,
+			step: 1,
+			value: 10,
+			varCss: "--nt-sidebar-roundness",
+		},
+		{
+			type: "checkbox",
+			id: "EnableSidebarBlur",
+			name: "Menu blur",
+			description: "Add a blur effect to the sidebar.",
+			value: false,
+			enableCss: `
+				#guide[position="left"] {
+					backdrop-filter: blur(10px);
+				}
+			`,
 		},
 	],
 };

@@ -189,7 +189,7 @@ async function clickText(driver: Driver, text: string): Promise<void> {
 	await waitFor(() => driver.evaluate<boolean>(clickTextScript(text)), { label: `"${text}" to click` });
 }
 
-async function shot(driver: Driver, name: string): Promise<void> {
+export async function shot(driver: Driver, name: string): Promise<void> {
 	mkdirSync(SHOTS_DIR, { recursive: true });
 	await driver.screenshot(path.join(SHOTS_DIR, `${name}.png`));
 }
