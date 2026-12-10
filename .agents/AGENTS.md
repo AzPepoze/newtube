@@ -49,8 +49,8 @@ Manifest V3 browser extension that customizes YouTube (also published as "StyleS
 - Log through `@shared/logger` (`logger.info(category, ...)`), never `console`; category colors are hashed in `src/core/utils/logFormat.ts`.
 - ESLint enforces camelCase/UPPER_CASE variables and camelCase functions/params; `svelte-check` treats unused CSS selectors as errors.
 - Tutorial steps are data-driven: gate behavior (spotlight, panel, actions) off step fields and helpers like `hasSpotlight()`, never branch on hardcoded step `id`s in UI code or generic rule tests. To suppress the spotlight for a step, set `spotlight: false` on that step.
-- Docs split: `docs/` is for humans only (how to build, test, contribute). Anything for agents (this file, skills, agent notes) lives in `.agents/`. Root `AGENTS.md` and `CLAUDE.md` are symlinks to `.agents/AGENTS.md` so tools auto-load it.
-- `.plan/` is gitignored. `*.md` is ignored except `README.md`, `CONTRIBUTING.md`, `docs/**/*.md`, `.agents/**/*.md` and the root `AGENTS.md`/`CLAUDE.md` links: add a `!` exception in `.gitignore` before committing any other doc.
+- Docs split: `docs/` is for humans only (how to build, test, contribute). Anything for agents (this file, skills, agent notes) lives in `.agents/`. Root `AGENTS.md` is a symlink to `.agents/AGENTS.md` so tools auto-load it. Do not add a `CLAUDE.md`.
+- `.plan/` is gitignored. `*.md` is ignored except `README.md`, `CONTRIBUTING.md`, `docs/**/*.md`, `.agents/**/*.md` and the root `AGENTS.md` link: add a `!` exception in `.gitignore` before committing any other doc.
 
 ## Store API (verified)
 
