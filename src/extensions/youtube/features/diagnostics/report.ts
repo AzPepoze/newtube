@@ -1,6 +1,6 @@
 import type { DiagnosticsReport, DiagnosticsReportInput } from "./types";
 
-export const DIAGNOSTICS_REPORT_VERSION = 5;
+export const DIAGNOSTICS_REPORT_VERSION = 6;
 
 export interface AnonymizedPage {
 	url: string;
@@ -76,5 +76,6 @@ export function buildDiagnosticsReport(input: DiagnosticsReportInput): Diagnosti
 		snapshot: input.snapshot,
 		css: input.css,
 		selectors: { ...input.selectors },
+		youtube: input.youtube ?? null,
 	};
 }

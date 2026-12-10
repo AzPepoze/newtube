@@ -6,6 +6,7 @@
 	import LayoutPreview from "./LayoutPreview.svelte";
 	import LayoutTree from "./LayoutTree.svelte";
 	import SettingsView from "./SettingsView.svelte";
+	import YoutubeFlags from "./YoutubeFlags.svelte";
 
 	const viewer = createDiagnosticsPageState();
 	let pastedText = $state("");
@@ -84,6 +85,8 @@
 				<span>{report.environment.viewport.width} x {report.environment.viewport.height}</span>
 			</div>
 		</section>
+
+		<YoutubeFlags youtube={report.youtube} />
 
 		<div class="tabs" role="tablist" aria-label="Report sections">
 			{#each DIAGNOSTICS_TABS as tab (tab.id)}

@@ -148,6 +148,7 @@ export function applyExposure(report: DiagnosticsReport, options: ExposureOption
 		layout: filterLayout(report.layout, options),
 		css: filterCss(report.css, options),
 		selectors: options.layout ? { ...report.selectors } : {},
+		youtube: report.youtube ?? null,
 	};
 	if (report.snapshot) filtered.snapshot = filterSnapshot(report.snapshot, options);
 	return filtered;
