@@ -220,6 +220,7 @@ export const videoPlayerCategory: Category = {
 			description:
 				"Choose whether to remove vertical (top/bottom), horizontal (left/right - experimental), or both black bars.",
 			value: "vertical",
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 			uiFunction: function (frame: HTMLElement) {
 				settingsUi.renderComponent(BlackBarVisualOptions, { setting: this }, frame);
@@ -233,6 +234,7 @@ export const videoPlayerCategory: Category = {
 				"Optimizes the cropping logic specifically for ultrawide (21:9) monitors and videos, ensuring they fill the player correctly without stretching.",
 			value: true,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 		{
@@ -243,6 +245,7 @@ export const videoPlayerCategory: Category = {
 				"Automatically disables the black bar removal feature when the video player is in fullscreen mode. This can help prevent visual artifacts on some displays.",
 			value: true,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 		{
@@ -253,6 +256,7 @@ export const videoPlayerCategory: Category = {
 				"Offloads the video analysis to a separate background thread. This prevents the main interface from stuttering or lagging during complex frame analysis.",
 			value: true,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 		{
@@ -263,6 +267,7 @@ export const videoPlayerCategory: Category = {
 				"Limits the number of pixels analyzed in each frame. Spreads the detection process over multiple frames to prevent CPU spikes and interface lag.",
 			value: true,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 		{
@@ -276,6 +281,7 @@ export const videoPlayerCategory: Category = {
 			max: 10000,
 			step: 50,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 		{
@@ -286,6 +292,7 @@ export const videoPlayerCategory: Category = {
 				"Visualizes the analysis process by showing a small canvas in the corner. Green lines indicate where the black bars were detected and cropped.",
 			value: false,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 		{
@@ -296,6 +303,7 @@ export const videoPlayerCategory: Category = {
 				"Displays real-time technical statistics such as analysis latency, frame drops, and detection coordinates directly over the video player.",
 			value: false,
 			updateFunction: updateRemoveBlackBarsSettings,
+			hideWhenUnmet: true,
 			require: { RemoveBlackBars: true },
 		},
 	],

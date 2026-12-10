@@ -41,6 +41,7 @@ export const themeCategory: Category = {
 			name: "Solid video color background",
 			description: "When using Dynamic Video Theme, this makes the background tint solid instead of semi-transparent.",
 			value: false,
+			hideWhenUnmet: true,
 			require: { EnableThemeByVideo: true },
 		},
 		{

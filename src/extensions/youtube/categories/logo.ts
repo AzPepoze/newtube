@@ -51,6 +51,7 @@ export const logoCategory: Category = {
                     fill: var(--nt-logo-play-color, #FF0000) !important;
                 }
             `,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: false },
 		},
 		{
@@ -62,6 +63,7 @@ export const logoCategory: Category = {
 			value: true,
 			enableFunction: () => setLogoKeepsOwnColor(false),
 			disableFunction: () => setLogoKeepsOwnColor(true),
+			hideWhenUnmet: true,
 			require: { EnableTopLeftIconSyncTheme: true },
 		},
 		{
@@ -72,6 +74,7 @@ export const logoCategory: Category = {
 				"Sets the color of the play button in the default YouTube logo when 'Sync Logo Color' is off. Defaults to YouTube red and stays independent of your main theme color.",
 			value: "#FF0000",
 			varCss: "--nt-logo-play-color",
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: false },
 		},
 		{
@@ -118,6 +121,7 @@ export const logoCategory: Category = {
 			description: "Upload or paste a URL for your custom logo. Transparent PNGs or GIFs work best.",
 			value: "https://i.gifer.com/17xo.gif",
 			maxFileSize: 2000000,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -129,6 +133,7 @@ export const logoCategory: Category = {
 			min: 0.05,
 			max: 20,
 			step: 0.05,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -140,6 +145,7 @@ export const logoCategory: Category = {
 			min: -500,
 			max: 500,
 			step: 1,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -151,6 +157,7 @@ export const logoCategory: Category = {
 			min: -500,
 			max: 500,
 			step: 1,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -162,6 +169,7 @@ export const logoCategory: Category = {
 			min: 0,
 			max: 100,
 			step: 1,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -173,6 +181,7 @@ export const logoCategory: Category = {
 			min: 0,
 			max: 100,
 			step: 1,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -184,6 +193,7 @@ export const logoCategory: Category = {
 			min: 0,
 			max: 100,
 			step: 1,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -195,6 +205,7 @@ export const logoCategory: Category = {
 			min: 0,
 			max: 100,
 			step: 1,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -205,6 +216,7 @@ export const logoCategory: Category = {
 			value: false,
 			enableCss: `ytd-topbar-logo-renderer { --nt-top-icon-flip: scaleX(-1); }`,
 			disableCss: `ytd-topbar-logo-renderer { --nt-top-icon-flip: scaleX(1); }`,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -215,6 +227,7 @@ export const logoCategory: Category = {
 			value: false,
 			enableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: repeat; }`,
 			disableCss: `ytd-topbar-logo-renderer { --nt-top-icon-repeat: no-repeat; }`,
+			hideWhenUnmet: true,
 			require: { EnableCustomTopLeftIcon: true },
 		},
 		{
@@ -238,6 +251,7 @@ export const logoCategory: Category = {
 				"Upload or paste a URL for the image you want to use as your browser tab icon. Works best with square PNG or ICO files.",
 			value: "https://newtube.azpepoze.com/favicon.ico",
 			maxFileSize: 1000000,
+			hideWhenUnmet: true,
 			require: { EnableCustomTabIcon: true },
 		},
 	],

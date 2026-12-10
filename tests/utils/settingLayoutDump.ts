@@ -14,6 +14,10 @@ const payload = {
 	entries: collectSettingEntries(items).map((entry) => ({
 		categoryLabel: entry.categoryLabel,
 		name: entry.name ?? null,
+		id: entry.item.id ?? null,
+		type: entry.item.type ?? null,
+		require: entry.item.require ?? null,
+		hideWhenUnmet: entry.item.hideWhenUnmet === true,
 	})),
 };
 console.log(`${DUMP_MARKER}${JSON.stringify(payload)}`);

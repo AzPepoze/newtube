@@ -39,6 +39,7 @@ export const videoAmbientCategory: Category = {
 			max: 150,
 			step: 1,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -51,6 +52,7 @@ export const videoAmbientCategory: Category = {
 			max: 20,
 			step: 1,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -63,6 +65,7 @@ export const videoAmbientCategory: Category = {
 			max: 4,
 			step: 0.2,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -75,6 +78,7 @@ export const videoAmbientCategory: Category = {
 			max: 4,
 			step: 0.2,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -87,6 +91,7 @@ export const videoAmbientCategory: Category = {
 			max: 100,
 			step: 1,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -99,6 +104,7 @@ export const videoAmbientCategory: Category = {
 			max: 4,
 			step: 0.1,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -109,6 +115,7 @@ export const videoAmbientCategory: Category = {
 			value: false,
 			enableFunction: updateVideoAmbientSettings,
 			disableFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -133,6 +140,7 @@ export const videoAmbientCategory: Category = {
 					value: "CPU",
 				},
 			],
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -146,6 +154,7 @@ export const videoAmbientCategory: Category = {
 			max: 100,
 			step: 10,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -157,6 +166,7 @@ export const videoAmbientCategory: Category = {
 			value: true,
 			enableFunction: updateVideoAmbientSettings,
 			disableFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -168,6 +178,7 @@ export const videoAmbientCategory: Category = {
 			value: true,
 			enableFunction: updateVideoAmbientSettings,
 			disableFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -177,6 +188,7 @@ export const videoAmbientCategory: Category = {
 			description: "Stops the background effect when the video is in fullscreen mode to save resources.",
 			value: true,
 			updateFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 		{
@@ -188,6 +200,7 @@ export const videoAmbientCategory: Category = {
 			value: false,
 			enableFunction: updateVideoAmbientSettings,
 			disableFunction: updateVideoAmbientSettings,
+			hideWhenUnmet: true,
 			require: { VideoAmbient: true },
 		},
 	],

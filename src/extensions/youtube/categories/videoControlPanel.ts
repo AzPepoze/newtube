@@ -80,6 +80,7 @@ export const videoControlPanelCategory: Category = {
 			max: 200,
 			step: 1,
 			varCss: "--nt-player-below-space",
+			hideWhenUnmet: true,
 			require: { EnableControlsBelowVideo: true },
 		},
 		{
@@ -287,6 +288,7 @@ export const videoControlPanelCategory: Category = {
 			max: 50,
 			step: 1,
 			varCss: "--nt-player-blur-amount",
+			hideWhenUnmet: true,
 			require: { EnableControlPanelBlur: true },
 		},
 		{
@@ -314,6 +316,7 @@ export const videoControlPanelCategory: Category = {
 			max: 20,
 			step: 1,
 			varCss: "--nt-player-border-width",
+			hideWhenUnmet: true,
 			require: { EnableControlPanelBorder: true },
 		},
 		{

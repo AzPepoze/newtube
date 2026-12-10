@@ -30,6 +30,7 @@ export const backgroundCategory: Category = {
 				{ label: "Video Thumbnail", value: "Thumbnail" },
 				{ label: "YouTube Video", value: "YouTube" },
 			],
+			hideWhenUnmet: true,
 			require: { EnableBackground: true },
 		},
 		{

@@ -176,6 +176,7 @@ export const watchLayoutCategory: Category = {
 					-webkit-mask-image: var(--newtube-fade-border) !important;
 				}
 			`,
+			hideWhenUnmet: true,
 			require: {
 				EnhancementIndependentScroll: true,
 			},

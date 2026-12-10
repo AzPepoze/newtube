@@ -71,6 +71,7 @@ export const topBarCategory: Category = {
 			max: 50,
 			step: 1,
 			varCss: "--nt-topbar-blur-amount",
+			hideWhenUnmet: true,
 			require: { EnableTopbarTransparency: true },
 		},
 		{
@@ -82,6 +83,7 @@ export const topBarCategory: Category = {
 				"Customizes the background color of the top header. Best used with 'Adaptive Topbar' for a smooth transition while scrolling.",
 			value: "#00000080",
 			varCss: "--nt-topbar-bg",
+			hideWhenUnmet: true,
 			require: { EnableTopbarTransparency: true },
 		},
 		{

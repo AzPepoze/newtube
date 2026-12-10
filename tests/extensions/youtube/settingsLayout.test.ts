@@ -87,6 +87,20 @@ describe("settings layout", () => {
 		expect(duplicates).toEqual([]);
 	});
 
+	test("settings gated only by same-category switches hide when unmet", () => {
+		const switches = new Set(
+			layout.entries.filter((entry) => entry.type === "checkbox").map((entry) => `${entry.categoryLabel}::${entry.id}`),
+		);
+		const offenders = layout.entries
+			.filter((entry) => entry.require && !entry.hideWhenUnmet)
+			.filter((entry) => {
+				const keys = Object.keys(entry.require);
+				return keys.length > 0 && keys.every((key) => switches.has(`${entry.categoryLabel}::${key}`));
+			})
+			.map((entry) => `${entry.categoryLabel}: ${entry.id}`);
+		expect(offenders).toEqual([]);
+	});
+
 	test("sidebar headers and category order match the layout map", () => {
 		expect(layout.headers).toEqual(SIDEBAR_HEADERS);
 		expect(layout.categories).toEqual(CATEGORY_ORDER);

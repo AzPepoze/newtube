@@ -39,6 +39,7 @@ export const subtitlesCategory: Category = {
 			description: "Sets the primary color of the caption text.",
 			value: "#ffffffff",
 			varCss: "--nt-subtitle-color",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -51,6 +52,7 @@ export const subtitlesCategory: Category = {
 			max: 900,
 			step: 100,
 			varCss: "--nt-subtitle-font-weight",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -63,6 +65,7 @@ export const subtitlesCategory: Category = {
 			max: 10,
 			step: 1,
 			varCss: "--nt-subtitle-letter-spacing",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -77,6 +80,7 @@ export const subtitlesCategory: Category = {
 				"Changes the color of the box behind the subtitle text. Set to transparent for a floating text look.",
 			value: "#00000000",
 			varCss: "--nt-subtitle-bg",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -90,6 +94,7 @@ export const subtitlesCategory: Category = {
                     backdrop-filter: blur(var(--nt-subtitle-blur-amount, 5px)) !important;
                 }
             `,
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -102,6 +107,7 @@ export const subtitlesCategory: Category = {
 			max: 50,
 			step: 1,
 			varCss: "--nt-subtitle-blur-amount",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true, EnableSubtitleBlur: true },
 		},
 		{
@@ -116,6 +122,7 @@ export const subtitlesCategory: Category = {
                     border: 1px solid var(--nt-border-color, #099DFF80) !important;
                 }
             `,
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -130,6 +137,7 @@ export const subtitlesCategory: Category = {
 				"Sets the color of the drop shadow behind the subtitle text, helping it stand out against any background.",
 			value: "#000000ff",
 			varCss: "--nt-subtitle-shadow-color",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -143,6 +151,7 @@ export const subtitlesCategory: Category = {
 			max: 20,
 			step: 1,
 			varCss: "--nt-subtitle-shadow-blur",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 		{
@@ -155,6 +164,7 @@ export const subtitlesCategory: Category = {
 			max: 10,
 			step: 1,
 			varCss: "--nt-subtitle-shadow-offset",
+			hideWhenUnmet: true,
 			require: { EnableCustomSubtitles: true },
 		},
 	],
