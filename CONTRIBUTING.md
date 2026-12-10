@@ -53,7 +53,7 @@ bun run browser eval "document.title"       # run page JS, print the result
 bun run browser set EnableControlPanelAutohide false then watch "<video url>" then wait 3000
 ```
 
-- Steps (`set`, `get`, `open-settings`, `watch`, `wait`) run in one session when joined with `then`. `set` and `get` work on Chromium only.
+- Steps (`set`, `get`, `open-settings`, `watch`, `wait`, `eval`, `shot`) run in one session when joined with `then`, so you can change a setting and then check the page. Start the chain with `open-settings` or `watch` so a YouTube page is loaded. `set` and `get` work on Chromium only.
 - Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `all`.
 - Each run uses a fresh profile. Screenshots go to `out/shots/`.
 - To add a scenario, add an async function to `utils/browser/scenarios.ts` (use `expect`, `waitFor`, `setUserSetting`) and list it in `SCENARIOS`.
