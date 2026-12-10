@@ -14,6 +14,8 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 
 ## Easy to get wrong
 
+- **YouTube rolls out UI changes per user** (A/B experiments in `ytcfg.get('EXPERIMENT_FLAGS')`), so users see different markup for the same page. Selectors must cover the old and new markup, not just what your test browser shows. When a user reports something you can't reproduce, compare their flags first.
+
 - **Branding:** write `StyleShift` / `styleshift` / `STYLESHIFT` in `src/`; the build swaps them from `extension.config.json`. Never hardcode "NewTube" in `src/`. Built CSS classes become `newtube-*`.
 - **Versions:** `extension.config.json` is the source of truth; the build overwrites `manifest.json` version and store host permissions.
 - **Firefox:** the build rewrites `-webkit-*` → `-moz-*` and the MV3 service worker → `background.scripts`. Write webkit-style CSS.
