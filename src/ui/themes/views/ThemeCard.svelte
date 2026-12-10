@@ -91,7 +91,7 @@
 
 	function handleCardClick() {
 		if (isLoading) return;
-		if (isStoreItem) {
+		if (isStoreItem && !isInstalled) {
 			openThemePreviewOverlay({
 				theme: currentThemeObject,
 				isStoreItem,
@@ -238,20 +238,36 @@
 		</div>
 	</div>
 
-	<div class="card-actions-drawer">
+	<div class="card-actions-drawer" onclick={handleCardClick}>
 		<div class="card-actions">
+			{#if !isStoreItem || isInstalled}
+				<button
+					type="button"
+					class="apply-action-btn"
+					title={isActive ? "Active theme" : "Apply theme"}
+					aria-label={isActive ? "Active theme" : `Apply ${name} theme`}
+					disabled={isActive}
+					onclick={(e) => {
+						e.stopPropagation();
+						if (!isLoading) onApply(id);
+					}}
+				>
+					<Icon name="check" size={16} />
+					<span>{isActive ? "Active" : "Apply"}</span>
+				</button>
+			{/if}
 			{#if onApplyLivePreview}
 				<button
 					type="button"
 					class="live-preview-btn"
-					title="Preview on YouTube"
-					aria-label="Preview on YouTube"
+					title="Live preview on YouTube"
+					aria-label="Live preview on YouTube"
 					onclick={(e) => {
 						e.stopPropagation();
 						onApplyLivePreview?.(currentThemeObject);
 					}}
 				>
-					<Icon name="play_arrow" size={18} />
+					<Icon name="preview" size={18} />
 				</button>
 			{/if}
 			<IconButton
@@ -300,17 +316,7 @@
 					size={18}
 					className="delete-btn"
 				/>
-			{:else if isInstalled}
-				<IconButton
-					icon="check_circle"
-					onClick={(e) => {
-						e.stopPropagation();
-						onApply(id);
-					}}
-					size={18}
-					className="apply-btn"
-				/>
-			{:else}
+			{:else if !isInstalled}
 				<IconButton
 					icon="save"
 					onClick={(e) => {
@@ -383,6 +389,7 @@
 			box-shadow 0.3s ease;
 		display: flex;
 		flex-direction: column;
+		cursor: pointer;
 
 		&.active {
 			border: 2px solid var(--theme-0);
@@ -776,6 +783,34 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
+
+		.apply-action-btn {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			padding: 10px 14px;
+			border: 0;
+			border-radius: 8px;
+			background: var(--theme-0);
+			color: var(--fg-opacity-100);
+			font: inherit;
+			font-size: 13px;
+			font-weight: 600;
+			cursor: pointer;
+			transition:
+				transform 0.2s,
+				opacity 0.2s;
+
+			&:hover:not(:disabled) {
+				opacity: 0.85;
+				transform: scale(1.05);
+			}
+
+			&:disabled {
+				opacity: 0.55;
+				cursor: default;
+			}
+		}
 
 		.live-preview-btn {
 			display: flex;
