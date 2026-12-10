@@ -173,7 +173,6 @@
 
 			{#if isHovered && !isActive && (!isStoreItem || isInstalled)}
 				<div class="click-apply-hint" transition:fade={{ duration: 150 }}>
-					<Icon name="check" size={14} />
 					<span>Click to apply</span>
 				</div>
 			{/if}
@@ -626,19 +625,16 @@
 
 		.click-apply-hint {
 			position: absolute;
-			top: 10px;
-			left: 50%;
-			transform: translateX(-50%);
+			inset: 0;
 			z-index: 6;
 			display: flex;
 			align-items: center;
-			gap: 4px;
-			padding: 5px 10px;
-			border-radius: 999px;
-			background: rgba(0, 0, 0, 0.55);
-			backdrop-filter: blur(4px);
+			justify-content: center;
+			gap: 6px;
+			background: rgba(0, 0, 0, 0.45);
+			backdrop-filter: blur(2px);
 			color: #ffffff;
-			font-size: 11px;
+			font-size: 14px;
 			font-weight: 600;
 			white-space: nowrap;
 			pointer-events: none;
