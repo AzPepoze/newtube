@@ -253,7 +253,7 @@ export type Setting = (
 			setupFunction?: string | SettingAction;
 			uiFunction?: string | ((this: SettingByType<"custom">, frame: HTMLElement) => void | (() => void));
 			transparent?: boolean;
-			/** Marks a live preview; the settings list shows it in the category's side column. */
+			/** Marks a live preview; the settings window floats it beside the window, or lists it at the top if no side fits. */
 			preview?: boolean;
 
 			editable?: boolean;

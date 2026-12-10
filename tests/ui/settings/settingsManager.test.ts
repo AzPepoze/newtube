@@ -26,6 +26,7 @@ async function setup(options = {}) {
 		isDevModulesLoaded: false,
 		getAddOnItems: () => [],
 		getRootValue: async () => false,
+		floatingPreview: { attach: () => {}, detach: () => {} },
 		createSettingsProps: (props) => ({ props }),
 		settingsUi: {
 			settingsWindow: () => {
@@ -43,7 +44,7 @@ async function setup(options = {}) {
 			let closing;
 			const win = {
 				windowElement: { style: {} },
-				contentElement: {},
+				contentElement: { querySelector: () => null },
 				opened: show.promise,
 				show,
 				hide,
