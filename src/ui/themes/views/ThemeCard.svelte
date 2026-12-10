@@ -171,6 +171,13 @@
 				{/if}
 			</div>
 
+			{#if isHovered && !isActive && (!isStoreItem || isInstalled)}
+				<div class="click-apply-hint" transition:fade={{ duration: 150 }}>
+					<Icon name="check" size={14} />
+					<span>Click to apply</span>
+				</div>
+			{/if}
+
 			{#if imageList.length > 1 && isHovered}
 				<div class="slide-indicators" transition:fade={{ duration: 150 }}>
 					{#each imageList as _, idx (idx)}
@@ -244,7 +251,7 @@
 				<button
 					type="button"
 					class="apply-action-btn"
-					title={isActive ? "Active theme" : "Apply theme"}
+					data-tooltip={isActive ? "Active theme" : "Apply theme"}
 					aria-label={isActive ? "Active theme" : `Apply ${name} theme`}
 					disabled={isActive}
 					onclick={(e) => {
@@ -259,7 +266,7 @@
 				<button
 					type="button"
 					class="live-preview-btn"
-					title="Live preview on YouTube"
+					data-tooltip="Live preview on YouTube"
 					aria-label="Live preview on YouTube"
 					onclick={(e) => {
 						e.stopPropagation();
@@ -271,7 +278,7 @@
 			{/if}
 			<IconButton
 				icon="visibility"
-				title="Preview theme"
+				tooltip="Preview theme"
 				onClick={(e) => {
 					e.stopPropagation();
 					openThemePreviewOverlay({
@@ -290,7 +297,7 @@
 				{#if themeId}
 					<IconButton
 						icon="openInNew"
-						title="Open in store"
+						tooltip="Open in store"
 						onClick={(e) => {
 							e.stopPropagation();
 							window.open(`${NEWTUBE_STORE_THEMES_URL}/${themeId}`, "_blank");
@@ -301,7 +308,7 @@
 				{/if}
 				<IconButton
 					icon="export"
-					title="Export theme"
+					tooltip="Export theme"
 					onClick={(e) => {
 						e.stopPropagation();
 						onExport?.(id);
@@ -311,7 +318,7 @@
 				/>
 				<IconButton
 					icon="delete"
-					title="Delete theme"
+					tooltip="Delete theme"
 					onClick={(e) => {
 						e.stopPropagation();
 						onDelete?.(id);
@@ -322,7 +329,7 @@
 			{:else if !isInstalled}
 				<IconButton
 					icon="save"
-					title="Save to collection"
+					tooltip="Save to collection"
 					onClick={(e) => {
 						e.stopPropagation();
 						onSave?.(id);
@@ -332,7 +339,7 @@
 				/>
 				<IconButton
 					icon="download"
-					title="Install and apply"
+					tooltip="Install and apply"
 					onClick={(e) => {
 						e.stopPropagation();
 						onApply(id);
@@ -617,6 +624,26 @@
 			justify-content: center;
 		}
 
+		.click-apply-hint {
+			position: absolute;
+			top: 10px;
+			left: 50%;
+			transform: translateX(-50%);
+			z-index: 6;
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			padding: 5px 10px;
+			border-radius: 999px;
+			background: rgba(0, 0, 0, 0.55);
+			backdrop-filter: blur(4px);
+			color: #ffffff;
+			font-size: 11px;
+			font-weight: 600;
+			white-space: nowrap;
+			pointer-events: none;
+		}
+
 		.slide-indicators {
 			position: absolute;
 			top: 10px;
@@ -788,6 +815,42 @@
 		align-items: center;
 		justify-content: center;
 		width: 100%;
+
+		.apply-action-btn[data-tooltip],
+		.live-preview-btn[data-tooltip] {
+			position: relative;
+
+			&::after {
+				content: attr(data-tooltip);
+				position: absolute;
+				top: calc(100% + 8px);
+				left: 50%;
+				transform: translate(-50%, -4px);
+				z-index: 30;
+				padding: 5px 9px;
+				border-radius: 6px;
+				background: rgba(0, 0, 0, 0.85);
+				color: #ffffff;
+				font-size: 11px;
+				font-weight: 600;
+				line-height: 1.2;
+				white-space: nowrap;
+				opacity: 0;
+				visibility: hidden;
+				pointer-events: none;
+				transition:
+					opacity 0.18s ease,
+					transform 0.18s ease,
+					visibility 0.18s;
+			}
+
+			&:hover::after,
+			&:focus-visible::after {
+				opacity: 1;
+				visibility: visible;
+				transform: translate(-50%, 0);
+			}
+		}
 
 		.apply-action-btn {
 			display: flex;

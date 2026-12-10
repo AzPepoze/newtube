@@ -7,14 +7,14 @@
 		className = "",
 		style = "",
 		size = 20,
-		title = undefined,
+		tooltip = undefined,
 	}: {
 		icon: any;
 		onClick?: (event: MouseEvent) => void;
 		className?: string;
 		style?: string;
 		size?: number;
-		title?: string;
+		tooltip?: string;
 	} = $props();
 </script>
 
@@ -23,8 +23,8 @@
 	onclick={onClick}
 	style={style + `min-width: ${size}px; min-height: ${size}px; padding: 10px;`}
 	type="button"
-	{title}
-	aria-label={title}
+	data-tooltip={tooltip}
+	aria-label={tooltip}
 >
 	{#if typeof icon === "string" && icon !== ""}
 		<Icon name={icon} {size} />
@@ -55,6 +55,42 @@
 
 		&:active {
 			transform: scale(0.9);
+		}
+
+		&[data-tooltip] {
+			position: relative;
+			overflow: visible;
+
+			&::after {
+				content: attr(data-tooltip);
+				position: absolute;
+				top: calc(100% + 8px);
+				left: 50%;
+				transform: translate(-50%, -4px);
+				z-index: 30;
+				padding: 5px 9px;
+				border-radius: 6px;
+				background: rgba(0, 0, 0, 0.85);
+				color: #ffffff;
+				font-size: 11px;
+				font-weight: 600;
+				line-height: 1.2;
+				white-space: nowrap;
+				opacity: 0;
+				visibility: hidden;
+				pointer-events: none;
+				transition:
+					opacity 0.18s ease,
+					transform 0.18s ease,
+					visibility 0.18s;
+			}
+
+			&:hover::after,
+			&:focus-visible::after {
+				opacity: 1;
+				visibility: visible;
+				transform: translate(-50%, 0);
+			}
 		}
 	}
 </style>
