@@ -27,7 +27,7 @@ export type Rect = { left: number; top: number; width: number; height: number };
 
 export type FloatingSide = (typeof PREVIEW_PLACEMENT.sideOrder)[number];
 
-export type FloatingPlacement = { side: FloatingSide; x: number; y: number; width: number };
+export type FloatingPlacement = { side: FloatingSide; x: number; y: number; width: number; maxHeight: number };
 
 export type FloatingPlacementInput = {
 	windowRect: Rect;
@@ -87,7 +87,8 @@ function placeOnSide(
 		if (width > room) return null;
 		const x = side === "right" ? edgeRight : rect.left - gap - width;
 		const y = clamp(rect.top, margin, viewport.height - margin - height);
-		return { side, x, y, width };
+		const maxHeight = Math.max(height, rect.top + rect.height - y);
+		return { side, x, y, width, maxHeight };
 	}
 
 	const edgeBelow = rect.top + rect.height + gap;
@@ -95,7 +96,7 @@ function placeOnSide(
 	if (height > room || width > viewport.width - margin * 2) return null;
 	const y = side === "below" ? edgeBelow : rect.top - gap - height;
 	const x = clamp(rect.left + rect.width / 2 - width / 2, margin, viewport.width - margin - width);
-	return { side, x, y, width };
+	return { side, x, y, width, maxHeight: room };
 }
 
 // ============================

@@ -7,7 +7,9 @@
 	const placement = $derived(floatingPreview.placement);
 	const previewKeys = $derived(section ? settingKeys(section.previews) : []);
 	const cardStyle = $derived(
-		placement ? `left: ${placement.x}px; top: ${placement.y}px; width: ${placement.width}px;` : "",
+		placement
+			? `left: ${placement.x}px; top: ${placement.y}px; width: ${placement.width}px; max-height: ${placement.maxHeight}px;`
+			: "",
 	);
 	const isShown = $derived(floatingPreview.visible && placement !== null);
 </script>
@@ -33,6 +35,7 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		overflow-y: auto;
 		padding: 10px;
 		background: linear-gradient(var(--fg-opacity-05), var(--fg-opacity-05)), var(--window-bg);
 		backdrop-filter: var(--window-blur) var(--window-saturate);
