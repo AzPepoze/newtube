@@ -141,11 +141,14 @@ test("the shared badge container list covers video and music/playlist overlays",
 	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain(
 		"yt-thumbnail-bottom-overlay-view-model .ytThumbnailBottomOverlayViewModelBadgeContainer",
 	);
-	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain("yt-thumbnail-overlay-badge-view-model");
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain(
+		"yt-thumbnail-overlay-badge-view-model.ytThumbnailOverlayBadgeViewModelBottomEnd",
+	);
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).not.toContain("yt-thumbnail-overlay-badge-view-model");
 });
 
 test("the shared wrapper selector covers the music/playlist badge wrapper", () => {
 	expect(THUMBNAIL_TIME_WRAPPER_SELECTOR).toContain(
-		"yt-thumbnail-overlay-badge-view-model > yt-thumbnail-badge-view-model",
+		"yt-thumbnail-overlay-badge-view-model.ytThumbnailOverlayBadgeViewModelBottomEnd > yt-thumbnail-badge-view-model",
 	);
 });

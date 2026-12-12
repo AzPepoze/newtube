@@ -40,7 +40,7 @@ export const THUMBNAIL_TIME_BADGE_SELECTOR = `ytd-thumbnail-overlay-time-status-
 export const THUMBNAIL_TIME_TEXT_SELECTOR = `badge-shape${THUMBNAIL_DEFAULT_BADGE_SELECTOR} .ytBadgeShapeText, badge-shape${THUMBNAIL_DEFAULT_BADGE_SELECTOR} .badge-shape-wiz__text`;
 export const THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS = [
 	"yt-thumbnail-bottom-overlay-view-model .ytThumbnailBottomOverlayViewModelBadgeContainer",
-	"yt-thumbnail-overlay-badge-view-model",
+	"yt-thumbnail-overlay-badge-view-model.ytThumbnailOverlayBadgeViewModelBottomEnd",
 ];
 export const THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR = THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS.join(", ");
 export const THUMBNAIL_TIME_RENDERER_SELECTOR = "ytd-thumbnail-overlay-time-status-renderer";
