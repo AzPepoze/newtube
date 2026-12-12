@@ -16,3 +16,7 @@ export function formatRequirementValue(
 	const lastPart = names.pop();
 	return `to be ${names.join(", ")} or ${lastPart}`;
 }
+
+export function isSettingHidden(hideWhenUnmet: boolean | undefined, requirementsMet: boolean): boolean {
+	return Boolean(hideWhenUnmet) && !requirementsMet;
+}

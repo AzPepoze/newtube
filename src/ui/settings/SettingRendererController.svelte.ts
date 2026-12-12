@@ -12,6 +12,7 @@ import {
 import { getSettingsList, removeSetting } from "@settings/registry/items";
 import type { Setting } from "@settings/types/styleshiftTypes";
 import { startQuickCustomize } from "@ui/highlight/quickCustomizeService";
+import { isSettingHidden } from "@ui/settings/requirementUtils";
 import KeyboardShortcuts from "@ui/settings/views/developer/KeyboardShortcuts.svelte";
 import { settingsUi } from "@ui/settings/settingsApi";
 import { removeConfigUi, showConfigUi } from "@ui/window/config";
@@ -27,7 +28,7 @@ export class SettingRendererController {
 	requirementsMet = $state(true);
 	// Set once init() has read the stored values, so the first load does not count as a show.
 	isReady = $state(false);
-	isHidden = $derived(Boolean(this.setting?.hideWhenUnmet) && !this.requirementsMet);
+	isHidden = $derived(isSettingHidden(this.setting?.hideWhenUnmet, this.requirementsMet));
 	conditionsMet = $state(true);
 	requiredSettings = $state<Record<string, { name: string; value: any; type: string; options?: any }>>({});
 	listeners = new SvelteMap<string, (val: any) => void>();

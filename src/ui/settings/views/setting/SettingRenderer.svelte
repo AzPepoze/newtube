@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { Category, Setting } from "@settings/types/styleshiftTypes";
 	import { createHoverPreviewConfig, HOVER_PREVIEW_CONTEXT, type HoverPreviewContext } from "@ui/settings/hoverPreview";
-	import { onDestroy, setContext, tick, untrack } from "svelte";
+	import { getContext, onDestroy, setContext, tick, untrack } from "svelte";
 	import { fade } from "svelte/transition";
 	import { sleep } from "@/core/shared/utilities";
 	import { addDrag, addDropTarget } from "@ui/settings/reorder";
 	import { SETTINGS_SEARCH_QUERY } from "@ui/settings/searchContext";
+	import { GROUP_VISIBILITY, type GroupVisibility } from "@ui/settings/groupVisibility";
 	import { registerSettingUi, unregisterSettingUi } from "@ui/settings/settingsManager";
 	import { getTextAlign } from "@ui/settings/utils";
 	import Button from "@controls/Button.svelte";
@@ -62,6 +63,12 @@
 	};
 	setContext(HOVER_PREVIEW_CONTEXT, previewContext);
 	setContext(SETTINGS_SEARCH_QUERY, () => highlight);
+	const groupVisibility = getContext<GroupVisibility | undefined>(GROUP_VISIBILITY);
+	$effect(() => {
+		const hidden = controller.isHidden;
+		groupVisibility?.set(setting, hidden);
+		return () => groupVisibility?.delete(setting);
+	});
 
 	const textAlign = $derived(getTextAlign("align" in setting ? setting.align : undefined));
 	const isVerticalSetting = $derived(
