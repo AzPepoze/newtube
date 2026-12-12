@@ -10,7 +10,7 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 - TypeScript stays pinned to 6.0.3 (template generation uses its compiler API; Svelte Check and typescript-eslint lack TS 7 support).
 - Log via `@shared/logger` (`logger.info(category, ...)`), never `console`.
 - `svelte-check` fails on unused CSS selectors; ESLint enforces camelCase.
-- PRs target `dev`. Release = `dev` → `main` PR + tag `v<version>`; workflows upload to the stores.
+- PRs target `dev`. Release = `dev` → `main` PR + tag `v<version>`; the tag builds the GitHub release, then `build-store` uploads to the stores (also runnable by hand).
 
 ## Easy to get wrong
 

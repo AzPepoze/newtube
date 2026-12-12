@@ -38,3 +38,8 @@ jobs:
             out/release/*.zip
           draft: false
           prerelease: false
+
+  store:
+    needs: release
+    uses: ./.github/workflows/build-store.yml
+    secrets: inherit

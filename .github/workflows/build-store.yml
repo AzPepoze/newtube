@@ -2,6 +2,7 @@ name: build-store
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   store:
