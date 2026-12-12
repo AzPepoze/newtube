@@ -1,6 +1,13 @@
 import { getVideoElement } from "@extensions/youtube/modules/youtube";
 import { shouldFeatureShow } from "../helpers";
-import { checkStaticVDO, sendToWorker } from "./helpers";
+import {
+	getCaptureInterval,
+	rollStatsWindow,
+	sampleStatic,
+	sendToWorker,
+	setCapturing,
+	shouldSampleStatic,
+} from "./helpers";
 import { disableVideoAmbient } from "./lifecycle";
 import { settings } from "./settings";
 import { state } from "./state";
@@ -79,15 +86,12 @@ export const render = async () => {
 	const frameTime = now - state.lastTime;
 	state.lastTime = now;
 	state.frameCount++;
+	rollStatsWindow(state.stats, now);
 
 	if (settings.checkLag) handleLagMonitoring(frameTime, disableVideoAmbient);
 	updateDebugInfo(video, frameTime);
 
 	if (video.readyState < 2 || video.videoWidth === 0) return;
-
-	if (state.frameCount % 120 === 0) {
-		checkStaticVDO().then((res) => (state.isStatic = res));
-	}
 
 	if (state.isCapturing) {
 		state.droppedFrames++;
@@ -95,18 +99,22 @@ export const render = async () => {
 	}
 
 	const isPaused = video.paused || video.ended;
-	if ((state.isStatic || isPaused) && state.frameCount % 60 !== 0) return;
+	if ((state.isStatic || isPaused) && state.frameCount % getCaptureInterval(state.isStatic) !== 0) return;
 
 	// Keep async capture outside the video frame callback.
 	(async () => {
 		if (!state.enabled) return;
-		state.isCapturing = true;
 		const processStart = performance.now();
+		setCapturing(true, processStart);
 		try {
 			// Capture at the source size to avoid resizing.
 			const bitmap = await createImageBitmap(video);
-			state.lastProcessTime = performance.now() - processStart;
-			state.isCapturing = false;
+			const processEnd = performance.now();
+			state.lastProcessTime = processEnd - processStart;
+			setCapturing(false, processEnd);
+			state.stats.captures++;
+
+			if (shouldSampleStatic(state.isStatic, state.frameCount)) sampleStatic(bitmap);
 
 			if (state.isProcessing) {
 				if (state.pendingBitmap) {
@@ -120,7 +128,7 @@ export const render = async () => {
 
 			sendToWorker(bitmap);
 		} catch (_e) {
-			state.isCapturing = false;
+			setCapturing(false, performance.now());
 			state.droppedFrames++;
 		}
 	})();
@@ -131,7 +139,7 @@ export const updatePositionLoop = async () => {
 	if (!state.enabled || state.sessionId !== mySession) return;
 
 	const video = await getVideoElement();
-	if (video) {
+	if (video && !state.smallMode) {
 		updateLayout(video);
 	}
 

@@ -24,32 +24,32 @@ export function fadeOut() {
 	});
 }
 
-let lastRect = { top: -1, left: -1, width: -1, height: -1, scrollY: -1, scrollX: -1 };
-
 export function updateLayout(video: HTMLVideoElement) {
 	if (!state.wrapper || !state.canvas || !state.overlay) return;
 
 	const rect = video.getBoundingClientRect();
 	const { scrollY, scrollX } = window;
+	const last = state.lastRect;
 
 	if (
-		rect.top === lastRect.top &&
-		rect.left === lastRect.left &&
-		rect.width === lastRect.width &&
-		rect.height === lastRect.height &&
-		scrollY === lastRect.scrollY &&
-		scrollX === lastRect.scrollX
+		last &&
+		rect.top === last.top &&
+		rect.left === last.left &&
+		rect.width === last.width &&
+		rect.height === last.height &&
+		scrollY === last.scrollY &&
+		scrollX === last.scrollX
 	)
 		return;
 
-	Object.assign(lastRect, {
+	state.lastRect = {
 		top: rect.top,
 		left: rect.left,
 		width: rect.width,
 		height: rect.height,
 		scrollY,
 		scrollX,
-	});
+	};
 
 	const { style: wStyle } = state.wrapper;
 	wStyle.marginTop = `${rect.top + scrollY}px`;
@@ -65,12 +65,8 @@ export function updateLayout(video: HTMLVideoElement) {
 	state.overlay.style.boxShadow = `inset black 0px 0px ${vSize}px ${vSize}px`;
 }
 
-export function resetLastRect() {
-	Object.assign(lastRect, { top: -1, left: -1, width: -1, height: -1, scrollY: -1, scrollX: -1 });
-}
-
 export function updateDebugInfo(video: HTMLVideoElement, frameTime: number) {
-	if (!settings.debug) {
+	if (!settings.debug || state.smallMode) {
 		if (state.debugContainer) {
 			state.debugContainer.style.display = "none";
 		}
@@ -115,8 +111,9 @@ export function updateDebugInfo(video: HTMLVideoElement, frameTime: number) {
 			<span>Quality:</span> <span>${settings.quality * 100}%</span>
 			<span>Static:</span> <span>${state.isStatic}</span>
 
-			<span>Capturing:</span> <span>${state.isCapturing}</span>
-			<span>Rendering:</span> <span>${state.isProcessing}</span>
+			<span>Captures/s:</span> <span>${state.stats.captureRate.toFixed(1)}</span>
+			<span>Renders/s:</span> <span>${state.stats.renderRate.toFixed(1)}</span>
+			<span>Busy %:</span> <span>${state.stats.busyPercent.toFixed(1)}</span>
 		</div>
 	`;
 }
