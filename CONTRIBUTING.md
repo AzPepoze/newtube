@@ -73,6 +73,12 @@ bun run browser set-many '{"EnableControlPanelAutohide":false,"EnableControlPane
 - Console: every run records page console messages, errors and exceptions to `out/browser-console.log` (`browser start` clears it). `bun run browser logs --errors` prints the errors and exits 1 if there are any. A scenario fails when it logs an error while it runs.
 - `bun run browser reload-extension` reloads the built extension while pages stay open; their old content script can then log errors. Extension background workers are not captured.
 
+### Releases
+
+1. Open a pull request from `dev` to `main`.
+2. After the merge, push the tag `v<version>` (version from `extension.config.json`).
+3. The tag runs the `release` workflow, then `store` uploads to the stores. You can also run `store` by hand.
+
 ---
 
 Feel free to join our [Discord](https://discord.gg/BgxvVqap4G) for faster communication!
