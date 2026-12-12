@@ -1,4 +1,4 @@
-name: build-store
+name: store
 
 on:
   workflow_dispatch:
