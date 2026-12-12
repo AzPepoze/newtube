@@ -59,6 +59,12 @@ export const videoControlPanelCategory: Category = {
 					padding-top: 0px !important;
 				}
 
+				${ytVideoContainerWatchMode} .ytp-popup.ytp-settings-menu {
+					bottom: 12px !important;
+					right: 12px !important;
+					margin-bottom: 0 !important;
+				}
+
 				${ytVideoContainerWatchMode} #ytp-caption-window-container,
 				${ytVideoContainerWatchMode} .ytp-overlays-container {
 					height: 100% !important;
