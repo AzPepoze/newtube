@@ -77,3 +77,9 @@ test("the Full width rule flushes the shared bottom containers and the time host
 	expect(fullRules[0]).toContain(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR.split(", ")[0]);
 	expect(fullRules[0]).toMatch(/bottom:\s*var\(--nt-timestamp-bottom-gap, 0px\) !important;/);
 });
+
+test("the Full width rule centers the live badge and drops the icon margin", () => {
+	const fullRules = cssStrings.filter((css) => css.includes(":root") && FULL_WIDTH_PATTERN.test(css));
+	expect(fullRules[0]).toContain("ytBadgeShapeThumbnailLive");
+	expect(fullRules[0]).toMatch(/\.ytBadgeShapeIcon \{\s*margin: 0 !important;/);
+});

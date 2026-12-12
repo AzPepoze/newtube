@@ -66,7 +66,7 @@ const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
 	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 		margin: 0 !important;
 	}
-	${THUMBNAIL_TIME_PILL_SELECTOR} {
+	${THUMBNAIL_TIME_PILL_SELECTOR}, badge-shape${THUMBNAIL_LIVE_BADGE_SELECTOR} {
 		display: flex !important;
 		align-items: center !important;
 		justify-content: center !important;
@@ -75,6 +75,9 @@ const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
 		max-width: none !important;
 		margin: 0 !important;
 		text-align: center !important;
+	}
+	:is(${THUMBNAIL_TIME_PILL_SELECTOR}, badge-shape${THUMBNAIL_LIVE_BADGE_SELECTOR}) .ytBadgeShapeIcon {
+		margin: 0 !important;
 	}
 	${THUMBNAIL_TIME_TEXT_SELECTOR} {
 		width: auto !important;
