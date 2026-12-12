@@ -1,4 +1,5 @@
 import { accentIntegrationCss } from "./css/accentIntegration";
+import { accountMenuCss } from "./css/accountMenu";
 import { animationsTransitionsCss } from "./css/animationsTransitions";
 import { borderRadiusCss } from "./css/borderRadius";
 import { playerEnhancementsCss } from "./css/playerEnhancements";
@@ -10,6 +11,7 @@ import { videoCenteringCss } from "./css/videoCentering";
 
 export {
 	accentIntegrationCss,
+	accountMenuCss,
 	animationsTransitionsCss,
 	borderRadiusCss,
 	playerEnhancementsCss,
@@ -27,6 +29,7 @@ export const mainCss =
 	shadowsOutlinesCss +
 	borderRadiusCss +
 	accentIntegrationCss +
+	accountMenuCss +
 	animationsTransitionsCss +
 	playerEnhancementsCss +
 	uiCleanupCss;
