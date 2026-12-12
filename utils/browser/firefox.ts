@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import path from "path";
 import { type Driver, waitFor } from "./driver";
+import { type ConsoleLine, consoleFromBidi, recordConsoleLine } from "./console";
 import { REPO, portOpen } from "./launch-shared";
 
 const FIREFOX_BIN = process.env.FIREFOX_BIN ?? "/usr/bin/firefox";
@@ -67,11 +68,14 @@ export async function connectFirefox(port: number): Promise<Driver> {
 		ws.onerror = reject;
 	});
 
+	const consoleBuffer: ConsoleLine[] = [];
 	let nextId = 0;
 	const pending = new Map<number, (message: any) => void>();
 	ws.onmessage = (event) => {
 		const message = JSON.parse(String(event.data));
 		if (message.id && pending.has(message.id)) pending.get(message.id)!(message);
+		const line = message.type === "event" && consoleFromBidi(message.method, message.params, context);
+		if (line) recordConsoleLine(consoleBuffer, line);
 	};
 	const send = (method: string, params: Record<string, unknown> = {}) =>
 		new Promise<any>((resolve, reject) => {
@@ -89,6 +93,7 @@ export async function connectFirefox(port: number): Promise<Driver> {
 	const context: string = tree.contexts[0].context;
 
 	await send("browsingContext.setViewport", { context, viewport: { width: 1920, height: 1080 } });
+	await send("session.subscribe", { events: ["log.entryAdded"], contexts: [context] });
 
 	await send("storage.setCookie", {
 		cookie: { name: "PREF", value: { type: "string", value: "f6=400&hl=en" }, domain: ".youtube.com", path: "/" },
@@ -96,6 +101,9 @@ export async function connectFirefox(port: number): Promise<Driver> {
 	});
 
 	return {
+		consoleLines() {
+			return [...consoleBuffer];
+		},
 		async goto(url) {
 			await send("browsingContext.navigate", { context, url, wait: "complete" });
 		},

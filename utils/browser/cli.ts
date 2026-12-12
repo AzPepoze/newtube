@@ -15,6 +15,7 @@ import {
 	stopBrowser,
 } from "./session";
 import { getUserSetting, setUserSettings } from "./storage";
+import { clearConsoleLog, formatConsoleLine, isErrorLine, readConsoleLog } from "./console";
 import {
 	SCENARIOS,
 	SHOTS_DIR,
@@ -35,6 +36,7 @@ export interface CliOptions {
 	out: string | undefined;
 	width: number | undefined;
 	port: number | undefined;
+	errors: boolean;
 }
 
 const STEP_SEPARATOR = "then";
@@ -49,6 +51,7 @@ const SESSION_STEPS = [
 	"shot",
 	"cases",
 	"measure",
+	"reload-extension",
 ] as const;
 type SessionStep = (typeof SESSION_STEPS)[number];
 const VALUE_FLAGS = ["--browser", "--url", "--out", "--width", "--port"];
@@ -79,9 +82,14 @@ export function parseArgs(argv: string[]): CliOptions {
 		out: undefined,
 		width: undefined,
 		port: undefined,
+		errors: false,
 	};
 	for (let index = 0; index < argv.length; index++) {
 		const arg = argv[index];
+		if (arg === "--errors") {
+			options.errors = true;
+			continue;
+		}
 		if (VALUE_FLAGS.includes(arg)) {
 			const value = argv[++index];
 			if (value === undefined) throw new Error(`${arg} needs a value`);
@@ -188,6 +196,9 @@ async function runStep(driver: Driver, words: string[], context: StepContext = {
 		console.log(JSON.stringify(result));
 	} else if (name === "measure") {
 		await runMeasure(driver, args, context);
+	} else if (name === "reload-extension") {
+		await driver.extensionEvaluate("setTimeout(() => chrome.runtime.reload(), 100), true");
+		console.log("extension reload requested (the open page keeps its old content script)");
 	} else if (name === "shot") {
 		expect(args[0], "usage: shot <name>");
 		await shot(driver, args[0]);
@@ -268,6 +279,19 @@ interface ScenarioResult {
 	error?: string;
 }
 
+/**
+ * Runs one scenario on a driver and fails when it logged any error while it ran.
+ * Errors are the lines with level error or exception, or with the logger's [ERROR] tag.
+ */
+export async function runCheckedScenario(driver: Driver, name: ScenarioName): Promise<string[]> {
+	const from = driver.consoleLines().length;
+	const files = await SCENARIOS[name](driver);
+	const errors = driver.consoleLines().slice(from).filter(isErrorLine);
+	if (errors.length > 0)
+		throw new Error(`Scenario ${name} logged ${errors.length} error(s):\n${errors.map(formatConsoleLine).join("\n")}`);
+	return files;
+}
+
 /** Runs every scenario in its own fresh browser, so first-run scenarios always see a clean profile. */
 async function runAllScenarios(options: CliOptions): Promise<number> {
 	const results: ScenarioResult[] = [];
@@ -275,7 +299,7 @@ async function runAllScenarios(options: CliOptions): Promise<number> {
 	for (const name of Object.keys(SCENARIOS) as ScenarioName[]) {
 		const scenarioStart = performance.now();
 		try {
-			await withBrowser(options, (driver) => SCENARIOS[name](driver), { attach: false });
+			await withBrowser(options, (driver) => runCheckedScenario(driver, name), { attach: false });
 			results.push({ name, ok: true, seconds: (performance.now() - scenarioStart) / 1000 });
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
@@ -305,6 +329,7 @@ function usageText(): string {
 		"  bun run browser start [--browser chromium|firefox] [--port N]   keep a browser running (one command at a time reuses it)",
 		"  bun run browser status                                          print running sessions",
 		"  bun run browser stop                                            stop every session and delete its profile",
+		"  bun run browser logs [--errors]                                 print captured console lines (--errors: only errors, exit 1 if any)",
 		"  bun run browser shot [--browser chromium|firefox] [--url URL] [--out FILE]",
 		'  bun run browser eval "<js>" [--browser ...] [--url URL]',
 		"  bun run browser scenario <name>|all [--browser ...]             always launches its own browser",
@@ -322,6 +347,7 @@ function usageText(): string {
 		"  cases '<json list>'           apply each case (one reload each), then run the steps after it per case",
 		'  measure "<js>"                run page JS and print one JSON row (per case after cases); --file <path> reads it',
 		"  shot <name>                   screenshot into out/shots/<name>.png",
+		"  reload-extension              reload the built extension; open pages keep their old content script",
 		"Example: bun run browser set EnableControlPanelAutohide false then watch " + STABLE_VIDEO_URL,
 		'Example: bun run browser cases \'[{"EnableControlPanelAutohide":true},{"EnableControlPanelAutohide":false}]\' then measure "document.title"',
 		`Session file: ${SESSION_FILE}. Build first with bun run build.`,
@@ -329,6 +355,7 @@ function usageText(): string {
 }
 
 async function runStartCommand(options: CliOptions): Promise<void> {
+	clearConsoleLog();
 	const session = await startSession(options.browser, options.port);
 	console.log(JSON.stringify(session, null, 2));
 }
@@ -370,12 +397,23 @@ async function runEvalCommand(options: CliOptions): Promise<number> {
 	return 0;
 }
 
+/** `logs [--errors]`: prints the captured console lines. With --errors, exits 1 when any error line exists. */
+function runLogsCommand(options: CliOptions): number {
+	const all = readConsoleLog();
+	const lines = options.errors ? all.filter(isErrorLine) : all;
+	if (lines.length === 0) console.log(options.errors ? "No errors captured." : "No console lines captured.");
+	for (const line of lines) console.log(formatConsoleLine(line));
+	return options.errors && lines.length > 0 ? 1 : 0;
+}
+
 async function runScenarioCommand(options: CliOptions): Promise<number> {
 	const name = options.positional[0];
 	if (name === "all") return runAllScenarios(options);
 	if (!name || !(name in SCENARIOS))
 		throw new Error(`Unknown scenario "${name}". Use one of: ${Object.keys(SCENARIOS).join(", ")}, all.`);
-	const files = await withBrowser(options, (driver) => SCENARIOS[name as ScenarioName](driver), { attach: false });
+	const files = await withBrowser(options, (driver) => runCheckedScenario(driver, name as ScenarioName), {
+		attach: false,
+	});
 	console.log(
 		`scenario ${name} passed on ${options.browser}. Screenshots: ${files.map((f) => path.join(SHOTS_DIR, f)).join(", ")}`,
 	);
@@ -398,6 +436,7 @@ async function main(argv: string[]): Promise<number> {
 		await runStatusCommand();
 		return 0;
 	}
+	if (command === "logs") return runLogsCommand(options);
 	if (command === "shot") return runShotCommand(options);
 	if (command === "eval") return runEvalCommand(options);
 	if (command === "scenario") return runScenarioCommand(options);

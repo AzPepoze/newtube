@@ -13,6 +13,15 @@ describe("parseArgs", () => {
 		expect(options.out).toBeUndefined();
 	});
 
+	test("reads --errors as a flag, not a positional word", () => {
+		const options = parseArgs(["logs", "--errors"]);
+
+		expect(options.command).toBe("logs");
+		expect(options.errors).toBe(true);
+		expect(options.positional).toEqual([]);
+		expect(parseArgs(["logs"]).errors).toBe(false);
+	});
+
 	test("reads --browser, --url and --out wherever they appear", () => {
 		const options = parseArgs([
 			"scenario",

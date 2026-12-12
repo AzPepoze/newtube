@@ -70,6 +70,8 @@ bun run browser set-many '{"EnableControlPanelAutohide":false,"EnableControlPane
 - Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `all`. Scenarios always launch their own fresh browser, because `welcome` needs a first run.
 - Screenshots go to `out/shots/`. The session file is `out/browser-session.json`.
 - To add a scenario, add an async function to `utils/browser/scenarios.ts` (use `expect`, `waitFor`, `setUserSetting`) and list it in `SCENARIOS`.
+- Console: every run records page console messages, errors and exceptions to `out/browser-console.log` (`browser start` clears it). `bun run browser logs --errors` prints the errors and exits 1 if there are any. A scenario fails when it logs an error while it runs.
+- `bun run browser reload-extension` reloads the built extension while pages stay open; their old content script can then log errors. Extension background workers are not captured.
 
 ---
 

@@ -1,7 +1,11 @@
 /// <reference types="bun" />
+import type { ConsoleLine } from "./console";
+
 /** What every browser driver offers to the scenarios. */
 export interface Driver {
 	goto(url: string): Promise<void>;
+	/** Every console line and page error captured since the driver connected, oldest first. */
+	consoleLines(): ConsoleLine[];
 	evaluate<T = unknown>(expression: string): Promise<T>;
 	setViewport(width: number, height: number): Promise<void>;
 	screenshot(path: string): Promise<void>;

@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import path from "path";
 import { type Driver, waitFor } from "./driver";
+import { type ConsoleLine, consoleFromCdp, recordConsoleLine } from "./console";
 import { REPO, portOpen } from "./launch-shared";
 
 const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? "/usr/bin/chromium";
@@ -94,11 +95,14 @@ export async function connectChromium(port: number): Promise<Driver> {
 		ws.onerror = reject;
 	});
 
+	const consoleBuffer: ConsoleLine[] = [];
 	let nextId = 0;
 	const pending = new Map<number, (message: any) => void>();
 	ws.onmessage = (event) => {
 		const message = JSON.parse(String(event.data));
 		if (message.id && pending.has(message.id)) pending.get(message.id)!(message);
+		const line = message.method && consoleFromCdp(message.method, message.params, created.id);
+		if (line) recordConsoleLine(consoleBuffer, line);
 	};
 	const send = (method: string, params: Record<string, unknown> = {}) =>
 		new Promise<any>((resolve) => {
@@ -114,6 +118,8 @@ export async function connectChromium(port: number): Promise<Driver> {
 	await send("Network.enable");
 	await send("Network.setCookie", { name: "PREF", value: "f6=400&hl=en", domain: ".youtube.com", path: "/" });
 	await send("Page.enable");
+	await send("Runtime.enable");
+	await send("Log.enable");
 
 	const driver: Driver = {
 		async goto(url) {
@@ -148,6 +154,9 @@ export async function connectChromium(port: number): Promise<Driver> {
 		async screenshot(file) {
 			const shot = await send("Page.captureScreenshot", { format: "png" });
 			await Bun.write(file, Buffer.from(shot.data, "base64"));
+		},
+		consoleLines() {
+			return [...consoleBuffer];
 		},
 		async close() {
 			ws.close();
