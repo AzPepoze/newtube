@@ -28,7 +28,9 @@ function belowVideoCss(): string {
 
 test("mainCss reskins the account menu popup and its items", () => {
 	expect(mainCss).toContain("ytd-multi-page-menu-renderer {");
-	expect(mainCss).toContain("background: var(--nt-topbar-bg);");
+	expect(mainCss).toContain(
+		"background: var(--nt-topbar-bg) !important;\n\tbackdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;",
+	);
 	expect(mainCss).toContain("border: 1px solid rgba(255, 255, 255, 0.08);");
 	expect(mainCss).toContain("yt-multi-page-menu-section-renderer {");
 	expect(mainCss).toContain("border-color: rgba(255, 255, 255, 0.08);");
