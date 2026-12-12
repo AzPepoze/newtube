@@ -50,3 +50,9 @@ test("the image and badge values are escaped", () => {
 	const card = { id: "x", label: "X", badge: "<b>&", markup: '<img src="{{image}}"><span>{{badge}}</span>' };
 	expect(renderThumbnailPreviewMarkup(card, 'a"b&c')).toBe('<img src="a&quot;b&amp;c"><span>&lt;b&gt;&amp;</span>');
 });
+
+test("every card image is marked loaded so YouTube CSS shows it", () => {
+	for (const card of THUMBNAIL_PREVIEW_CARDS) {
+		expect(card.markup).toContain("ytCoreImageLoaded");
+	}
+});
