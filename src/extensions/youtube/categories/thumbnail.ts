@@ -89,11 +89,7 @@ export const thumbnailCategory: Category = {
 			preview: true,
 			hoverPreview: false,
 			uiFunction: function (frame: HTMLElement) {
-				const instance = settingsUi.mountComponent(
-					YoutubeThumbnailPreview,
-					{ title: "Thumbnail Preview", showVariantToggle: true },
-					frame,
-				);
+				const instance = settingsUi.mountComponent(YoutubeThumbnailPreview, { title: "Thumbnail Preview" }, frame);
 				return () => settingsUi.unmount(instance);
 			},
 		},

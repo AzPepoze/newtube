@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { getFromStorage } from "@core/storage/manager";
 	import { registerSettingListener, unregisterSettingListener } from "@settings/engine/functions";
-	import CapsuleTabs from "@ui/window/views/CapsuleTabs.svelte";
 	import { onMount } from "svelte";
 	import {
 		DEFAULT_THUMBNAIL_PREVIEW_IMAGE,
+		THUMBNAIL_PREVIEW_CARDS,
 		THUMBNAIL_PREVIEW_SETTING_IDS,
 		resolveThumbnailPreview,
 		type ThumbnailPreviewSettings,
@@ -12,29 +12,19 @@
 
 	let {
 		settings = null,
-		variant = "video",
 		image = DEFAULT_THUMBNAIL_PREVIEW_IMAGE,
 		title = "Thumbnail Preview",
-		timeLabel = "1:24",
-		liveLabel = "LIVE",
 		interactive = true,
-		showVariantToggle = false,
 		className = "",
 	}: {
 		settings?: ThumbnailPreviewSettings | null;
-		variant?: "video" | "live";
 		image?: string;
 		title?: string;
-		timeLabel?: string;
-		liveLabel?: string;
 		interactive?: boolean;
-		showVariantToggle?: boolean;
 		className?: string;
 	} = $props();
 
 	let storedSettings = $state<ThumbnailPreviewSettings | null>(null);
-	// svelte-ignore state_referenced_locally
-	let selectedVariantId = $state<string>(variant);
 	let imageFailed = $state(false);
 	let revision = 0;
 
@@ -78,70 +68,55 @@
 		};
 	});
 
-	const activeVariant = $derived((showVariantToggle ? selectedVariantId : variant) as "video" | "live");
-	const variantOptions = [
-		{ id: "video", label: "Video" },
-		{ id: "live", label: "Live" },
-	];
 	const resolved = $derived(resolveThumbnailPreview(settings ?? storedSettings));
-	const isLive = $derived(activeVariant === "live");
-	const badgeLabel = $derived(isLive ? liveLabel : timeLabel);
-	const badgeClass = $derived(
-		isLive
-			? "ytBadgeShapeHost ytBadgeShapeThumbnailLive ytBadgeShapeThumbnailBadge ytBadgeShapeModern ytBadgeShapeTypography"
-			: "ytBadgeShapeHost ytBadgeShapeThumbnailDefault ytBadgeShapeThumbnailBadge ytBadgeShapeModern ytBadgeShapeTypography",
-	);
 	const thumbnailStyle = $derived(`border-radius: ${resolved.thumbnailRadius}px;`);
+	const timestampStyle = $derived(
+		`--preview-timestamp-width: ${resolved.timestamp.width}; --preview-timestamp-justify: ${resolved.timestamp.center ? "center" : "flex-end"};`,
+	);
 </script>
 
-<div class="youtube-thumbnail-preview {className}">
-	{#if title}
-		<div class="preview-header" data-preview-chrome>
-			<span class="preview-title">{title}</span>
-			{#if showVariantToggle}
-				<CapsuleTabs options={variantOptions} bind:activeId={selectedVariantId} />
-			{:else}
-				<span class="preview-status">Updates live</span>
-			{/if}
-		</div>
-	{/if}
-
+{#snippet thumbnail(markup: string)}
 	<yt-thumbnail-view-model class="thumbnail" data-preview-media style={thumbnailStyle}>
 		{#if image && !imageFailed}
 			<img class="thumbnail-image" src={image} alt="" onerror={() => (imageFailed = true)} />
 		{:else}
 			<div class="thumbnail-image thumbnail-image-fallback"></div>
 		{/if}
-
-		<yt-thumbnail-bottom-overlay-view-model class="ytThumbnailBottomOverlayViewModelHost">
-			<div class="ytThumbnailBottomOverlayViewModelBadgeContainer ytThumbnailBottomOverlayViewModelBadgeContainerLarge">
-				<yt-thumbnail-badge-view-model class="ytThumbnailBadgeViewModelHost ytThumbnailBottomOverlayViewModelBadge">
-					<badge-shape class={badgeClass}>
-						<div class="ytBadgeShapeText">{badgeLabel}</div>
-					</badge-shape>
-				</yt-thumbnail-badge-view-model>
-			</div>
-		</yt-thumbnail-bottom-overlay-view-model>
-
-		<yt-thumbnail-overlay-progress-bar-view-model
-			class="ytThumbnailOverlayProgressBarHost ytThumbnailOverlayProgressBarHostMedium"
-		>
-			<div class="ytThumbnailOverlayProgressBarHostProgressBar">
-				<div
-					class="ytThumbnailOverlayProgressBarHostProgressBarLeftSegment ytThumbnailOverlayProgressBarHostProgressBarSegment ytThumbnailOverlayProgressBarHostProgressBarInactiveSegment"
-					style="width: 0%;"
-				></div>
-				<div class="ytThumbnailOverlayProgressBarHostProgressBarContainer" style="width: 38%;">
-					<div
-						class="ytThumbnailOverlayProgressBarHostProgressBarSegment ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment ytThumbnailOverlayProgressBarHostProgressBarActiveSegment"
-					></div>
-				</div>
-				<div
-					class="ytThumbnailOverlayProgressBarHostProgressBarRightSegment ytThumbnailOverlayProgressBarHostProgressBarSegment ytThumbnailOverlayProgressBarHostProgressBarInactiveSegment"
-				></div>
-			</div>
-		</yt-thumbnail-overlay-progress-bar-view-model>
+		{@html markup}
 	</yt-thumbnail-view-model>
+{/snippet}
+
+<div class="youtube-thumbnail-preview {className}">
+	{#if title}
+		<div class="preview-header" data-preview-chrome>
+			<span class="preview-title">{title}</span>
+			<span class="preview-status">Updates live</span>
+		</div>
+	{/if}
+
+	<div class="preview-list" data-preview-list>
+		{#each THUMBNAIL_PREVIEW_CARDS as card (card.id)}
+			<div class="preview-card" data-card-id={card.id} style={timestampStyle}>
+				<span class="preview-card-label">{card.label}</span>
+				{#if card.stacked}
+					<yt-collection-thumbnail-view-model class="ytCollectionThumbnailViewModelHost">
+						<yt-collections-stack class="ytCollectionsStackHost ytCollectionsStackHostTop">
+							<div>
+								<div class="ytCollectionsStackCollectionStack2" style="background-color: #8c8c8c;"></div>
+								<div
+									class="ytCollectionsStackCollectionStack1 ytCollectionsStackCollectionStack1Large"
+									style="background-color: #8c8c8c;"
+								></div>
+								{@render thumbnail(card.markup)}
+							</div>
+						</yt-collections-stack>
+					</yt-collection-thumbnail-view-model>
+				{:else}
+					{@render thumbnail(card.markup)}
+				{/if}
+			</div>
+		{/each}
+	</div>
 
 	{#if interactive}
 		<p class="preview-note" data-preview-chrome>Hover the thumbnail to test the glow and hide-on-hover settings.</p>
@@ -155,6 +130,7 @@
 		gap: 10px;
 		width: 100%;
 		max-width: 760px;
+		height: 100%;
 		margin-inline: auto;
 	}
 
@@ -181,6 +157,46 @@
 		color: var(--theme-0);
 	}
 
+	.preview-list {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		max-height: 100%;
+		overflow-y: auto;
+	}
+
+	.preview-card {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.preview-card-label {
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
+		color: var(--fg-opacity-60);
+	}
+
+	.preview-card :global(.ytThumbnailBottomOverlayViewModelBadgeContainer),
+	.preview-card :global(.ytThumbnailOverlayBadgeViewModelHost) {
+		display: flex;
+		width: 100%;
+		justify-content: var(--preview-timestamp-justify);
+	}
+
+	.preview-card :global(badge-shape) {
+		width: var(--preview-timestamp-width);
+	}
+
+	.preview-card :global(.ytThumbnailOverlayProgressBarHost) {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+	}
+
 	.thumbnail {
 		position: relative;
 		display: block;
@@ -201,13 +217,6 @@
 
 	.thumbnail-image-fallback {
 		background: #272727;
-	}
-
-	.ytThumbnailOverlayProgressBarHost {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
 	}
 
 	.preview-note {
