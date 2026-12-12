@@ -62,7 +62,7 @@ const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
 	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 		margin: 0 !important;
 	}
-	:root ${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+	${scopeSelectors(":root", THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR)} {
 		padding-left: 0 !important;
 		padding-right: 0 !important;
 	}
