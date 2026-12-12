@@ -4,11 +4,11 @@
 	import { onMount } from "svelte";
 	import {
 		DEFAULT_THUMBNAIL_PREVIEW_IMAGE,
-		THUMBNAIL_PREVIEW_CARDS,
 		THUMBNAIL_PREVIEW_SETTING_IDS,
 		resolveThumbnailPreview,
 		type ThumbnailPreviewSettings,
 	} from "../thumbnailPreview";
+	import { renderThumbnailPreviewMarkup, THUMBNAIL_PREVIEW_CARDS } from "../thumbnailPreviewCards";
 
 	let {
 		settings = null,
@@ -25,12 +25,7 @@
 	} = $props();
 
 	let storedSettings = $state<ThumbnailPreviewSettings | null>(null);
-	let imageFailed = $state(false);
 	let revision = 0;
-
-	$effect(() => {
-		if (image) imageFailed = false;
-	});
 
 	async function reload() {
 		const token = ++revision;
@@ -70,50 +65,22 @@
 
 	const resolved = $derived(resolveThumbnailPreview(settings ?? storedSettings));
 	const thumbnailStyle = $derived(`border-radius: ${resolved.thumbnailRadius}px;`);
-	const timestampStyle = $derived(
-		`--preview-timestamp-width: ${resolved.timestamp.width}; --preview-timestamp-justify: ${resolved.timestamp.center ? "center" : "flex-end"};`,
-	);
 </script>
-
-{#snippet thumbnail(markup: string)}
-	<yt-thumbnail-view-model class="thumbnail" data-preview-media style={thumbnailStyle}>
-		{#if image && !imageFailed}
-			<img class="thumbnail-image" src={image} alt="" onerror={() => (imageFailed = true)} />
-		{:else}
-			<div class="thumbnail-image thumbnail-image-fallback"></div>
-		{/if}
-		{@html markup}
-	</yt-thumbnail-view-model>
-{/snippet}
 
 <div class="youtube-thumbnail-preview {className}">
 	{#if title}
 		<div class="preview-header" data-preview-chrome>
 			<span class="preview-title">{title}</span>
-			<span class="preview-status">Updates live</span>
 		</div>
 	{/if}
 
 	<div class="preview-list" data-preview-list>
 		{#each THUMBNAIL_PREVIEW_CARDS as card (card.id)}
-			<div class="preview-card" data-card-id={card.id} style={timestampStyle}>
+			<div class="preview-card" data-card-id={card.id}>
 				<span class="preview-card-label">{card.label}</span>
-				{#if card.stacked}
-					<yt-collection-thumbnail-view-model class="ytCollectionThumbnailViewModelHost">
-						<yt-collections-stack class="ytCollectionsStackHost ytCollectionsStackHostTop">
-							<div>
-								<div class="ytCollectionsStackCollectionStack2" style="background-color: #8c8c8c;"></div>
-								<div
-									class="ytCollectionsStackCollectionStack1 ytCollectionsStackCollectionStack1Large"
-									style="background-color: #8c8c8c;"
-								></div>
-								{@render thumbnail(card.markup)}
-							</div>
-						</yt-collections-stack>
-					</yt-collection-thumbnail-view-model>
-				{:else}
-					{@render thumbnail(card.markup)}
-				{/if}
+				<div class="preview-media" style={thumbnailStyle}>
+					{@html renderThumbnailPreviewMarkup(card, image)}
+				</div>
 			</div>
 		{/each}
 	</div>
@@ -149,14 +116,6 @@
 		color: var(--fg-opacity-60);
 	}
 
-	.preview-status {
-		font-size: 10px;
-		font-weight: 600;
-		letter-spacing: 0.4px;
-		text-transform: uppercase;
-		color: var(--theme-0);
-	}
-
 	.preview-list {
 		display: flex;
 		flex-direction: column;
@@ -179,44 +138,8 @@
 		color: var(--fg-opacity-60);
 	}
 
-	.preview-card :global(.ytThumbnailBottomOverlayViewModelBadgeContainer),
-	.preview-card :global(.ytThumbnailOverlayBadgeViewModelHost) {
-		display: flex;
-		width: 100%;
-		justify-content: var(--preview-timestamp-justify);
-	}
-
-	.preview-card :global(badge-shape) {
-		width: var(--preview-timestamp-width);
-	}
-
-	.preview-card :global(.ytThumbnailOverlayProgressBarHost) {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
-	}
-
-	.thumbnail {
-		position: relative;
-		display: block;
-		width: 100%;
-		aspect-ratio: 16 / 9;
+	.preview-media {
 		overflow: hidden;
-		background: #0f0f0f;
-		isolation: isolate;
-	}
-
-	.thumbnail-image {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.thumbnail-image-fallback {
-		background: #272727;
 	}
 
 	.preview-note {

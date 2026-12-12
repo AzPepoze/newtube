@@ -3,7 +3,6 @@ import { expect, test } from "bun:test";
 import {
 	DEFAULT_THUMBNAIL_PREVIEW_IMAGE,
 	DEFAULT_THUMBNAIL_PREVIEW_SETTINGS,
-	THUMBNAIL_PREVIEW_CARDS,
 	THUMBNAIL_PREVIEW_SETTING_IDS,
 	resolveThumbnailPreview,
 } from "../../../../src/ui/components/youtube/thumbnailPreview";
@@ -136,18 +135,6 @@ test("every preview setting id is part of the stored look", () => {
 	const missing = THUMBNAIL_PREVIEW_SETTING_IDS.filter((id) => !Object.hasOwn(currentLookSettings, id));
 
 	expect(missing).toEqual([]);
-});
-
-test("preview cards are video, live, music and playlist in order", () => {
-	expect(THUMBNAIL_PREVIEW_CARDS.map((card) => card.id)).toEqual(["video", "live", "music", "playlist"]);
-});
-
-test("every preview card has a label, badge and overlay markup", () => {
-	for (const card of THUMBNAIL_PREVIEW_CARDS) {
-		expect(card.label.length).toBeGreaterThan(0);
-		expect(card.badge.length).toBeGreaterThan(0);
-		expect(card.markup).toContain(card.badge);
-	}
 });
 
 test("the shared badge container list covers video and music/playlist overlays", () => {
