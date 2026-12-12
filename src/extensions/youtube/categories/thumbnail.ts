@@ -15,6 +15,7 @@ import {
 	THUMBNAIL_TIME_WRAPPER_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SELECTORS,
+	joinSelectors,
 	scopeSelectors,
 } from "./selectors";
 
@@ -51,29 +52,32 @@ function timestampWidthCss(hostWidth: string, pillWidth: string): string {
 }
 
 const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
-	${scopeSelectors(":root", THUMBNAIL_TIME_WIDTH_HOST_SELECTOR)} {
+	${scopeSelectors(":root", joinSelectors(THUMBNAIL_TIME_WIDTH_HOST_SELECTOR, THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR))} {
 		left: 0 !important;
 		right: 0 !important;
+		bottom: var(--nt-timestamp-bottom-gap, 0px) !important;
 		width: 100% !important;
 		max-width: none !important;
 		transform: none !important;
 		margin: 0 !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
 	}
 	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 		margin: 0 !important;
 	}
-	${scopeSelectors(":root", THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR)} {
-		padding-left: 0 !important;
-		padding-right: 0 !important;
-	}
 	${THUMBNAIL_TIME_PILL_SELECTOR} {
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: 4px !important;
 		width: 100% !important;
 		max-width: none !important;
-		justify-content: center !important;
+		margin: 0 !important;
 		text-align: center !important;
 	}
 	${THUMBNAIL_TIME_TEXT_SELECTOR} {
-		width: 100% !important;
+		width: auto !important;
 		text-align: center !important;
 	}
 `;

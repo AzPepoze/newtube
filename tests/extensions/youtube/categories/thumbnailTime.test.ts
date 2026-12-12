@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { CSS_DUMP_MARKER } from "../../../utils/settingTree";
 import {
 	splitTopLevelSelectors,
+	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR,
 	THUMBNAIL_TIME_PILL_SELECTOR,
 } from "../../../../src/extensions/youtube/categories/selectors";
 
@@ -68,4 +69,11 @@ test("the Full time width option spans both thumbnail edges with the pill fillin
 	expect(fullRules.length).toBe(1);
 	expect(fullRules[0]).toMatch(/width:\s*100% !important;/);
 	expect(fullRules[0]).toContain(THUMBNAIL_TIME_PILL_SELECTOR);
+});
+
+test("the Full width rule flushes the shared bottom containers and the time host to both edges", () => {
+	const fullRules = cssStrings.filter((css) => css.includes(":root") && FULL_WIDTH_PATTERN.test(css));
+	expect(fullRules.length).toBe(1);
+	expect(fullRules[0]).toContain(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR.split(", ")[0]);
+	expect(fullRules[0]).toMatch(/bottom:\s*var\(--nt-timestamp-bottom-gap, 0px\) !important;/);
 });

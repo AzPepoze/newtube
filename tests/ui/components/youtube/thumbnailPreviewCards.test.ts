@@ -56,3 +56,15 @@ test("every card image is marked loaded so YouTube CSS shows it", () => {
 		expect(card.markup).toContain("ytCoreImageLoaded");
 	}
 });
+
+test("the video and live cards have no badge icon", () => {
+	for (const id of ["video", "live"]) {
+		expect(renderThumbnailPreviewMarkup(cardById(id), IMAGE)).not.toContain("ytBadgeShapeIcon");
+	}
+});
+
+test("the music and playlist cards keep their badge icon", () => {
+	for (const id of ["music", "playlist"]) {
+		expect(renderThumbnailPreviewMarkup(cardById(id), IMAGE)).toContain("ytBadgeShapeIcon");
+	}
+});
