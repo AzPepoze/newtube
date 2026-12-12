@@ -3,10 +3,15 @@ import { expect, test } from "bun:test";
 import {
 	DEFAULT_THUMBNAIL_PREVIEW_IMAGE,
 	DEFAULT_THUMBNAIL_PREVIEW_SETTINGS,
+	THUMBNAIL_PREVIEW_CARDS,
 	THUMBNAIL_PREVIEW_SETTING_IDS,
 	resolveThumbnailPreview,
 } from "../../../../src/ui/components/youtube/thumbnailPreview";
 import { currentLookSettings } from "../../../../src/extensions/youtube/defaultSettings";
+import {
+	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS,
+	THUMBNAIL_TIME_WRAPPER_SELECTOR,
+} from "../../../../src/extensions/youtube/categories/selectors";
 
 test("uses the requested starter thumbnail", () => {
 	expect(DEFAULT_THUMBNAIL_PREVIEW_IMAGE).toBe("https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg");
@@ -131,4 +136,29 @@ test("every preview setting id is part of the stored look", () => {
 	const missing = THUMBNAIL_PREVIEW_SETTING_IDS.filter((id) => !Object.hasOwn(currentLookSettings, id));
 
 	expect(missing).toEqual([]);
+});
+
+test("preview cards are video, live, music and playlist in order", () => {
+	expect(THUMBNAIL_PREVIEW_CARDS.map((card) => card.id)).toEqual(["video", "live", "music", "playlist"]);
+});
+
+test("every preview card has a label, badge and overlay markup", () => {
+	for (const card of THUMBNAIL_PREVIEW_CARDS) {
+		expect(card.label.length).toBeGreaterThan(0);
+		expect(card.badge.length).toBeGreaterThan(0);
+		expect(card.markup).toContain(card.badge);
+	}
+});
+
+test("the shared badge container list covers video and music/playlist overlays", () => {
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain(
+		"yt-thumbnail-bottom-overlay-view-model .ytThumbnailBottomOverlayViewModelBadgeContainer",
+	);
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain("yt-thumbnail-overlay-badge-view-model");
+});
+
+test("the shared wrapper selector covers the music/playlist badge wrapper", () => {
+	expect(THUMBNAIL_TIME_WRAPPER_SELECTOR).toContain(
+		"yt-thumbnail-overlay-badge-view-model > yt-thumbnail-badge-view-model",
+	);
 });

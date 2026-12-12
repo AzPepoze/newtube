@@ -62,7 +62,7 @@ const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
 	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 		margin: 0 !important;
 	}
-	:root ${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+	${scopeSelectors(":root", THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR)} {
 		padding-left: 0 !important;
 		padding-right: 0 !important;
 	}
@@ -89,11 +89,7 @@ export const thumbnailCategory: Category = {
 			preview: true,
 			hoverPreview: false,
 			uiFunction: function (frame: HTMLElement) {
-				const instance = settingsUi.mountComponent(
-					YoutubeThumbnailPreview,
-					{ title: "Thumbnail Preview", showVariantToggle: true },
-					frame,
-				);
+				const instance = settingsUi.mountComponent(YoutubeThumbnailPreview, { title: "Thumbnail Preview" }, frame);
 				return () => settingsUi.unmount(instance);
 			},
 		},
