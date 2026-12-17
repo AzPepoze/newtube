@@ -10,6 +10,7 @@ let persistenceFails = false;
 mock.module("@core/storage/manager", () => ({
 	cachedStorageData: data,
 	EXTERNAL_STORAGE_KEYS: [],
+	getFromStorage: async (key) => data[key] ?? null,
 	getRootValue: async (key) => data[key],
 	saveRootValue: async (key, value) => {
 		if (persistenceFails) throw new Error("Storage unavailable");
@@ -28,7 +29,14 @@ mock.module("@settings/registry/items", () => ({ getSettingsList: () => ({}) }))
 mock.module("@core/shared/notifications", () => ({
 	createNotification: async (notification) => notifications.push(notification),
 }));
-mock.module("@core/theme/config", () => ({ STYLESHIFT_VERSION: "2.0.0" }));
+mock.module("@core/theme/config", () => ({
+	STYLESHIFT_VERSION: "2.0.0",
+	STYLESHIFT_STORE_ORIGINS: ["https://newtube.azpepoze.com"],
+	STYLESHIFT_STORE_API_URL: "https://api-newtube.azpepoze.com",
+	STYLESHIFT_STORE_URL: "https://newtube.azpepoze.com/themes",
+	STYLESHIFT_STORE_DISCOVER_URL: "https://newtube.azpepoze.com/discover",
+	STYLESHIFT_STORE_PREVIEW_URL: "https://newtube.azpepoze.com/themes/preview",
+}));
 mock.module("@shared/logger", () => ({ logger: { debug() {}, info() {}, warn() {}, error() {} } }));
 
 const { checkAndShowUpdateNotification } = await import("../../../src/core/shared/versionUpdate");

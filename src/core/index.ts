@@ -1,5 +1,7 @@
 import { createError, createNotification } from "@core/shared/notifications";
 import { appBootstrap, shouldEnableExtension } from "@extensions/youtube";
+import { DIAGNOSTICS_CAPTURE_COMMAND } from "@extensions/youtube/constants";
+import { captureDiagnosticsAfterDelay } from "@extensions/youtube/features/diagnostics/delayedCapture";
 import {
 	attachBehaviorToSetting,
 	initializeAllActiveSettings,
@@ -179,6 +181,9 @@ chrome.runtime.onMessage.addListener(async (message) => {
 				break;
 			case "toggle_dev_mode":
 				await toggleDeveloperMode();
+				break;
+			case DIAGNOSTICS_CAPTURE_COMMAND:
+				await captureDiagnosticsAfterDelay();
 				break;
 			case "toggle_customize":
 				if (!IS_IN_EXTENSION_SETTINGS_PAGE) toggleCustomize();

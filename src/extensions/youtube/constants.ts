@@ -14,3 +14,23 @@ export {
  * Target sites for installing the themes.
  */
 export const STORE_TARGET_SITES = ["youtube.com"];
+
+/**
+ * Command name from `src/entrypoints/manifest.json` that takes a delayed diagnostics snapshot.
+ */
+export const DIAGNOSTICS_CAPTURE_COMMAND = "capture_diagnostics";
+
+/**
+ * Setting id for the seconds to wait before the diagnostics snapshot is taken.
+ */
+export const DIAGNOSTICS_SNAPSHOT_DELAY_SETTING_ID = "DiagnosticsSnapshotDelay";
+
+/**
+ * Delay used when the user has not changed the snapshot delay setting.
+ */
+export const DIAGNOSTICS_SNAPSHOT_DELAY_DEFAULT_SECONDS = 3;
+
+/**
+ * Text before the seconds in the countdown toast, e.g. "Snapshot in 3...".
+ */
+export const DIAGNOSTICS_COUNTDOWN_LABEL = "Snapshot in";
