@@ -31,9 +31,9 @@ test("mainCss reskins the account menu popup and its items", () => {
 	expect(mainCss).toContain(
 		"background: var(--nt-topbar-bg) !important;\n\tbackdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;",
 	);
-	expect(mainCss).toContain("border: 1px solid rgba(255, 255, 255, 0.08);");
+	expect(mainCss).toContain("border: 1px solid var(--nt-border-color);");
 	expect(mainCss).toContain("yt-multi-page-menu-section-renderer {");
-	expect(mainCss).toContain("border-color: rgba(255, 255, 255, 0.08);");
+	expect(mainCss).toContain("border-color: var(--nt-border-color);");
 	expect(mainCss).toContain("ytd-compact-link-renderer:hover");
 	expect(mainCss).toContain("yt-list-item-view-model > div:hover");
 	expect(mainCss).toContain("background: var(--nt-hover-bg);");

@@ -1,4 +1,6 @@
 import { type Category } from "@settings/types/styleshiftTypes";
+import { accountMenuCss } from "../features/css/accountMenu";
+import { mealbarPromoCss } from "../features/css/mealbarPromo";
 import { SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR, joinSelectors } from "./selectors";
 
 let topbarScrollHandler: (() => void) | null = null;
@@ -85,6 +87,7 @@ export const topBarCategory: Category = {
 				"Customizes the background color of the top header. Best used with 'See-through top bar' for a smooth transition while scrolling.",
 			value: "#00000080",
 			varCss: "--nt-topbar-bg",
+			constantCss: accountMenuCss + mealbarPromoCss,
 		},
 		{
 			type: "checkbox",
