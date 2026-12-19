@@ -67,7 +67,7 @@ bun run browser set-many '{"EnableControlPanelAutohide":false,"EnableControlPane
 - Without a session, each command launches its own browser on a free port and closes it. Its profile is fresh.
 - Steps (`set`, `set-many`, `get`, `open-settings`, `watch`, `wait`, `eval`, `shot`, `cases`, `measure`) run in one browser when joined with `then`. Start the chain with `open-settings` or `watch` so a YouTube page is loaded. `set`, `set-many`, `get` and `cases` work on Chromium only.
 - `measure "<js>"` (or `measure --file <path>`) prints one JSON row. After `cases`, it prints one row per case with `case`, `settings`, `value` and `ms`.
-- Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `all`. Scenarios always launch their own fresh browser, because `welcome` needs a first run.
+- Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `guide-hide-rules`, `all`. Scenarios always launch their own fresh browser, because `welcome` needs a first run.
 - Screenshots go to `out/shots/`. The session file is `out/browser-session.json`.
 - To add a scenario, add an async function to `utils/browser/scenarios.ts` (use `expect`, `waitFor`, `setUserSetting`) and list it in `SCENARIOS`.
 - Console: every run records page console messages, errors and exceptions to `out/browser-console.log` (`browser start` clears it). `bun run browser logs --errors` prints the errors and exits 1 if there are any. A scenario fails when it logs an error while it runs.
@@ -76,8 +76,9 @@ bun run browser set-many '{"EnableControlPanelAutohide":false,"EnableControlPane
 ### Releases
 
 1. Open a pull request from `dev` to `main`.
-2. After the merge, push the tag `v<version>` (version from `extension.config.json`).
-3. The tag runs the `release` workflow, then `store` uploads to the stores. You can also run `store` by hand.
+2. After the merge, run `bun run browser scenario guide-hide-rules` and check it passes.
+3. Push the tag `v<version>` (version from `extension.config.json`).
+4. The tag runs the `release` workflow, then `store` uploads to the stores. You can also run `store` by hand.
 
 ---
 
