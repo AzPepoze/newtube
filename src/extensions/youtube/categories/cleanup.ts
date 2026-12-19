@@ -13,6 +13,7 @@ export const cleanupCategory: Category = {
 			value: false,
 			enableCss: `
                 ytd-guide-entry-renderer:has(path[d^="M10 14.65v-5.3L15 12l-5 2.65"]),
+                ytd-guide-entry-renderer:has(path[d^="m13.467 1.19-8 4.7"]),
                 ytd-rich-shelf-renderer[is-shorts],
                 ytd-reel-shelf-renderer {
                     display: none !important;
@@ -30,7 +31,7 @@ export const cleanupCategory: Category = {
 			description: "Removes the link to your own channel from the left-hand navigation sidebar.",
 			value: false,
 			enableCss: `
-                #section-items > ytd-guide-entry-renderer:nth-child(2) {
+                ytd-guide-renderer:not([fox-layout]) #section-items > ytd-guide-entry-renderer:nth-child(2) {
                     display: none !important;
                 }
             `,
@@ -42,7 +43,7 @@ export const cleanupCategory: Category = {
 			description: "Removes the link to your uploaded videos from the left-hand navigation sidebar.",
 			value: false,
 			enableCss: `
-                #section-items > ytd-guide-entry-renderer:nth-child(4) {
+                ytd-guide-renderer:not([fox-layout]) #section-items > ytd-guide-entry-renderer:nth-child(4) {
                     display: none !important;
                 }
             `,
@@ -54,7 +55,15 @@ export const cleanupCategory: Category = {
 			description: "Removes the 'Explore' section (Trending, Music, Gaming, etc.) from the sidebar.",
 			value: false,
 			enableCss: `
-                ytd-guide-section-renderer:has(path[d^="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2"]) {
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has(path[d^="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2"]),
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has([href="/gaming"]),
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has([href="/playables"]),
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has([href="/channel_memberships"]),
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has([href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="/gaming"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="/playables"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="/channel_memberships"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]) {
                     display: none !important;
                 }
             `,
@@ -66,9 +75,12 @@ export const cleanupCategory: Category = {
 			description: "Removes the 'More from YouTube' section (Premium, Music, Kids) from the sidebar.",
 			value: false,
 			enableCss: `
-                ytd-guide-section-renderer:has([href="/premium"]),
-				ytd-guide-section-renderer:has([href="https://music.youtube.com/"])
-				{
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has([href="/premium"]),
+                ytd-guide-section-renderer:not(:has(ytd-guide-collapsible-section-entry-renderer)):has([href="https://music.youtube.com/"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="/premium"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="https://music.youtube.com/"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href^="https://www.youtubekids.com/"]),
+                ytd-guide-renderer[fox-layout] ytd-guide-collapsible-section-entry-renderer:has([href="/premium"]) ytd-guide-entry-renderer:has([href="/labs"]) {
                     display: none !important;
                 }
             `,

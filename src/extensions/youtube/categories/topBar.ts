@@ -205,12 +205,14 @@ export const topBarCategory: Category = {
 			description: "Make the sidebar float, container like.",
 			value: true,
 			enableCss: `
-				#guide[position="left"] {
+				#guide[position="left"],
+				#guide[position=""] {
 					left: 10px;
 					bottom: 10px;
 				}
-				
-				#guide[position="left"] > div {
+
+				#guide[position="left"] > div,
+				#guide[position=""] > div {
 					height: 100%;
 					border-radius: var(--nt-sidebar-roundness);
 					overflow: hidden;
@@ -235,7 +237,8 @@ export const topBarCategory: Category = {
 			description: "Add a blur effect to the sidebar.",
 			value: false,
 			enableCss: `
-				#guide[position="left"] {
+				#guide[position="left"],
+				#guide[position=""] {
 					backdrop-filter: blur(10px);
 				}
 			`,
