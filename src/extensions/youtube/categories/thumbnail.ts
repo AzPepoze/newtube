@@ -3,6 +3,7 @@ import { settingsUi } from "@ui/settings/settingsApi";
 import YoutubeThumbnailPreview from "@ui/components/youtube/views/YoutubeThumbnailPreview.svelte";
 import {
 	THUMBNAIL_LIVE_BADGE_SELECTOR,
+	THUMBNAIL_PROGRESS_BAR_SELECTOR,
 	THUMBNAIL_SELECTOR,
 	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR,
 	THUMBNAIL_TIME_HOST_SELECTOR,
@@ -35,6 +36,20 @@ const THUMBNAIL_TIME_HOST_RESET_CSS = `
 	}
 	${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 		width: 100% !important;
+	}
+`;
+
+const THUMBNAIL_BOTTOM_ROW_CENTERED_CSS = `
+	${THUMBNAIL_PROGRESS_BAR_SELECTOR} {
+		position: absolute !important;
+		left: 0 !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		width: auto !important;
+		margin: 0 !important;
+	}
+	${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+		flex: 1 1 100% !important;
 	}
 `;
 
@@ -83,6 +98,7 @@ const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
 		width: auto !important;
 		text-align: center !important;
 	}
+	${THUMBNAIL_BOTTOM_ROW_CENTERED_CSS}
 `;
 
 export const thumbnailCategory: Category = {
@@ -257,6 +273,8 @@ export const thumbnailCategory: Category = {
 					left: 50% !important;
 					transform: translateX(-50%) !important;
 				}
+
+				${THUMBNAIL_BOTTOM_ROW_CENTERED_CSS}
 			`,
 		},
 		{
