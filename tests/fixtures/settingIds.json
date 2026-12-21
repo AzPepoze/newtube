@@ -75,6 +75,7 @@
 	"EnableTransparencyLayout",
 	"EnableUICleanup",
 	"EnableVideoCentering",
+	"EnableYouTubeDarkMode",
 	"EndScreenOverlayColor",
 	"EndScreenVideoHoverColor",
 	"EnhancementAutoChatReplay",

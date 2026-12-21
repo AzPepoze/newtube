@@ -2,6 +2,7 @@ import { createError, createNotification } from "@core/shared/notifications";
 import { appBootstrap, shouldEnableExtension } from "@extensions/youtube";
 import { DIAGNOSTICS_CAPTURE_COMMAND } from "@extensions/youtube/constants";
 import { captureDiagnosticsAfterDelay } from "@extensions/youtube/features/diagnostics/delayedCapture";
+import { ensureYouTubeDarkMode } from "@extensions/youtube/features/youtubeDarkMode";
 import {
 	attachBehaviorToSetting,
 	initializeAllActiveSettings,
@@ -110,6 +111,7 @@ async function bootstrapExtension(): Promise<void> {
 	await injectMaterialIconsStyles();
 	await updateStyleShiftItems();
 	await populateMissingDefaultSettings();
+	if (await ensureYouTubeDarkMode()) return;
 	await seedBundledPresets();
 	await checkAndShowUpdateNotification();
 

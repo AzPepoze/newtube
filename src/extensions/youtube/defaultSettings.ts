@@ -77,6 +77,7 @@ export const currentLookSettings = {
 	EnableTransparencyLayout: true,
 	EnableUICleanup: true,
 	EnableVideoCentering: true,
+	EnableYouTubeDarkMode: true,
 	EndScreenOverlayColor: "#00000080",
 	EndScreenVideoHoverColor: "#00000050",
 	EnhancementAutoChatReplay: false,
