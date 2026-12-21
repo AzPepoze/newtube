@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { fly } from "svelte/transition";
+	import { backOut, quintOut } from "svelte/easing";
+
 	let {
 		onDefaults,
 		onFromScratch,
@@ -42,8 +45,14 @@
 
 <div class="Start-Choice">
 	<div class="Choices">
-		{#each choices as choice (choice.key)}
-			<button type="button" class="Choice-Card" onclick={choice.onClick}>
+		{#each choices as choice, index (choice.key)}
+			<button
+				type="button"
+				class="Choice-Card"
+				onclick={choice.onClick}
+				in:fly={{ y: 24, duration: 550, delay: 120 + index * 90, easing: backOut }}
+				out:fly={{ y: 12, duration: 200, delay: (choices.length - 1 - index) * 50, easing: quintOut }}
+			>
 				<span class="Card-Top">
 					<span class="Card-Icon material-icons notranslate" translate="no">{choice.icon}</span>
 					{#if choice.badge}<span class="Card-Badge">{choice.badge}</span>{/if}
@@ -83,7 +92,7 @@
 		color: inherit;
 		font: inherit;
 		text-align: left;
-		background: linear-gradient(145deg, var(--fg-opacity-08), var(--fg-opacity-02));
+		background: var(--bg-main);
 		cursor: pointer;
 		transition:
 			transform 0.2s ease,
@@ -112,8 +121,22 @@
 		justify-content: center;
 		border-radius: 14px;
 		font-size: 24px;
-		color: var(--theme-0-text);
-		background: var(--theme-0-15);
+		color: var(--font-color);
+		background: transparent;
+		transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	.Choice-Card:hover .Card-Icon,
+	.Choice-Card:focus-visible .Card-Icon {
+		transform: translateY(-3px) rotate(-8deg) scale(1.18);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.Choice-Card:hover .Card-Icon,
+		.Choice-Card:focus-visible .Card-Icon {
+			transform: none;
+		}
+		.Card-Icon {
+			transition-duration: 0.12s;
+		}
 	}
 	.Card-Badge {
 		padding: 4px 10px;
@@ -121,7 +144,6 @@
 		font-size: 12px;
 		font-weight: 700;
 		color: var(--font-color);
-		background: var(--theme-0-30);
 	}
 
 	.Card-Title {
