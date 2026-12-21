@@ -5,8 +5,6 @@
 	const add = "assets/icons/add.svg";
 	const arrowUp = "assets/icons/arrowUp.svg";
 	const arrowDown = "assets/icons/arrowDown.svg";
-	const exportIcon = "assets/icons/export.svg";
-	const openInNew = "assets/icons/openInNew.svg";
 
 	import { getAssetUrl } from "@ui/window/utils";
 
@@ -17,8 +15,6 @@
 		add,
 		arrowUp,
 		arrowDown,
-		export: exportIcon,
-		openInNew: openInNew,
 	};
 
 	let {

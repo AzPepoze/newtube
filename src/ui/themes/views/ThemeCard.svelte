@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { NEWTUBE_STORE_THEMES_URL } from "@extensions/youtube/constants";
 	import Icon from "@base/Icon.svelte";
-	import IconButton from "@base/IconButton.svelte";
 	import { fade } from "svelte/transition";
 	import YoutubeHomePreview from "@ui/components/youtube/views/YoutubeHomePreview.svelte";
 	import { getPreviewColors } from "@ui/components/youtube/previewColors";
@@ -105,12 +104,41 @@
 		}
 	}
 
+	function handleApplyChipClick(event: MouseEvent) {
+		event.stopPropagation();
+		handleCardClick();
+	}
+
+	let showApplyChip = $derived(!isActive && (!isStoreItem || isInstalled));
+
 	let creatorInitial = $derived(creator?.displayName?.charAt(0)?.toUpperCase() ?? "?");
 
 	function stopCreatorActivation(event: Event) {
 		event.stopPropagation();
 	}
 </script>
+
+{#snippet actionButton(
+	icon: string,
+	label: string,
+	className: string,
+	onClick: (event: MouseEvent) => void,
+	disabled: boolean = false,
+)}
+	<button
+		type="button"
+		class="action-btn below-tooltip {className}"
+		data-tooltip={label}
+		title={label}
+		aria-label={label}
+		{disabled}
+		onclick={onClick}
+	>
+		<span class="action-icon material-icons notranslate styleshift-icon styleshift-material-icon" translate="no"
+			>{icon}</span
+		>
+	</button>
+{/snippet}
 
 <div
 	class="theme-card-wrapper"
@@ -126,22 +154,16 @@
 		class:active={isActive}
 		class:loading={isLoading}
 		onclick={handleCardClick}
-		onkeydown={(e) => e.key === "Enter" && handleCardClick()}
+		onkeydown={(e) => e.target === e.currentTarget && e.key === "Enter" && handleCardClick()}
 		role="button"
 		tabindex="0"
 	>
 		{#if isActive}
-			<div class="active-badge" role="img" aria-label="Active theme">
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path class="check" d="M6.5 12.5l3.5 3.5 7.5-8" />
-					<path class="sparkle" d="M19 1.5l.7 1.8 1.8.7-1.8.7L19 6.5l-.7-1.8-1.8-.7 1.8-.7z" />
-					<path class="sparkle sparkle-delayed" d="M4.5 18.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z" />
-				</svg>
-			</div>
+			<div class="in-use-tag">In use</div>
 		{/if}
 
 		{#if isStoreItem && isInstalled}
-			<div class="installed-badge" class:has-active={isActive} title="Installed">
+			<div class="installed-badge" title="Installed">
 				<Icon name="check_circle" size={16} />
 			</div>
 		{/if}
@@ -171,10 +193,17 @@
 				{/if}
 			</div>
 
-			{#if isHovered && !isActive && (!isStoreItem || isInstalled)}
-				<div class="click-apply-hint" transition:fade={{ duration: 150 }}>
-					<span>Click to apply</span>
-				</div>
+			{#if showApplyChip}
+				<button
+					type="button"
+					class="apply-chip"
+					title="Apply theme"
+					aria-label="Apply theme"
+					onclick={handleApplyChipClick}
+				>
+					<Icon name="check" size={16} />
+					<span>Apply</span>
+				</button>
 			{/if}
 
 			{#if imageList.length > 1 && isHovered}
@@ -247,105 +276,58 @@
 	<div class="card-actions-drawer">
 		<div class="card-actions">
 			{#if !isStoreItem || isInstalled}
-				<button
-					type="button"
-					class="apply-action-btn below-tooltip"
-					data-tooltip={isActive ? "Active theme" : "Apply theme"}
-					aria-label={isActive ? "Active theme" : `Apply ${name} theme`}
-					disabled={isActive}
-					onclick={(e) => {
-						e.stopPropagation();
+				{@render actionButton(
+					"check",
+					isActive ? "Active theme" : "Apply theme",
+					"apply-action-btn",
+					(event) => {
+						event.stopPropagation();
 						if (!isLoading) onApply(id);
-					}}
-				>
-					<Icon name="check" size={18} />
-				</button>
+					},
+					isActive,
+				)}
 			{/if}
 			{#if onApplyLivePreview}
-				<button
-					type="button"
-					class="live-preview-btn below-tooltip"
-					data-tooltip="Live preview on YouTube"
-					aria-label="Live preview on YouTube"
-					onclick={(e) => {
-						e.stopPropagation();
-						onApplyLivePreview?.(currentThemeObject);
-					}}
-				>
-					<Icon name="web_asset" size={18} />
-				</button>
+				{@render actionButton("web_asset", "Live preview on YouTube", "live-preview-btn", (event) => {
+					event.stopPropagation();
+					onApplyLivePreview?.(currentThemeObject);
+				})}
 			{/if}
-			<IconButton
-				icon="visibility"
-				tooltip="Preview theme"
-				onClick={(e) => {
-					e.stopPropagation();
-					openThemePreviewOverlay({
-						theme: currentThemeObject,
-						isStoreItem,
-						isInstalled,
-						onApply: () => onApply(id),
-						onApplyLivePreview: (t) => onApplyLivePreview?.(t),
-						onSave: () => onSave?.(id),
-					});
-				}}
-				size={18}
-				className="preview-btn"
-			/>
+			{@render actionButton("visibility", "Preview theme", "preview-btn", (event) => {
+				event.stopPropagation();
+				openThemePreviewOverlay({
+					theme: currentThemeObject,
+					isStoreItem,
+					isInstalled,
+					onApply: () => onApply(id),
+					onApplyLivePreview: (t) => onApplyLivePreview?.(t),
+					onSave: () => onSave?.(id),
+				});
+			})}
 			{#if !isStoreItem}
 				{#if themeId}
-					<IconButton
-						icon="openInNew"
-						tooltip="Open in store"
-						onClick={(e) => {
-							e.stopPropagation();
-							window.open(`${NEWTUBE_STORE_THEMES_URL}/${themeId}`, "_blank");
-						}}
-						size={18}
-						className="link-btn"
-					/>
+					{@render actionButton("open_in_new", "Open in store", "link-btn", (event) => {
+						event.stopPropagation();
+						window.open(`${NEWTUBE_STORE_THEMES_URL}/${themeId}`, "_blank");
+					})}
 				{/if}
-				<IconButton
-					icon="export"
-					tooltip="Export theme"
-					onClick={(e) => {
-						e.stopPropagation();
-						onExport?.(id);
-					}}
-					size={18}
-					className="export-btn"
-				/>
-				<IconButton
-					icon="delete"
-					tooltip="Delete theme"
-					onClick={(e) => {
-						e.stopPropagation();
-						onDelete?.(id);
-					}}
-					size={18}
-					className="delete-btn"
-				/>
+				{@render actionButton("ios_share", "Export theme", "export-btn", (event) => {
+					event.stopPropagation();
+					onExport?.(id);
+				})}
+				{@render actionButton("delete", "Delete theme", "delete-btn", (event) => {
+					event.stopPropagation();
+					onDelete?.(id);
+				})}
 			{:else if !isInstalled}
-				<IconButton
-					icon="save"
-					tooltip="Save to collection"
-					onClick={(e) => {
-						e.stopPropagation();
-						onSave?.(id);
-					}}
-					size={18}
-					className="save-btn"
-				/>
-				<IconButton
-					icon="download"
-					tooltip="Install and apply"
-					onClick={(e) => {
-						e.stopPropagation();
-						onApply(id);
-					}}
-					size={18}
-					className="apply-btn"
-				/>
+				{@render actionButton("save", "Save to collection", "save-btn", (event) => {
+					event.stopPropagation();
+					onSave?.(id);
+				})}
+				{@render actionButton("download", "Install and apply", "apply-btn", (event) => {
+					event.stopPropagation();
+					onApply(id);
+				})}
 			{/if}
 		</div>
 	</div>
@@ -377,6 +359,12 @@
 				box-shadow: 0 8px 20px var(--shadow-color);
 			}
 
+			.apply-chip {
+				opacity: 1;
+				transform: translateY(0);
+				pointer-events: auto;
+			}
+
 			.creator-name {
 				opacity: 1;
 				transform: translateY(0);
@@ -404,54 +392,27 @@
 
 		&.active {
 			border: 2px solid var(--theme-0);
+			outline: 2px solid var(--theme-0);
+			outline-offset: 2px;
 
 			animation: active-glow 2.4s ease-in-out infinite;
+		}
 
-			.active-badge {
-				position: absolute;
-				top: 8px;
-				right: 8px;
-				width: 28px;
-				height: 28px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				border-radius: 50%;
-				background: var(--theme-0);
-				color: var(--fg-opacity-100);
-				z-index: 10;
-				box-shadow: 0 2px 8px var(--shadow-color);
-				animation: badge-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
-
-				svg {
-					width: 22px;
-					height: 22px;
-					overflow: visible;
-					fill: none;
-					stroke: currentColor;
-					stroke-linecap: round;
-					stroke-linejoin: round;
-				}
-
-				.check {
-					stroke-width: 2.4;
-					stroke-dasharray: 16;
-					stroke-dashoffset: 16;
-					animation: check-draw 0.45s ease-out 0.35s forwards;
-				}
-
-				.sparkle {
-					fill: currentColor;
-					stroke: none;
-					transform-box: fill-box;
-					transform-origin: center;
-					animation: sparkle-twinkle 2.2s ease-in-out infinite;
-				}
-
-				.sparkle-delayed {
-					animation-delay: 1.1s;
-				}
-			}
+		.in-use-tag {
+			position: absolute;
+			top: 10px;
+			left: 10px;
+			z-index: 10;
+			display: inline-flex;
+			align-items: center;
+			height: 22px;
+			padding: 0 10px;
+			border-radius: 11px;
+			background: var(--theme-0);
+			color: #ffffff;
+			font-size: 11px;
+			font-weight: 600;
+			white-space: nowrap;
 		}
 
 		.installed-badge {
@@ -468,10 +429,6 @@
 			justify-content: center;
 			z-index: 10;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-
-			&.has-active {
-				right: 70px;
-			}
 		}
 
 		&.loading {
@@ -519,52 +476,13 @@
 		}
 	}
 
-	@keyframes check-draw {
-		to {
-			stroke-dashoffset: 0;
-		}
-	}
-
-	@keyframes sparkle-twinkle {
-		0%,
-		100% {
-			transform: scale(0.2) rotate(0deg);
-			opacity: 0;
-		}
-		30% {
-			transform: scale(1) rotate(45deg);
-			opacity: 1;
-		}
-		60% {
-			transform: scale(0.4) rotate(90deg);
-			opacity: 0.4;
-		}
-	}
-
-	@keyframes badge-pop {
-		0% {
-			opacity: 0;
-			transform: scale(0.4) translateY(-6px);
-		}
-		60% {
-			opacity: 1;
-			transform: scale(1.12);
-		}
-		100% {
-			transform: scale(1);
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
-		.theme-card.active,
-		.theme-card.active .active-badge,
-		.theme-card.active .active-badge .sparkle {
+		.theme-card.active {
 			animation: none;
 		}
 
-		.theme-card.active .active-badge .check {
-			animation: none;
-			stroke-dashoffset: 0;
+		.apply-chip {
+			transform: none;
 		}
 	}
 
@@ -623,20 +541,31 @@
 			justify-content: center;
 		}
 
-		.click-apply-hint {
+		.apply-chip {
 			position: absolute;
-			inset: 0;
+			right: 10px;
+			bottom: 10px;
 			z-index: 6;
-			display: flex;
+			display: inline-flex;
 			align-items: center;
-			justify-content: center;
 			gap: 6px;
-			background: rgba(0, 0, 0, 0.45);
+			height: 30px;
+			padding: 0 14px;
+			border: 0;
+			border-radius: 15px;
+			background: var(--theme-0);
 			color: #ffffff;
-			font-size: 14px;
+			font: inherit;
+			font-size: 13px;
 			font-weight: 600;
 			white-space: nowrap;
+			cursor: pointer;
+			opacity: 0;
+			transform: translateY(8px);
 			pointer-events: none;
+			transition:
+				opacity 160ms ease-out,
+				transform 160ms ease-out;
 		}
 
 		.slide-indicators {
@@ -805,107 +734,69 @@
 	}
 
 	.card-actions {
-		display: flex;
-		gap: 8px;
+		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		width: 100%;
+		height: 36px;
+		border-radius: 18px;
+		background: var(--fg-opacity-08);
+		overflow: hidden;
 
-		.apply-action-btn {
+		.action-btn {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			padding: 10px;
+			width: 36px;
+			height: 36px;
+			min-width: 36px;
+			min-height: 36px;
+			padding: 0;
 			border: 0;
-			border-radius: 8px;
-			background: var(--theme-0);
-			color: var(--fg-opacity-100);
+			border-radius: 0;
+			background: transparent;
+			color: var(--font-color-dim);
 			font: inherit;
 			cursor: pointer;
 			transition:
-				transform 0.2s,
-				opacity 0.2s;
+				background 0.2s,
+				color 0.2s;
+
+			.action-icon {
+				font-family: "Material Icons" !important;
+				font-size: 18px;
+				font-style: normal;
+				font-weight: normal;
+				font-feature-settings: "liga" 1;
+				line-height: 18px;
+				width: 18px;
+				height: 18px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				text-transform: none;
+				letter-spacing: normal;
+				white-space: nowrap;
+				word-wrap: normal;
+				direction: ltr;
+				overflow: hidden;
+			}
+
+			& + .action-btn {
+				border-left: 1px solid var(--fg-opacity-10);
+			}
 
 			&:hover:not(:disabled) {
-				opacity: 0.85;
-				transform: scale(1.05);
+				background: var(--fg-opacity-10);
+				color: var(--font-color);
 			}
 
 			&:disabled {
-				opacity: 0.55;
 				cursor: default;
+				opacity: 0.55;
 			}
 		}
 
-		.live-preview-btn {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding: 10px;
-			border: 0;
-			border-radius: 8px;
-			background: color-mix(in srgb, var(--theme-0) 25%, #1d1d1f);
-			color: color-mix(in srgb, var(--theme-0) 50%, white);
-			font: inherit;
-			cursor: pointer;
-			transition:
-				transform 0.2s,
-				background 0.2s;
-
-			&:hover {
-				background: color-mix(in srgb, var(--theme-0) 40%, #1d1d1f);
-				transform: scale(1.1);
-			}
-		}
-
-		:global(.preview-btn) {
-			background: var(--fg-opacity-10) !important;
-			border-radius: 8px !important;
-
-			&:hover {
-				background: var(--theme-0) !important;
-				color: #000 !important;
-				opacity: 0.9;
-			}
-		}
-
-		:global(.apply-btn) {
-			background: var(--fg-opacity-10) !important;
-			border-radius: 8px !important;
-
-			&:hover {
-				background: var(--theme-0) !important;
-				opacity: 0.8;
-			}
-		}
-
-		:global(.save-btn) {
-			background: var(--fg-opacity-10) !important;
-			border-radius: 8px !important;
-
-			&:hover {
-				background: var(--theme-0) !important;
-				opacity: 0.8;
-			}
-		}
-
-		:global(.export-btn) {
-			background: var(--fg-opacity-10) !important;
-			border-radius: 8px !important;
-
-			&:hover {
-				background: var(--theme-0) !important;
-				opacity: 0.8;
-			}
-		}
-
-		:global(.delete-btn) {
-			background: var(--theme-error-10) !important;
-			border-radius: 8px !important;
-
-			&:hover {
-				background: var(--theme-error-50) !important;
-			}
+		.delete-btn:hover:not(:disabled) {
+			color: var(--theme-error);
 		}
 	}
 </style>
