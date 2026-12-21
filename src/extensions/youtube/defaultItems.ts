@@ -16,6 +16,7 @@ import { showAlert, showSelection, showUserConfirmation, showUserPrompt } from "
 import { showTryImportOldNPreset } from "./dangerzone";
 import { captureDiagnosticsAfterDelay } from "./features/diagnostics/delayedCapture";
 import { DIAGNOSTICS_SNAPSHOT_DELAY_DEFAULT_SECONDS, DIAGNOSTICS_SNAPSHOT_DELAY_SETTING_ID } from "./constants";
+import { showStartLookChoice } from "./startLookChoice";
 import { showWelcome } from "./welcome";
 
 const diagnosticsLinkStyle = [
@@ -264,6 +265,17 @@ const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 				require: { EnableSettingsBackgroundBlur: true },
 			},
 
+			{
+				clickFunction: showStartLookChoice,
+				color: "#7f5db7",
+				description: "Choose how to start: StyleShift defaults, Normal YouTube, or a theme.",
+				fontSize: 15,
+				id: "startLookChoice",
+				name: "Choose how to start",
+				align: "left",
+				type: "button",
+				icon: "tune",
+			},
 			{
 				clickFunction: 'window.open("https://github.com/AzPepoze/Newtube");',
 				color: "#2e16feff",
