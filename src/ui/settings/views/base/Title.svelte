@@ -73,12 +73,14 @@
 	</div>
 {:else}
 	<div class="styleshift-category-title {rainbow ? 'styleshift-category-title-rainbow' : ''} {className}">
-		{#if icon}
-			<span class="styleshift-category-title-icon">
-				<Icon name={icon} size={24} color="black" />
-			</span>
-		{/if}
-		{text}
+		<span class="styleshift-category-title-content">
+			{#if icon}
+				<span class="styleshift-category-title-icon">
+					<Icon name={icon} size={24} color="black" />
+				</span>
+			{/if}
+			{text}
+		</span>
 
 		{#if editable}
 			<div class="styleshift-category-actions">
@@ -155,6 +157,15 @@
 		.styleshift-category-actions {
 			opacity: 1;
 		}
+	}
+
+	.styleshift-category-title-content {
+		position: relative;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
 	}
 
 	.styleshift-category-title-icon {
@@ -254,14 +265,14 @@
 			border-radius: inherit;
 			padding: 3px;
 			background: var(--rainbow-gradient);
-			mask:
-				linear-gradient(#000 0 0) content-box,
-				linear-gradient(#000 0 0);
-			mask-composite: exclude;
 			-webkit-mask:
 				linear-gradient(#000 0 0) content-box,
 				linear-gradient(#000 0 0);
 			-webkit-mask-composite: xor;
+			mask:
+				linear-gradient(#000 0 0) content-box,
+				linear-gradient(#000 0 0);
+			mask-composite: exclude;
 			animation: 20s styleshift-slide-rainbow linear infinite;
 		}
 	}
