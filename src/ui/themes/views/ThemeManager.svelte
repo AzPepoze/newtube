@@ -4,6 +4,7 @@
 	import Button from "@controls/Button.svelte";
 	import Search from "@base/Search.svelte";
 	import CapsuleTabs from "@ui/window/views/CapsuleTabs.svelte";
+	import WindowFooter from "@ui/window/views/WindowFooter.svelte";
 	import { onMount } from "svelte";
 	import { fade, fly } from "svelte/transition";
 	import GroupedTagDropdown from "./GroupedTagDropdown.svelte";
@@ -179,13 +180,11 @@
 		{/key}
 	</div>
 
-	<div class="manager-footer">
-		<div class="actions-left">
+	<WindowFooter>
+		{#snippet start()}
 			<Button
-				class="footer-btn"
+				size="footer"
 				variant="subtle"
-				iconSize={18}
-				fontSize={13.5}
 				setting={{
 					type: "button",
 					name: "Store",
@@ -195,10 +194,8 @@
 				}}
 			/>
 			<Button
-				class="footer-btn"
+				size="footer"
 				variant="subtle"
-				iconSize={18}
-				fontSize={13.5}
 				setting={{
 					type: "button",
 					name: "Save",
@@ -208,10 +205,8 @@
 				}}
 			/>
 			<Button
-				class="footer-btn"
+				size="footer"
 				variant="subtle"
-				iconSize={18}
-				fontSize={13.5}
 				setting={{
 					type: "button",
 					name: "Import",
@@ -221,10 +216,8 @@
 				}}
 			/>
 			<Button
-				class="footer-btn"
+				size="footer"
 				variant="subtle"
-				iconSize={18}
-				fontSize={13.5}
 				setting={{
 					type: "button",
 					name: "Share",
@@ -233,66 +226,54 @@
 					clickFunction: () => controller.submitTheme(),
 				}}
 			/>
-		</div>
+		{/snippet}
 
-		{#if currentView === "store" && controller.storeTotal > 0}
-			<div class="actions-center" transition:fade={{ duration: 150 }}>
-				<button
-					class="page-nav-btn"
-					disabled={controller.currentPage <= 1 || controller.isLoadingStore}
-					onclick={prevPage}
-					title="Previous Page"
-				>
-					<Icon name="chevron_left" size={18} />
-				</button>
+		{#snippet end()}
+			{#if currentView === "store" && controller.storeTotal > 0}
+				<div class="page-nav" transition:fade={{ duration: 150 }}>
+					<button
+						class="page-nav-btn"
+						disabled={controller.currentPage <= 1 || controller.isLoadingStore}
+						onclick={prevPage}
+						title="Previous Page"
+					>
+						<Icon name="chevron_left" size={18} />
+					</button>
 
-				<div class="page-input-wrapper">
-					<span class="label">Page</span>
-					<input
-						type="number"
-						class="page-number-input"
-						min="1"
-						max={controller.totalPages}
-						disabled={controller.isLoadingStore}
-						bind:value={pageInput}
-						onkeydown={(e) => e.key === "Enter" && handleJumpPage()}
-						onblur={handleJumpPage}
-					/>
-					<span class="total-pages">/ {controller.totalPages}</span>
+					<div class="page-input-wrapper">
+						<span class="label">Page</span>
+						<input
+							type="number"
+							class="page-number-input"
+							min="1"
+							max={controller.totalPages}
+							disabled={controller.isLoadingStore}
+							bind:value={pageInput}
+							onkeydown={(e) => e.key === "Enter" && handleJumpPage()}
+							onblur={handleJumpPage}
+						/>
+						<span class="total-pages">/ {controller.totalPages}</span>
+					</div>
+
+					<button
+						class="page-nav-btn"
+						disabled={controller.currentPage >= controller.totalPages || controller.isLoadingStore}
+						onclick={nextPage}
+						title="Next Page"
+					>
+						<Icon name="chevron_right" size={18} />
+					</button>
 				</div>
+			{/if}
 
-				<button
-					class="page-nav-btn"
-					disabled={controller.currentPage >= controller.totalPages || controller.isLoadingStore}
-					onclick={nextPage}
-					title="Next Page"
-				>
-					<Icon name="chevron_right" size={18} />
-				</button>
-			</div>
-		{/if}
-
-		<div class="actions-right">
 			<label class="card-size-control" title="Adjust theme card size">
 				<span>Card size</span>
 				<BasicSlider class="card-size-slider" min={180} max={360} step={10} bind:value={cardMinWidth} />
 				<span class="card-size-value">{cardMinWidth}px</span>
 			</label>
 			<Button
-				class="footer-btn"
-				variant="subtle"
-				fontSize={13.5}
-				setting={{
-					type: "button",
-					name: "OK",
-					color: "var(--theme-0)",
-					clickFunction: () => controller.handleOk(),
-				}}
-			/>
-			<Button
-				class="footer-btn"
+				size="footer"
 				variant="ghost"
-				fontSize={13.5}
 				setting={{
 					type: "button",
 					name: "Cancel",
@@ -300,8 +281,18 @@
 					clickFunction: () => controller.handleCancel(),
 				}}
 			/>
-		</div>
-	</div>
+			<Button
+				size="footer"
+				variant="primary"
+				setting={{
+					type: "button",
+					name: "OK",
+					color: "var(--theme-0)",
+					clickFunction: () => controller.handleOk(),
+				}}
+			/>
+		{/snippet}
+	</WindowFooter>
 </div>
 
 <style lang="scss">
@@ -421,212 +412,105 @@
 		}
 	}
 
-	.manager-footer {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto auto;
-		grid-template-areas: "left center right";
+	.card-size-control {
+		display: inline-flex;
 		align-items: center;
-		gap: 20px;
-		padding: 12px;
-		margin-top: 20px;
-		z-index: 100;
-		position: relative;
+		gap: 9px;
+		color: var(--font-color-dim);
+		font-size: 12px;
+		white-space: nowrap;
 
-		.actions-left,
-		.actions-right,
-		.actions-center {
-			display: flex;
-			gap: 8px;
-			align-items: center;
+		:global(.card-size-slider) {
+			width: 100px;
+			margin: 0;
 		}
 
-		.actions-left {
-			grid-area: left;
-			min-width: 0;
-			justify-content: flex-start;
+		.card-size-value {
+			min-width: 38px;
+			color: var(--font-color);
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	.page-nav {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.page-nav-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+		background: var(--fg-opacity-05);
+		border: 1px solid var(--fg-opacity-10);
+		color: var(--font-color);
+		cursor: pointer;
+		transition: all 160ms ease;
+
+		&:hover:not(:disabled) {
+			background: var(--fg-opacity-15);
+			border-color: var(--theme-0);
+			color: var(--theme-0);
+			transform: translateY(-1px);
 		}
 
-		.actions-center {
-			grid-area: center;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 10px;
+		&:disabled {
+			opacity: 0.35;
+			cursor: not-allowed;
+		}
+	}
 
-			.page-nav-btn {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				width: 32px;
-				height: 32px;
-				border-radius: 8px;
-				background: var(--fg-opacity-05);
-				border: 1px solid var(--fg-opacity-10);
-				color: var(--font-color);
-				cursor: pointer;
-				transition: all 160ms ease;
+	.page-input-wrapper {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 13.5px;
+		font-weight: 500;
+		color: var(--font-color-dim);
 
-				&:hover:not(:disabled) {
-					background: var(--fg-opacity-15);
-					border-color: var(--theme-0);
-					color: var(--theme-0);
-					transform: translateY(-1px);
-				}
-
-				&:disabled {
-					opacity: 0.35;
-					cursor: not-allowed;
-				}
-			}
-
-			.page-input-wrapper {
-				display: flex;
-				align-items: center;
-				gap: 6px;
-				font-size: 13.5px;
-				font-weight: 500;
-				color: var(--font-color-dim);
-
-				.label {
-					font-size: 13px;
-				}
-
-				.page-number-input {
-					width: 48px;
-					height: 30px;
-					text-align: center;
-					font-size: 13.5px;
-					font-weight: 600;
-					color: var(--font-color);
-					background: var(--fg-opacity-05);
-					border: 1px solid var(--fg-opacity-15);
-					border-radius: 8px;
-					outline: none;
-					transition: all 160ms ease;
-					appearance: none;
-					-moz-appearance: textfield;
-
-					&::-webkit-outer-spin-button,
-					&::-webkit-inner-spin-button {
-						-webkit-appearance: none;
-						margin: 0;
-					}
-
-					&:focus {
-						border-color: var(--theme-0);
-						background: var(--fg-opacity-10);
-						box-shadow: 0 0 0 2px rgba(162, 96, 215, 0.2);
-					}
-
-					&:disabled {
-						opacity: 0.5;
-					}
-				}
-
-				.total-pages {
-					font-weight: 600;
-					color: var(--font-color);
-				}
-			}
+		.label {
+			font-size: 13px;
 		}
 
-		.actions-right {
-			grid-area: right;
-			padding-left: 12px;
-			border-left: 1px solid var(--fg-opacity-10);
-			gap: 12px;
-		}
-
-		.card-size-control {
-			display: inline-flex;
-			align-items: center;
-			gap: 9px;
-			min-height: 38px;
-			padding: 0 12px;
-			border-radius: 20px;
+		.page-number-input {
+			width: 48px;
+			height: 30px;
+			text-align: center;
+			font-size: 13.5px;
+			font-weight: 600;
+			color: var(--font-color);
 			background: var(--fg-opacity-05);
-			color: var(--font-color-dim);
-			font-size: 12px;
-			white-space: nowrap;
+			border: 1px solid var(--fg-opacity-15);
+			border-radius: 8px;
+			outline: none;
+			transition: all 160ms ease;
+			appearance: none;
+			-moz-appearance: textfield;
 
-			:global(.card-size-slider) {
-				width: 100px;
+			&::-webkit-outer-spin-button,
+			&::-webkit-inner-spin-button {
+				-webkit-appearance: none;
 				margin: 0;
 			}
 
-			.card-size-value {
-				min-width: 38px;
-				color: var(--font-color);
-				font-variant-numeric: tabular-nums;
+			&:focus {
+				border-color: var(--theme-0);
+				background: var(--fg-opacity-10);
+				box-shadow: 0 0 0 2px rgba(162, 96, 215, 0.2);
+			}
+
+			&:disabled {
+				opacity: 0.5;
 			}
 		}
 
-		:global(.footer-btn) {
-			height: 40px;
-			padding: 0 14px !important;
-			border-radius: 11px !important;
-			font: inherit;
+		.total-pages {
 			font-weight: 600;
-			width: auto !important;
-			box-shadow: none;
-			transition:
-				transform 160ms ease,
-				filter 160ms ease,
-				background 160ms ease;
-		}
-
-		:global(.footer-btn:hover) {
-			transform: translateY(-1px) !important;
-			filter: none;
-		}
-
-		@container (max-width: 1120px) {
-			grid-template-columns: minmax(0, 1fr) auto;
-			grid-template-areas:
-				"left center"
-				"right right";
-
-			.actions-left {
-				flex-wrap: wrap;
-			}
-
-			.actions-right {
-				justify-content: flex-end;
-				padding: 10px 0 0;
-				border-top: 1px solid var(--fg-opacity-10);
-				border-left: 0;
-			}
-		}
-
-		@container (max-width: 720px) {
-			grid-template-columns: 1fr;
-			grid-template-areas:
-				"left"
-				"center"
-				"right";
-			gap: 10px;
-
-			.actions-left,
-			.actions-center,
-			.actions-right {
-				justify-content: center;
-			}
-
-			:global(.footer-btn) {
-				padding: 0 11px !important;
-			}
-		}
-
-		@media (max-width: 480px) {
-			.card-size-control {
-				width: 100%;
-				justify-content: center;
-
-				:global(.card-size-slider) {
-					flex: 1;
-					max-width: 180px;
-				}
-			}
+			color: var(--font-color);
 		}
 	}
 </style>

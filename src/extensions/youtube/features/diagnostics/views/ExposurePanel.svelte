@@ -2,6 +2,8 @@
 	import { EXPOSURE_GROUPS, EXPOSURE_SWITCHES } from "../exposureSwitches";
 	import type { ExposureOptions } from "../types";
 	import type { SharePreset } from "../sharePresets";
+	import Button from "@controls/Button.svelte";
+	import WindowFooter from "@ui/window/views/WindowFooter.svelte";
 
 	interface Props {
 		options: ExposureOptions;
@@ -85,17 +87,31 @@
 		{/each}
 	</div>
 
-	<footer class="footer">
-		<p class="size">Report size: {sizeLabel}</p>
-		{#if notice}
-			<p class="notice">{notice}</p>
-		{/if}
-		<button class="button primary copy" type="button" onclick={onCopyJson}>Copy JSON</button>
-		<div class="actions">
-			<button class="button" type="button" onclick={onSaveFile}>Save as file</button>
-			<button class="button" type="button" onclick={onCancel}>Cancel</button>
-		</div>
-	</footer>
+	<WindowFooter>
+		{#snippet start()}
+			<p class="size">Report size: {sizeLabel}</p>
+			{#if notice}
+				<p class="notice">{notice}</p>
+			{/if}
+			<Button
+				size="footer"
+				variant="subtle"
+				setting={{ type: "button", name: "Save as file", color: "var(--fg-opacity-20)", clickFunction: onSaveFile }}
+			/>
+		{/snippet}
+		{#snippet end()}
+			<Button
+				size="footer"
+				variant="ghost"
+				setting={{ type: "button", name: "Cancel", color: "var(--fg-opacity-20)", clickFunction: onCancel }}
+			/>
+			<Button
+				size="footer"
+				variant="primary"
+				setting={{ type: "button", name: "Copy JSON", color: "var(--theme-0)", clickFunction: onCopyJson }}
+			/>
+		{/snippet}
+	</WindowFooter>
 </aside>
 
 <style>
@@ -167,7 +183,6 @@
 	}
 
 	.segment:focus-visible,
-	.button:focus-visible,
 	.toggle-input:focus-visible + .toggle {
 		outline: 2px solid var(--theme-0-light);
 		outline-offset: 2px;
@@ -268,14 +283,6 @@
 		transform: translateX(16px);
 	}
 
-	.footer {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding: 16px;
-		border-top: 1px solid var(--border-color);
-	}
-
 	.size {
 		margin: 0;
 		font-size: 14px;
@@ -285,35 +292,5 @@
 		margin: 0;
 		color: var(--font-color-dim);
 		font-size: 13px;
-	}
-
-	.actions {
-		display: flex;
-		gap: 8px;
-	}
-
-	.button {
-		flex: 1 1 0;
-		height: 40px;
-		padding: 0 14px;
-		border: 1px solid var(--border-color);
-		border-radius: 8px;
-		background: var(--bg-main);
-		color: var(--font-color);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-	}
-
-	.button.primary {
-		border-color: var(--theme-0);
-		background: var(--theme-0);
-		color: #ffffff;
-	}
-
-	.button.copy {
-		height: 44px;
-		width: 100%;
-		flex: none;
 	}
 </style>
