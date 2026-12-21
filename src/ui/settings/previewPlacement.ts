@@ -5,7 +5,6 @@
 export const PREVIEW_PLACEMENT = {
 	preferredWidth: 380,
 	minWidth: 240,
-	gap: 12,
 	margin: 12,
 	sideOrder: ["right", "left", "below", "above"],
 	visibleThreshold: 0.15,

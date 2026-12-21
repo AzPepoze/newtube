@@ -164,7 +164,6 @@ describe("PREVIEW_PLACEMENT", () => {
 	test("exposes the documented defaults", () => {
 		expect(PREVIEW_PLACEMENT.preferredWidth).toBe(380);
 		expect(PREVIEW_PLACEMENT.minWidth).toBe(240);
-		expect(PREVIEW_PLACEMENT.gap).toBe(12);
 		expect(PREVIEW_PLACEMENT.margin).toBe(12);
 		expect(PREVIEW_PLACEMENT.sideOrder).toEqual(["right", "left", "below", "above"]);
 	});

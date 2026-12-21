@@ -37,7 +37,7 @@
 			aspect: PREVIEW_PLACEMENT.previewAspect,
 		}),
 	);
-	const previewStyle = $derived(`--preview-gap: ${PREVIEW_PLACEMENT.gap}px; --preview-card-width: ${cardWidth}px;`);
+	const previewStyle = $derived(`--preview-card-width: ${cardWidth}px;`);
 
 	/** A live preview: a previewImage, or a custom setting flagged preview. */
 	function isPreviewSetting(setting: Setting): boolean {
