@@ -30,12 +30,12 @@ describe("pickFloatingPlacement height", () => {
 
 describe("pickFloatingPlacement sides", () => {
 	test("right is used first when it fits at the preferred width", () => {
-		expect(place()).toMatchObject({ side: "right", x: 500 + 600 + 12, y: 200, width: 380 });
+		expect(place()).toMatchObject({ side: "right", x: 500 + 600, y: 200, width: 380 });
 	});
 
 	test("left is used when right has no room", () => {
 		const windowRect = { left: 1000, top: 200, width: 500, height: 500 };
-		expect(place({ windowRect })).toMatchObject({ side: "left", x: 1000 - 12 - 380, y: 200, width: 380 });
+		expect(place({ windowRect })).toMatchObject({ side: "left", x: 1000 - 380, y: 200, width: 380 });
 	});
 
 	test("below is used when both horizontal sides are too narrow", () => {
@@ -43,7 +43,7 @@ describe("pickFloatingPlacement sides", () => {
 		const viewport = { width: 1300, height: 900 };
 		const result = place({ windowRect, viewport });
 		expect(result.side).toBe("below");
-		expect(result.y).toBe(100 + 400 + 12);
+		expect(result.y).toBe(100 + 400);
 		expect(result.x).toBe(300 + 500 - 190);
 	});
 
@@ -52,7 +52,7 @@ describe("pickFloatingPlacement sides", () => {
 		const viewport = { width: 1300, height: 900 };
 		const result = place({ windowRect, viewport });
 		expect(result.side).toBe("above");
-		expect(result.y).toBe(420 - 12 - (380 / (16 / 9) + CHROME));
+		expect(result.y).toBe(420 - (380 / (16 / 9) + CHROME));
 		expect(result.x).toBe(300 + 500 - 190);
 	});
 
@@ -63,11 +63,35 @@ describe("pickFloatingPlacement sides", () => {
 	});
 });
 
+describe("pickFloatingPlacement flush edge", () => {
+	const CARD_HEIGHT = 380 / (16 / 9) + CHROME;
+
+	test("right card starts exactly at the window right edge", () => {
+		expect(place().x).toBe(WINDOW.left + WINDOW.width);
+	});
+
+	test("left card ends exactly at the window left edge", () => {
+		const windowRect = { left: 1000, top: 200, width: 500, height: 500 };
+		const result = place({ windowRect });
+		expect(result.x + result.width).toBe(windowRect.left);
+	});
+
+	test("below card starts exactly at the window bottom edge", () => {
+		const windowRect = { left: 300, top: 100, width: 1000, height: 400 };
+		expect(place({ windowRect, viewport: { width: 1300, height: 900 } }).y).toBe(windowRect.top + windowRect.height);
+	});
+
+	test("above card ends exactly at the window top edge", () => {
+		const windowRect = { left: 300, top: 420, width: 1000, height: 460 };
+		expect(place({ windowRect, viewport: { width: 1300, height: 900 } }).y + CARD_HEIGHT).toBe(windowRect.top);
+	});
+});
+
 describe("pickFloatingPlacement shrinking", () => {
 	test("shrinks the right side to its room when no side fits at 380px", () => {
 		const windowRect = { left: 300, top: 200, width: 800, height: 500 };
 		const viewport = { width: 1400, height: 900 };
-		expect(place({ windowRect, viewport })).toMatchObject({ side: "right", x: 1112, y: 200, width: 276 });
+		expect(place({ windowRect, viewport })).toMatchObject({ side: "right", x: 1100, y: 200, width: 288 });
 	});
 
 	test("does not shrink below the minimum width", () => {
@@ -81,7 +105,7 @@ describe("pickFloatingPlacement shrinking", () => {
 		const viewport = { width: 1074, height: 900 };
 		const result = place({ windowRect, viewport });
 		expect(result.side).toBe("right");
-		expect(result.width).toBe(250);
+		expect(result.width).toBe(262);
 	});
 
 	test("vertical sides shrink by height and viewport width", () => {
@@ -89,7 +113,7 @@ describe("pickFloatingPlacement shrinking", () => {
 		const viewport = { width: 1600, height: 900 };
 		const result = place({ windowRect, viewport, order: ["above"] });
 		expect(result.side).toBe("above");
-		expect(result.width).toBeCloseTo(302.22, 1);
+		expect(result.width).toBeCloseTo(323.56, 1);
 		expect(result.y).toBeCloseTo(12);
 	});
 });
