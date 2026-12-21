@@ -7,6 +7,7 @@
 	import { logger } from "@shared/logger";
 	import CapsuleTabs from "@ui/window/views/CapsuleTabs.svelte";
 	import WindowFooter from "@ui/window/views/WindowFooter.svelte";
+	import { applyThemeToElement } from "@ui/themes/theme";
 	import { onMount } from "svelte";
 	import { fade, scale } from "svelte/transition";
 
@@ -33,12 +34,18 @@
 	} = $props();
 
 	let iframeEl = $state<HTMLIFrameElement | null>(null);
+	let overlayEl = $state<HTMLElement | null>(null);
 	let isLoading = $state(true);
 	let mounted = $state(false);
 	let previewSource = $state<"store" | "mockup">("store");
 
 	onMount(() => {
 		mounted = true;
+	});
+
+	$effect(() => {
+		if (!overlayEl) return;
+		void applyThemeToElement(overlayEl);
 	});
 
 	let applyIcon = $derived(isStoreItem ? (isInstalled ? "check_circle" : "download") : "check_circle");
@@ -140,6 +147,7 @@
 
 {#if isOpen && mounted && theme}
 	<div
+		bind:this={overlayEl}
 		class="styleshift-main top-level-preview-overlay"
 		transition:fade={{ duration: 200 }}
 		onoutroend={() => {

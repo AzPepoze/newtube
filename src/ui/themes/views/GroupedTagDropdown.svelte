@@ -60,7 +60,7 @@
 	{#if isOpen}
 		<div
 			bind:this={menuEl}
-			class="dropdown-menu styleshift-main"
+			class="dropdown-menu"
 			transition:scale={{ duration: 200, start: 0.95, opacity: 0, easing: quintOut }}
 		>
 			<button

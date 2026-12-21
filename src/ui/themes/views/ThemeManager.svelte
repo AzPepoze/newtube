@@ -96,7 +96,7 @@
 	</div>
 {/snippet}
 
-<div class="styleshift-theme-manager styleshift-main">
+<div class="styleshift-theme-manager">
 	<div class="manager-topbar">
 		<CapsuleTabs options={tabOptions} bind:activeId={currentView} />
 		<div class="search-box">
