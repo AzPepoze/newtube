@@ -80,4 +80,30 @@
 		border-top: none;
 		margin-top: 0;
 	}
+
+	@container (max-width: 639px) {
+		.styleshift-sidebar-header {
+			width: 24px;
+			height: 1px;
+			margin: 12px auto 8px;
+			padding: 0;
+			overflow: hidden;
+			font-size: 0;
+			color: transparent;
+			border-top: none;
+			background: var(--fg-opacity-10);
+		}
+
+		.styleshift-sidebar-header.centered {
+			margin: 12px auto 8px;
+			gap: 0;
+			letter-spacing: 0;
+			border-top: none;
+
+			&::before,
+			&::after {
+				content: none;
+			}
+		}
+	}
 </style>

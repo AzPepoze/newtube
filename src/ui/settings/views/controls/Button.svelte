@@ -105,17 +105,19 @@
 	role="button"
 	tabindex="0"
 >
-	{#if icon}
-		<Icon name={icon} size={finalIconSize} scale={iconScale} className="styleshift-button-icon" applyFilter={false} />
-	{/if}
+	<div class="styleshift-button-body" style:justify-content={justifyContent}>
+		{#if icon}
+			<Icon name={icon} size={finalIconSize} scale={iconScale} className="styleshift-button-icon" applyFilter={false} />
+		{/if}
 
-	<Description
-		{name}
-		description={showHelpIcon ? "" : description}
-		{align}
-		style="display: flex; color: inherit; font-size: {finalFontSize}px;"
-		{showHoverPreview}
-	/>
+		<Description
+			{name}
+			description={showHelpIcon ? "" : description}
+			{align}
+			style="display: flex; color: inherit; font-size: {finalFontSize}px;"
+			{showHoverPreview}
+		/>
+	</div>
 
 	{#if showHelpIcon && description}
 		<div
@@ -160,11 +162,19 @@
 		cursor: pointer;
 		position: relative;
 		box-sizing: border-box;
+		container-type: inline-size;
 
 		background-image: radial-gradient(at center top, var(--btn-color-top), var(--btn-color-bottom));
 
 		border: 1px solid var(--btn-border-color);
 		color: var(--btn-border-color);
+	}
+
+	.styleshift-button-body {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
 	}
 
 	/* Light theme uses dark text, since its gradients are pale. */
@@ -183,6 +193,12 @@
 		:global(.styleshift-main-description .setting-name) {
 			font-weight: 400;
 		}
+	}
+
+	.layout-grid .styleshift-button-body {
+		flex: 0 0 auto;
+		flex-direction: column;
+		gap: 12px;
 	}
 
 	.styleshift-button.help-visible {
@@ -226,6 +242,27 @@
 			top: 50%;
 			bottom: auto;
 			transform: translateY(-50%);
+		}
+	}
+
+	@container (max-width: 359px) {
+		.styleshift-button-body {
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.layout-list .styleshift-button-body :global(.styleshift-icon.styleshift-button-icon) {
+			margin-right: 0;
+			margin-bottom: 12px;
+		}
+
+		.styleshift-button-body :global(.styleshift-main-description) {
+			align-items: center !important;
+			text-align: center !important;
+		}
+
+		.styleshift-button-body :global(.styleshift-main-description .setting-name) {
+			justify-content: center !important;
 		}
 	}
 
