@@ -2,6 +2,7 @@ import { checkAndUpdateTheme, initWebsiteIntegration } from "@core/theme/storeIn
 import { validateOrigin } from "@core/theme/manager";
 import { enableSettingsButton } from "./features/newtubeSettingsButton";
 import { initControlPanelSync } from "./features/controlPanelSync";
+import { initControlPanelClickGuard } from "./features/controlPanelClickGuard";
 import { checkAndShowWelcome } from "./welcome";
 import { OPTIONAL_EXTERNAL_STORAGE_KEYS } from "@core/storage/storageKeys";
 
@@ -25,6 +26,7 @@ export function shouldEnableExtension(): boolean {
 export async function appBootstrap() {
 	enableSettingsButton();
 	initControlPanelSync();
+	initControlPanelClickGuard();
 	await checkAndShowWelcome();
 	await checkAndUpdateTheme();
 }
