@@ -239,7 +239,6 @@ export async function showUserConfirmation(
 					{
 						label: options.cancelLabel || "Cancel",
 						color: options.cancelColor || "var(--fg-opacity-20, #646464)",
-						role: "cancel",
 						onClick: () => resolve(false),
 					},
 				],

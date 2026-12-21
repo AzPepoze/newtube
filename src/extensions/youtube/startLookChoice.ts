@@ -43,6 +43,11 @@ function startChoiceWindowSize(): { width: string; height: string } {
 	return { width: `${width}px`, height: `${height}px` };
 }
 
+/** Runs an apply step and closes the window only when it reports success (the user confirmed). */
+async function applyThenClose(apply: () => Promise<boolean>, close: () => Promise<void>): Promise<void> {
+	if (await apply()) await close();
+}
+
 /** Opens the "Choose how to start" choice in its own window, centred. */
 export async function showStartLookChoice(): Promise<void> {
 	const size = startChoiceWindowSize();
@@ -54,12 +59,17 @@ export async function showStartLookChoice(): Promise<void> {
 	});
 	choiceWindow.contentElement.style.padding = START_CHOICE_WINDOW_PADDING;
 
+	const close = () => choiceWindow.closeWindowHandler();
+
 	settingsUi.renderComponent(
 		StartLookChoice,
 		{
-			onDefaults: () => void applyStyleShiftDefaults(),
-			onFromScratch: () => void startFromScratch(),
-			onPickTheme: pickATheme,
+			onDefaults: () => void applyThenClose(applyStyleShiftDefaults, close),
+			onFromScratch: () => void applyThenClose(startFromScratch, close),
+			onPickTheme: () => {
+				pickATheme();
+				void close();
+			},
 		},
 		choiceWindow.contentElement,
 	);
