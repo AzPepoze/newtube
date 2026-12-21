@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from "@controls/Button.svelte";
+	import WindowFooter from "@ui/window/views/WindowFooter.svelte";
 	import { onMount, untrack } from "svelte";
 	import { quintOut } from "svelte/easing";
 	import { fly } from "svelte/transition";
@@ -77,22 +78,30 @@
 	</div>
 
 	<div class="footer" in:fly={{ y: 12, duration: 420, easing: quintOut, delay: 200 }}>
-		<Button
-			setting={{
-				type: "button",
-				name: "OK",
-				color: "var(--theme-0)",
-				clickFunction: () => handleAction(onConfirm, inputValue),
-			}}
-		/>
-		<Button
-			setting={{
-				type: "button",
-				name: "Cancel",
-				color: "var(--fg-opacity-20)",
-				clickFunction: () => handleAction(onCancel),
-			}}
-		/>
+		<WindowFooter>
+			{#snippet end()}
+				<Button
+					size="footer"
+					variant="ghost"
+					setting={{
+						type: "button",
+						name: "Cancel",
+						color: "var(--fg-opacity-20)",
+						clickFunction: () => handleAction(onCancel),
+					}}
+				/>
+				<Button
+					size="footer"
+					variant="primary"
+					setting={{
+						type: "button",
+						name: "OK",
+						color: "var(--theme-0)",
+						clickFunction: () => handleAction(onConfirm, inputValue),
+					}}
+				/>
+			{/snippet}
+		</WindowFooter>
 	</div>
 </Modal>
 
@@ -150,11 +159,6 @@
 
 	.footer {
 		display: flex;
-		gap: 15px;
-		margin-top: 5px;
-
-		:global(.styleshift-button) {
-			flex: 1;
-		}
+		flex-direction: column;
 	}
 </style>

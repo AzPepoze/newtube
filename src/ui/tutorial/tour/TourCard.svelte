@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from "@base/Icon.svelte";
+	import Button from "@controls/Button.svelte";
 	import type { ShortcutMap } from "../tutorialShortcuts";
 	import type { TutorialStep } from "../tutorialSteps";
 	import StepVisual from "./StepVisual.svelte";
@@ -149,18 +150,54 @@
 
 	{#if trialMode}
 		<footer class="card-footer trial-footer">
-			<button class="nav-btn" onclick={onStopTrial}>Done trial</button>
-			<button class="nav-btn primary" onclick={onNext}>Next</button>
+			<Button
+				size="footer"
+				variant="ghost"
+				setting={{ type: "button", name: "Done trial", color: "var(--fg-opacity-20)", clickFunction: onStopTrial }}
+			/>
+			<Button
+				size="footer"
+				variant="primary"
+				setting={{ type: "button", name: "Next", color: "var(--theme-0)", clickFunction: onNext }}
+			/>
 		</footer>
 	{:else if step.choice}
 		<footer class="card-footer choice-footer">
-			<button class="nav-btn" onclick={onBack} disabled={isFirstStep}>Back</button>
-			<button class="nav-btn" onclick={() => onChoice(false)}>{step.choice.declineLabel}</button>
-			<button class="nav-btn primary" onclick={() => onChoice(true)}>{step.choice.acceptLabel}</button>
+			<Button
+				size="footer"
+				variant="ghost"
+				disabled={isFirstStep}
+				setting={{ type: "button", name: "Back", color: "var(--fg-opacity-20)", clickFunction: onBack }}
+			/>
+			<Button
+				size="footer"
+				variant="ghost"
+				setting={{
+					type: "button",
+					name: step.choice.declineLabel,
+					color: "var(--fg-opacity-20)",
+					clickFunction: () => onChoice(false),
+				}}
+			/>
+			<Button
+				size="footer"
+				variant="primary"
+				setting={{
+					type: "button",
+					name: step.choice.acceptLabel,
+					color: "var(--theme-0)",
+					clickFunction: () => onChoice(true),
+				}}
+			/>
 		</footer>
 	{:else}
 		<footer class="card-footer">
-			<button class="nav-btn" onclick={onBack} disabled={isFirstStep}>Back</button>
+			<Button
+				size="footer"
+				variant="ghost"
+				disabled={isFirstStep}
+				setting={{ type: "button", name: "Back", color: "var(--fg-opacity-20)", clickFunction: onBack }}
+			/>
 
 			<div
 				class="progress"
@@ -173,14 +210,17 @@
 				<div class="progress-fill" style="width: {progressPercent}%"></div>
 			</div>
 
-			<button
-				class="nav-btn primary"
-				onclick={onNext}
+			<Button
+				size="footer"
+				variant="primary"
 				disabled={!canProceed}
-				title={!canProceed ? "Open the panel to proceed" : undefined}
-			>
-				{isLastStep ? "Done" : "Next"}
-			</button>
+				setting={{
+					type: "button",
+					name: isLastStep ? "Done" : "Next",
+					color: "var(--theme-0)",
+					clickFunction: onNext,
+				}}
+			/>
 		</footer>
 	{/if}
 </aside>
@@ -428,13 +468,6 @@
 		&.trial-footer {
 			justify-content: flex-end;
 		}
-
-		&.choice-footer {
-			.nav-btn {
-				padding: 6px 10px;
-				white-space: nowrap;
-			}
-		}
 	}
 
 	.progress {
@@ -450,42 +483,5 @@
 		border-radius: inherit;
 		background: var(--accent);
 		transition: width 220ms cubic-bezier(0.2, 0, 0, 1);
-	}
-
-	.nav-btn {
-		padding: 6px 14px;
-		border-radius: 8px;
-		border: 1px solid var(--fg-opacity-15);
-		background: transparent;
-		color: var(--font-color);
-		font-size: 12px;
-		font-weight: 700;
-		cursor: pointer;
-		transition:
-			background 150ms ease,
-			transform 100ms ease;
-
-		&:hover:not(:disabled) {
-			background: var(--fg-opacity-05);
-		}
-
-		&:active:not(:disabled) {
-			transform: scale(0.97);
-		}
-
-		&:disabled {
-			opacity: 0.35;
-			cursor: not-allowed;
-		}
-
-		&.primary {
-			background: var(--accent);
-			border-color: var(--accent);
-			color: var(--fg-opacity-100);
-
-			&:hover {
-				filter: brightness(1.1);
-			}
-		}
 	}
 </style>

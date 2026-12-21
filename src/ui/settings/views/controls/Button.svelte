@@ -15,6 +15,9 @@
 		fontSize = undefined,
 		variant = "default",
 		layout = "list",
+		size = "default",
+		disabled = false,
+		title = undefined,
 	}: {
 		setting: Extract<Setting, { type: "button" }>;
 		style?: string;
@@ -23,18 +26,23 @@
 		showHoverPreview?: boolean;
 		iconSize?: number;
 		fontSize?: number;
-		variant?: "default" | "subtle" | "ghost";
+		variant?: "default" | "subtle" | "ghost" | "primary";
 		layout?: "list" | "grid";
+		size?: "default" | "footer";
+		disabled?: boolean;
+		title?: string;
 	} = $props();
 
 	const name = $derived(setting.name);
 	const description = $derived(setting.description);
 	const icon = $derived(setting.icon);
-	const finalIconSize = $derived(iconSize !== undefined ? iconSize : setting.iconSize || 50);
+	const defaultIconSize = $derived(size === "footer" ? 18 : 50);
+	const defaultFontSize = $derived(size === "footer" ? 13 : 15);
+	const finalIconSize = $derived(iconSize !== undefined ? iconSize : setting.iconSize || defaultIconSize);
 	const iconScale = $derived(setting.iconScale || 1);
 	const color = $derived(setting.color || "#ffffff");
 	const align = $derived(setting.align || "center");
-	const finalFontSize = $derived(fontSize !== undefined ? fontSize : setting.fontSize || 15);
+	const finalFontSize = $derived(fontSize !== undefined ? fontSize : setting.fontSize || defaultFontSize);
 	const justifyContent = $derived(getJustifyContent(align));
 
 	let scale = $state(1);
@@ -43,6 +51,7 @@
 	let helpTooltipSide = $state<"left" | "right">("left");
 
 	function handleClick(_e: MouseEvent | KeyboardEvent) {
+		if (disabled) return;
 		scale = 0.95;
 		setTimeout(() => (scale = 1), 100);
 
@@ -93,9 +102,12 @@
 </script>
 
 <div
-	class="styleshift-button variant-{variant} layout-{layout} {className}"
+	class="styleshift-button variant-{variant} layout-{layout} size-{size} {className}"
 	class:has-icon={!!icon}
 	class:help-visible={isHelpVisible}
+	class:is-disabled={disabled}
+	aria-disabled={disabled}
+	{title}
 	style:justify-content={justifyContent}
 	style:transform="scale({scale})"
 	style:--btn-color={color}
@@ -103,7 +115,7 @@
 	onclick={handleClick}
 	onkeydown={handleKeyDown}
 	role="button"
-	tabindex="0"
+	tabindex={disabled ? -1 : 0}
 >
 	<div class="styleshift-button-body" style:justify-content={justifyContent}>
 		{#if icon}
@@ -187,7 +199,7 @@
 		object-fit: contain;
 	}
 
-	.styleshift-button:hover {
+	.styleshift-button:not(.is-disabled):hover {
 		filter: drop-shadow(2px 2px 3px rgba(0, 0, 0, 0.5));
 
 		:global(.styleshift-main-description .setting-name) {
@@ -287,6 +299,50 @@
 			background: var(--fg-opacity-05);
 			color: var(--font-color);
 			filter: none;
+		}
+	}
+
+	.styleshift-button.variant-primary {
+		background: var(--theme-0);
+		border-color: var(--theme-0);
+		color: #fff;
+
+		&:not(.is-disabled):hover {
+			background: var(--theme-0-light);
+			filter: none;
+		}
+	}
+
+	:global(.styleshift-main[data-theme="light"]) .styleshift-button.variant-primary {
+		color: #fff;
+	}
+
+	.styleshift-button.is-disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+
+	.size-footer {
+		gap: 6px;
+		width: auto;
+		height: 36px;
+		padding: 0 14px;
+		border-radius: 10px;
+		font-weight: 600;
+		box-sizing: border-box;
+
+		:global(.styleshift-icon.styleshift-button-icon) {
+			margin-right: 0;
+		}
+
+		&.variant-subtle,
+		&.variant-ghost {
+			background: transparent;
+		}
+
+		&.variant-subtle:not(.is-disabled):hover,
+		&.variant-ghost:not(.is-disabled):hover {
+			background: var(--fg-opacity-08);
 		}
 	}
 

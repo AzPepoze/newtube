@@ -85,6 +85,7 @@
 		/>
 		<div class="add-actions">
 			<Button
+				size="footer"
 				setting={{
 					type: "button",
 					name: "Add font",
@@ -94,8 +95,8 @@
 				}}
 			/>
 			<Button
+				size="footer"
 				variant="subtle"
-				fontSize={13.5}
 				setting={{
 					type: "button",
 					name: "Detect page fonts",
@@ -185,10 +186,6 @@
 		align-items: center;
 		gap: 16px;
 		flex-wrap: wrap;
-
-		:global(.styleshift-button) {
-			padding: 10px 18px !important;
-		}
 	}
 
 	.font-list {
