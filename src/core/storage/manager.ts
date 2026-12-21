@@ -1,9 +1,11 @@
 import { sleep } from "@/core/shared/utilities";
 import { createError } from "@core/shared/notifications";
-import { getOptionalExternalStorageKeys } from "@extensions/youtube/index";
 import { applySettingMoves } from "@settings/migrations";
 import { logger } from "@shared/logger";
 import { currentContextDomain } from "../shared/context";
+import { EXTERNAL_STORAGE_KEYS } from "./storageKeys";
+
+export { EXTERNAL_STORAGE_KEYS };
 
 export let cachedStorageData: any = {};
 let isStorageInitialized = false;
@@ -17,18 +19,6 @@ export function suppressStoragePersistence(suppress: boolean) {
 		logger.info("STORAGE", "Persistence restored");
 	}
 }
-
-const INTERNAL_STORAGE_KEYS = [
-	"currentSettings",
-	"defaultStyleShiftItems",
-	"addOnStyleShiftItems",
-	"enableExtension",
-	"enableRealtimeExtension",
-	"developerMode",
-];
-
-const externalKeys = getOptionalExternalStorageKeys() || [];
-export const EXTERNAL_STORAGE_KEYS = [...INTERNAL_STORAGE_KEYS, ...externalKeys];
 
 export const ALLOWED_STORAGE_KEYS = ["currentSettings", "addOnStyleShiftItems"];
 

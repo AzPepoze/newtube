@@ -120,6 +120,9 @@ export async function connectFirefox(port: number): Promise<Driver> {
 		async reload() {
 			await send("browsingContext.reload", { context, wait: "complete" });
 		},
+		async armFileChooser() {
+			throw new Error("files is Chromium-only. Use the default browser (chromium) for files.");
+		},
 		async extensionEvaluate() {
 			throw new Error(
 				"set and get need the extension's storage, which the Firefox driver cannot reach yet. Use --browser chromium.",

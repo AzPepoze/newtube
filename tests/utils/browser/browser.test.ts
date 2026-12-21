@@ -1,7 +1,9 @@
 // @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
 import { clickTextScript, hasTextScript, waitFor } from "../../../utils/browser/driver";
-import { parseArgs, parseCases, parseSettingsObject, splitSteps } from "../../../utils/browser/cli";
+import { parseArgs, parseCases, parseFileList, parseSettingsObject, splitSteps } from "../../../utils/browser/cli";
+import { isRootKey } from "../../../utils/browser/storage";
+import path from "path";
 
 describe("parseArgs", () => {
 	test("defaults to Chromium and the YouTube home page", () => {
@@ -114,5 +116,27 @@ describe("page scripts", () => {
 
 		expect(clickTextScript(text)).toContain(JSON.stringify(text));
 		expect(hasTextScript(text)).toContain(JSON.stringify(text));
+	});
+});
+
+describe("parseFileList", () => {
+	test("resolves each comma-separated path to an absolute path", () => {
+		const files = parseFileList(`${__filename},${__dirname}`);
+
+		expect(files).toEqual([path.resolve(__filename), path.resolve(__dirname)]);
+		expect(files.every((file) => path.isAbsolute(file))).toBe(true);
+	});
+
+	test("fails on a missing file and on a missing argument", () => {
+		expect(() => parseFileList(path.join(__dirname, "no-such-file.zip"))).toThrow("no such file");
+		expect(() => parseFileList(undefined)).toThrow("usage: files");
+	});
+});
+
+describe("root keys", () => {
+	test("developerMode and themes are root keys, currentSettings ids are not", () => {
+		expect(isRootKey("developerMode")).toBe(true);
+		expect(isRootKey("themes")).toBe(true);
+		expect(isRootKey("EnableControlPanelAutohide")).toBe(false);
 	});
 });

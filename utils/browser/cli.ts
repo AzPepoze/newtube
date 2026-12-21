@@ -1,7 +1,7 @@
 /// <reference types="bun" />
-import { mkdirSync, readFileSync } from "fs";
+import { existsSync, mkdirSync, readFileSync } from "fs";
 import path from "path";
-import { type Driver, sleep } from "./driver";
+import { type Driver, type FileChooserWait, sleep } from "./driver";
 import { BROWSERS, type BrowserName } from "./launch-shared";
 import {
 	type BrowserSession,
@@ -52,12 +52,14 @@ const SESSION_STEPS = [
 	"cases",
 	"measure",
 	"reload-extension",
+	"files",
 ] as const;
 type SessionStep = (typeof SESSION_STEPS)[number];
 const VALUE_FLAGS = ["--browser", "--url", "--out", "--width", "--port"];
 
-/** Extra data a step can use when it runs inside a `cases` loop. */
+/** Data a step can use: the file choosers armed so far, and the `cases` run it belongs to. */
 interface StepContext {
+	fileChoosers: FileChooserWait[];
 	caseRun?: { index: number; settings: Record<string, unknown>; startedAt: number };
 }
 
@@ -154,6 +156,19 @@ export function parseCases(raw: string | undefined): Record<string, unknown>[] {
 	return data as Record<string, unknown>[];
 }
 
+/** Parses `<path>[,<path>...]` of the `files` step into absolute paths. Throws when a file does not exist. */
+export function parseFileList(raw: string | undefined): string[] {
+	if (!raw) throw new Error("usage: files <path>[,<path>...]");
+	const files = raw
+		.split(",")
+		.filter((file) => file.length > 0)
+		.map((file) => path.resolve(file));
+	for (const file of files) {
+		if (!existsSync(file)) throw new Error(`files: no such file ${file}`);
+	}
+	return files;
+}
+
 function isSessionStep(name: string | undefined): name is SessionStep {
 	return SESSION_STEPS.includes(name as SessionStep);
 }
@@ -162,7 +177,7 @@ function isSessionStep(name: string | undefined): name is SessionStep {
 // Session steps
 // ============================
 
-async function runStep(driver: Driver, words: string[], context: StepContext = {}): Promise<void> {
+async function runStep(driver: Driver, words: string[], context: StepContext): Promise<void> {
 	const [name, ...args] = words;
 	if (name === "set") {
 		const [settingId, rawValue] = args;
@@ -192,13 +207,17 @@ async function runStep(driver: Driver, words: string[], context: StepContext = {
 		console.log(`waited ${ms}ms`);
 	} else if (name === "eval") {
 		expect(args[0], 'usage: eval "<js>"');
-		const result = await driver.evaluate<unknown>(args.join(" "));
+		const result = await driver.evaluate<unknown>(args.join(" "), { userGesture: true });
 		console.log(JSON.stringify(result));
 	} else if (name === "measure") {
 		await runMeasure(driver, args, context);
 	} else if (name === "reload-extension") {
 		await driver.extensionEvaluate("setTimeout(() => chrome.runtime.reload(), 100), true");
 		console.log("extension reload requested (the open page keeps its old content script)");
+	} else if (name === "files") {
+		const files = parseFileList(args[0]);
+		context.fileChoosers.push(await driver.armFileChooser(files));
+		console.log(`armed the next file chooser with ${files.join(", ")}`);
 	} else if (name === "shot") {
 		expect(args[0], "usage: shot <name>");
 		await shot(driver, args[0]);
@@ -227,19 +246,26 @@ async function runMeasure(driver: Driver, args: string[], context: StepContext):
  * after it once per case, so `measure` prints one row per case.
  */
 async function runChain(driver: Driver, steps: string[][]): Promise<void> {
+	const context: StepContext = { fileChoosers: [] };
+	await runChainSteps(driver, steps, context);
+	for (const wait of context.fileChoosers) await wait();
+}
+
+async function runChainSteps(driver: Driver, steps: string[][], context: StepContext): Promise<void> {
 	const casesAt = steps.findIndex((step) => step[0] === "cases");
 	if (casesAt === -1) {
-		for (const step of steps) await runStep(driver, step);
+		for (const step of steps) await runStep(driver, step, context);
 		return;
 	}
 	expect(steps.filter((step) => step[0] === "cases").length === 1, "use at most one cases step");
-	for (const step of steps.slice(0, casesAt)) await runStep(driver, step);
+	for (const step of steps.slice(0, casesAt)) await runStep(driver, step, context);
 	const after = steps.slice(casesAt + 1);
 	const cases = parseCases(steps[casesAt][1]);
 	for (const [index, settings] of cases.entries()) {
 		const startedAt = performance.now();
 		await setUserSettings(driver, settings);
-		for (const step of after) await runStep(driver, step, { caseRun: { index, settings, startedAt } });
+		const caseContext = { ...context, caseRun: { index, settings, startedAt } };
+		for (const step of after) await runStep(driver, step, caseContext);
 	}
 }
 
@@ -348,6 +374,7 @@ function usageText(): string {
 		'  measure "<js>"                run page JS and print one JSON row (per case after cases); --file <path> reads it',
 		"  shot <name>                   screenshot into out/shots/<name>.png",
 		"  reload-extension              reload the built extension; open pages keep their old content script",
+		"  files <path>[,<path>...]      Chromium only: the next file chooser gets these files (arm it before the click step)",
 		"Example: bun run browser set EnableControlPanelAutohide false then watch " + STABLE_VIDEO_URL,
 		'Example: bun run browser cases \'[{"EnableControlPanelAutohide":true},{"EnableControlPanelAutohide":false}]\' then measure "document.title"',
 		`Session file: ${SESSION_FILE}. Build first with bun run build.`,

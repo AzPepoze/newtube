@@ -31,10 +31,13 @@ Run from the repo root. `--browser` defaults to `chromium`.
 | `bun run browser get EnableControlPanelAutohide`                          | Print a stored setting (Chromium only)                                       |
 | `bun run browser open-settings`                                           | Open YouTube home and the StyleShift settings window                         |
 | `bun run browser wait 2000`                                               | Pause; joins other steps with `then`                                         |
+| `bun run browser files /abs/theme.zip then eval "<click>"`                | Next file chooser gets the file (Chromium only; chooser must open in 10 s)   |
 
 Fast loop: run `start` once, then the commands above attach to that browser (about a second each). Run `stop` when done. A session with no command for 30 minutes shuts down on the next command. Without a session, each command launches and closes its own browser.
 
 Steps joined with `then` run in one browser session. `set`, `set-many`, `get` and `cases` need Chromium: on Firefox they stop with a clear message.
+
+`set`, `set-many` and `get` write root keys (the keys in `EXTERNAL_STORAGE_KEYS`, e.g. `developerMode`) at the storage root, not in `currentSettings`. `files <path>[,<path>...]` must come before the step that opens the file picker, and needs Chromium.
 
 ## Scenarios
 
