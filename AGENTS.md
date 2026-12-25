@@ -7,6 +7,7 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 - Solo-developer project: never write "we/our/us" in docs, comments, commits or UI copy. Use "I" (author) and "you" (user).
 - Bun only (no npm/yarn). Before done: `bun run check`, `bun test`, `bun run build` (what CI runs).
 - Test files mirror `src/` under `tests/` and start with `// @ts-nocheck`.
+- **Test mocks:** `mock.module` in one test file affects others; mock every export of the module, or unrelated tests fail with `Export named ... not found`.
 - TypeScript stays pinned to 6.0.3 (template generation uses its compiler API; Svelte Check and typescript-eslint lack TS 7 support).
 - Log via `@shared/logger` (`logger.info(category, ...)`), never `console`.
 - `svelte-check` fails on unused CSS selectors; ESLint enforces camelCase.
