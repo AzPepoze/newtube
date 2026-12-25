@@ -73,12 +73,14 @@
 	</div>
 {:else}
 	<div class="styleshift-category-title {rainbow ? 'styleshift-category-title-rainbow' : ''} {className}">
-		{#if icon}
-			<span class="styleshift-category-title-icon">
-				<Icon name={icon} size={24} color="black" />
-			</span>
-		{/if}
-		{text}
+		<span class="styleshift-category-title-content">
+			{#if icon}
+				<span class="styleshift-category-title-icon">
+					<Icon name={icon} size={24} color="black" />
+				</span>
+			{/if}
+			{text}
+		</span>
 
 		{#if editable}
 			<div class="styleshift-category-actions">
@@ -157,6 +159,15 @@
 		}
 	}
 
+	.styleshift-category-title-content {
+		position: relative;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+	}
+
 	.styleshift-category-title-icon {
 		display: inline-flex;
 		align-items: center;
@@ -211,35 +222,57 @@
 		border: 1px solid rgba(0, 0, 0, 0.1);
 	}
 
-	:global(.styleshift-main[data-theme="light"]) .styleshift-category-title-rainbow::before {
-		display: none;
+	:global(.styleshift-main[data-theme="light"]) .styleshift-category-title-rainbow {
+		&::before,
+		&::after {
+			display: none;
+		}
 	}
 
 	.styleshift-category-title-rainbow {
+		--rainbow-gradient: linear-gradient(
+				45deg,
+				rgb(255, 0, 0),
+				rgb(255, 115, 0),
+				rgb(255, 251, 0),
+				rgb(72, 255, 0),
+				rgb(0, 255, 213),
+				rgb(0, 43, 255),
+				rgb(122, 0, 255),
+				rgb(255, 0, 200),
+				rgb(255, 0, 0)
+			)
+			0% 0% / 400%;
+
+		/* Fill layer under the translucent pill background. */
 		&::before {
 			z-index: -1;
-			width: 100%;
-			height: 100%;
 			position: absolute;
-			top: -3px;
-			left: -3px;
+			inset: 0;
 			content: "";
-			border-radius: 20px;
-			padding: 3px;
+			border-radius: inherit;
+			background: var(--rainbow-gradient);
+			animation: 20s styleshift-slide-rainbow linear infinite;
+		}
 
-			background: linear-gradient(
-					45deg,
-					rgb(255, 0, 0),
-					rgb(255, 115, 0),
-					rgb(255, 251, 0),
-					rgb(72, 255, 0),
-					rgb(0, 255, 213),
-					rgb(0, 43, 255),
-					rgb(122, 0, 255),
-					rgb(255, 0, 200),
-					rgb(255, 0, 0)
-				)
-				0% 0% / 400%;
+		/* Ring drawn inside the pill edge by masking out the content box. */
+		&::after {
+			z-index: 1;
+			position: absolute;
+			inset: 0;
+			content: "";
+			pointer-events: none;
+			border-radius: inherit;
+			padding: 3px;
+			background: var(--rainbow-gradient);
+			-webkit-mask:
+				linear-gradient(#000 0 0) content-box,
+				linear-gradient(#000 0 0);
+			-webkit-mask-composite: xor;
+			mask:
+				linear-gradient(#000 0 0) content-box,
+				linear-gradient(#000 0 0);
+			mask-composite: exclude;
 			animation: 20s styleshift-slide-rainbow linear infinite;
 		}
 	}

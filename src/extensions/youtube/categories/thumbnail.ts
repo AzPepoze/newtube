@@ -3,6 +3,7 @@ import { settingsUi } from "@ui/settings/settingsApi";
 import YoutubeThumbnailPreview from "@ui/components/youtube/views/YoutubeThumbnailPreview.svelte";
 import {
 	THUMBNAIL_LIVE_BADGE_SELECTOR,
+	THUMBNAIL_PROGRESS_BAR_SELECTOR,
 	THUMBNAIL_SELECTOR,
 	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR,
 	THUMBNAIL_TIME_HOST_SELECTOR,
@@ -15,6 +16,7 @@ import {
 	THUMBNAIL_TIME_WRAPPER_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SEGMENT_SELECTOR,
 	THUMBNAIL_WATCHED_PROGRESS_SELECTORS,
+	joinSelectors,
 	scopeSelectors,
 } from "./selectors";
 
@@ -37,6 +39,20 @@ const THUMBNAIL_TIME_HOST_RESET_CSS = `
 	}
 `;
 
+const THUMBNAIL_BOTTOM_ROW_CENTERED_CSS = `
+	${THUMBNAIL_PROGRESS_BAR_SELECTOR} {
+		position: absolute !important;
+		left: 0 !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		width: auto !important;
+		margin: 0 !important;
+	}
+	${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
+		flex: 1 1 100% !important;
+	}
+`;
+
 function timestampWidthCss(hostWidth: string, pillWidth: string): string {
 	return `
 		${THUMBNAIL_TIME_WIDTH_HOST_SELECTOR} {
@@ -51,31 +67,38 @@ function timestampWidthCss(hostWidth: string, pillWidth: string): string {
 }
 
 const THUMBNAIL_TIME_FULL_WIDTH_CSS = `
-	${scopeSelectors(":root", THUMBNAIL_TIME_WIDTH_HOST_SELECTOR)} {
+	${scopeSelectors(":root", joinSelectors(THUMBNAIL_TIME_WIDTH_HOST_SELECTOR, THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR))} {
 		left: 0 !important;
 		right: 0 !important;
+		bottom: var(--nt-timestamp-bottom-gap, 0px) !important;
 		width: 100% !important;
 		max-width: none !important;
 		transform: none !important;
 		margin: 0 !important;
+		padding-left: 0 !important;
+		padding-right: 0 !important;
 	}
 	:root ${THUMBNAIL_TIME_INNER_HOST_SELECTOR} {
 		margin: 0 !important;
 	}
-	:root ${THUMBNAIL_TIME_BADGE_CONTAINER_SELECTOR} {
-		padding-left: 0 !important;
-		padding-right: 0 !important;
-	}
-	${THUMBNAIL_TIME_PILL_SELECTOR} {
+	${THUMBNAIL_TIME_PILL_SELECTOR}, badge-shape${THUMBNAIL_LIVE_BADGE_SELECTOR} {
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: 4px !important;
 		width: 100% !important;
 		max-width: none !important;
-		justify-content: center !important;
+		margin: 0 !important;
 		text-align: center !important;
+	}
+	:is(${THUMBNAIL_TIME_PILL_SELECTOR}, badge-shape${THUMBNAIL_LIVE_BADGE_SELECTOR}) .ytBadgeShapeIcon {
+		margin: 0 !important;
 	}
 	${THUMBNAIL_TIME_TEXT_SELECTOR} {
-		width: 100% !important;
+		width: auto !important;
 		text-align: center !important;
 	}
+	${THUMBNAIL_BOTTOM_ROW_CENTERED_CSS}
 `;
 
 export const thumbnailCategory: Category = {
@@ -89,11 +112,7 @@ export const thumbnailCategory: Category = {
 			preview: true,
 			hoverPreview: false,
 			uiFunction: function (frame: HTMLElement) {
-				const instance = settingsUi.mountComponent(
-					YoutubeThumbnailPreview,
-					{ title: "Thumbnail Preview", showVariantToggle: true },
-					frame,
-				);
+				const instance = settingsUi.mountComponent(YoutubeThumbnailPreview, { title: "Thumbnail Preview" }, frame);
 				return () => settingsUi.unmount(instance);
 			},
 		},
@@ -254,6 +273,8 @@ export const thumbnailCategory: Category = {
 					left: 50% !important;
 					transform: translateX(-50%) !important;
 				}
+
+				${THUMBNAIL_BOTTOM_ROW_CENTERED_CSS}
 			`,
 		},
 		{

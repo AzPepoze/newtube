@@ -1,8 +1,25 @@
 /// <reference types="bun" />
+import type { ConsoleLine } from "./console";
+
 /** What every browser driver offers to the scenarios. */
+/** Settles once the armed file chooser got its files (or fails after its timeout). */
+export type FileChooserWait = () => Promise<void>;
+
+export interface EvaluateOptions {
+	/** Runs the expression as if the user clicked, so the page may open a file picker. Chromium only. */
+	userGesture?: boolean;
+}
+
 export interface Driver {
 	goto(url: string): Promise<void>;
-	evaluate<T = unknown>(expression: string): Promise<T>;
+	/** Every console line and page error captured since the driver connected, oldest first. */
+	consoleLines(): ConsoleLine[];
+	evaluate<T = unknown>(expression: string, options?: EvaluateOptions): Promise<T>;
+	/**
+	 * Makes the next file chooser pick `files` instead of opening a dialog. Returns a wait that settles
+	 * once the files were set, or rejects when no chooser opened within 10s. Chromium only.
+	 */
+	armFileChooser(files: string[]): Promise<FileChooserWait>;
 	setViewport(width: number, height: number): Promise<void>;
 	screenshot(path: string): Promise<void>;
 	/** Reloads the page and waits until it has loaded. */

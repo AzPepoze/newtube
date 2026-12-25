@@ -10,7 +10,8 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 - TypeScript stays pinned to 6.0.3 (template generation uses its compiler API; Svelte Check and typescript-eslint lack TS 7 support).
 - Log via `@shared/logger` (`logger.info(category, ...)`), never `console`.
 - `svelte-check` fails on unused CSS selectors; ESLint enforces camelCase.
-- PRs target `dev`. Release = `dev` → `main` PR + tag `v<version>`; the tag runs `release`, then `store` uploads to the stores (also runnable by hand).
+- PRs target `dev` (release steps: `CONTRIBUTING.md`).
+- After any browser check, run `bun run browser logs --errors`; a logged error fails the check, whatever the screenshot shows.
 
 ## Easy to get wrong
 
@@ -23,11 +24,4 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 - **Persisted settings:** setting `id`s are stored by users and themes; never rename one. Retired or moved ids go through `src/settings/migrations.ts`. Legacy fields `Selector`, `Highlight_color`, `setup_` are rejected (`persistedSettings.ts`); don't reintroduce them.
 - **Tutorial:** steps are data-driven; gate on step fields (`spotlight: false`, `hasSpotlight()`), never on hardcoded step ids.
 - **Layout:** Svelte views go in a `views/` subfolder; logic stays at the area root. Color tokens in `src/styles/variables.scss`. `out/` is build output; don't edit.
-- **Docs:** Human docs are `README.md` and `CONTRIBUTING.md`; other agent material (skills, notes) lives in `.agents/`; this file stays at the root, where tools read it. `*.md` is gitignored except README, CONTRIBUTING, AGENTS, `.agents/**`; add a `!` exception for any other doc.
-
-## Store API (verified; check the real backend before store code)
-
-- Profiles: `GET {store_api}/users/profile?userId={id}` → `{ user: { id, name, avatarUrl }, themes }`. There is no `GET /users/:id`.
-- Use `name` (not `displayName`) and nullable `avatarUrl`; fall back to `@${id.slice(0, 8)}` and an initial-letter avatar.
-- Profile page: `{store_origin}/profile?userId={id}` (origin from `store_origin[0]`, else from `store_url`).
-- Theme payloads carry flat `ownerId` only; fetch the owner's profile separately.
+- **Docs:** agent material goes in `.agents/`. `*.md` is gitignored except README, CONTRIBUTING, AGENTS, `.agents/**`; add a `!` exception for any other doc.

@@ -1,6 +1,7 @@
 import { loadWorker } from "@core/runtime/controller";
 import { getDocumentBody } from "@core/shared/domHelpers";
 import {
+	getVideoElement,
 	onYoutubeFullscreen,
 	onYoutubeNavigate,
 	onYoutubeSmallMode,
@@ -9,11 +10,26 @@ import {
 import { registerSettingListener } from "@settings/engine/functions";
 import { logger } from "@shared/logger";
 import { showBg } from "../background/main";
-import { createAmbientCanvas, fallbackToLocalRenderer, initLocalRenderer, sendToWorker } from "./helpers";
+import {
+	bindStaticResetListeners,
+	createAmbientCanvas,
+	fallbackToLocalRenderer,
+	initLocalRenderer,
+	sendToWorker,
+} from "./helpers";
 import { render, updatePositionLoop } from "./logic";
 import { loadInitialSettings, settings } from "./settings";
-import { state } from "./state";
-import { fadeOut, resetLastRect } from "./ui";
+import { resetRuntimeStats, resetStaticCheck, state } from "./state";
+import { fadeOut } from "./ui";
+
+export async function bindStaticReset() {
+	const mySession = state.sessionId;
+	const video = await getVideoElement();
+	if (!state.enabled || state.sessionId !== mySession) return;
+	state.staticResetCleanup?.();
+	state.staticResetCleanup = bindStaticResetListeners(video);
+	resetStaticCheck();
+}
 
 export async function updateVideoAmbientSettings(value?: any, settingId?: string) {
 	if (typeof settingId === "string") {
@@ -202,8 +218,12 @@ export async function enableVideoAmbient() {
 		updatePositionLoop();
 	};
 
-	init();
-	state.navigateCleanup = onYoutubeNavigate(init);
+	const onNavigate = () => {
+		init();
+		bindStaticReset();
+	};
+	onNavigate();
+	state.navigateCleanup = onYoutubeNavigate(onNavigate);
 	state.fullscreenCleanup = onYoutubeFullscreen((fullscreen) => {
 		if (fullscreen && settings.disableFullscreen) {
 			fadeOut();
@@ -212,9 +232,11 @@ export async function enableVideoAmbient() {
 		}
 	});
 	state.smallModeCleanup = onYoutubeSmallMode((smallMode) => {
+		state.smallMode = smallMode;
 		if (smallMode) {
 			fadeOut();
 		} else if (state.enabled && state.sessionId === mySession) {
+			resetRuntimeStats();
 			render();
 		}
 	});
@@ -242,10 +264,7 @@ export async function disableVideoAmbient(force = false) {
 	state.worker?.terminate();
 	state.sessionId++;
 
-	if (state.pendingBitmap) {
-		state.pendingBitmap.close();
-		state.pendingBitmap = null;
-	}
+	resetRuntimeStats();
 
 	if (state.debugContainer) {
 		state.debugContainer.remove();
@@ -255,6 +274,11 @@ export async function disableVideoAmbient(force = false) {
 	if (state.navigateCleanup) {
 		state.navigateCleanup();
 		state.navigateCleanup = null;
+	}
+
+	if (state.staticResetCleanup) {
+		state.staticResetCleanup();
+		state.staticResetCleanup = null;
 	}
 
 	if (state.fullscreenCleanup) {
@@ -267,8 +291,6 @@ export async function disableVideoAmbient(force = false) {
 		state.smallModeCleanup = null;
 	}
 
-	resetLastRect();
-
 	Object.assign(state, {
 		container: null,
 		wrapper: null,
@@ -276,21 +298,16 @@ export async function disableVideoAmbient(force = false) {
 		worker: null,
 		localRenderer: null,
 		overlay: null,
-		isStatic: false,
 		isFadedIn: false,
-		isProcessing: false,
-		isCapturing: false,
 		navigateCleanup: null,
 		fullscreenCleanup: null,
 		smallModeCleanup: null,
+		staticResetCleanup: null,
 		layoutAnimationFrame: null,
 		renderTimeout: null,
 		animationFrame: null,
 		videoFrameCallbackId: null,
-		frameCount: 0,
 		lastTime: 0,
-		laggedFrames: 0,
-		droppedFrames: 0,
 		lastProcessTime: 0,
 		renderMethod: "Unknown",
 	});

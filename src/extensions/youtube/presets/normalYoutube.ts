@@ -51,6 +51,7 @@ export const normalYoutubeSettings = {
 	EnableTransparencyLayout: false,
 	EnableUICleanup: false,
 	EnableVideoCentering: false,
+	EnableYouTubeDarkMode: false,
 	EnhancementBetterChannelName: false,
 	EnhancementBetterChannelTabs: false,
 	GlobalCornerRadius: 12,

@@ -5,7 +5,6 @@
 export const PREVIEW_PLACEMENT = {
 	preferredWidth: 380,
 	minWidth: 240,
-	gap: 12,
 	margin: 12,
 	sideOrder: ["right", "left", "below", "above"],
 	visibleThreshold: 0.15,
@@ -27,7 +26,7 @@ export type Rect = { left: number; top: number; width: number; height: number };
 
 export type FloatingSide = (typeof PREVIEW_PLACEMENT.sideOrder)[number];
 
-export type FloatingPlacement = { side: FloatingSide; x: number; y: number; width: number };
+export type FloatingPlacement = { side: FloatingSide; x: number; y: number; width: number; maxHeight: number };
 
 export type FloatingPlacementInput = {
 	windowRect: Rect;
@@ -36,7 +35,6 @@ export type FloatingPlacementInput = {
 	min: { width: number };
 	chromeHeight: number;
 	aspect?: number;
-	gap?: number;
 	margin?: number;
 	order?: readonly FloatingSide[];
 };
@@ -55,17 +53,17 @@ function isHorizontal(side: FloatingSide): boolean {
 	return side === "right" || side === "left";
 }
 
-type SideInput = { chromeHeight: number; aspect: number; gap: number; margin: number };
+type SideInput = { chromeHeight: number; aspect: number; margin: number };
 
 /** Widest card width that still leaves room for its height on this side. */
 function sideMaxWidth(side: FloatingSide, rect: Rect, viewport: ViewportSize, input: SideInput): number {
-	const { margin, gap, aspect, chromeHeight } = input;
+	const { margin, aspect, chromeHeight } = input;
 	const heightLimit = (viewport.height - margin * 2 - chromeHeight) * aspect;
 	if (isHorizontal(side)) {
-		const room = side === "right" ? viewport.width - margin - (rect.left + rect.width + gap) : rect.left - gap - margin;
+		const room = side === "right" ? viewport.width - margin - (rect.left + rect.width) : rect.left - margin;
 		return Math.min(room, heightLimit);
 	}
-	const room = side === "below" ? viewport.height - margin - (rect.top + rect.height + gap) : rect.top - gap - margin;
+	const room = side === "below" ? viewport.height - margin - (rect.top + rect.height) : rect.top - margin;
 	return Math.min(viewport.width - margin * 2, (room - chromeHeight) * aspect);
 }
 
@@ -77,25 +75,26 @@ function placeOnSide(
 	input: SideInput,
 	width: number,
 ): FloatingPlacement | null {
-	const { margin, gap, aspect, chromeHeight } = input;
+	const { margin, aspect, chromeHeight } = input;
 	const height = width / aspect + chromeHeight;
 	if (height > viewport.height - margin * 2 || width <= 0) return null;
 
 	if (isHorizontal(side)) {
-		const edgeRight = rect.left + rect.width + gap;
-		const room = side === "right" ? viewport.width - margin - edgeRight : rect.left - gap - margin;
+		const edgeRight = rect.left + rect.width;
+		const room = side === "right" ? viewport.width - margin - edgeRight : rect.left - margin;
 		if (width > room) return null;
-		const x = side === "right" ? edgeRight : rect.left - gap - width;
+		const x = side === "right" ? edgeRight : rect.left - width;
 		const y = clamp(rect.top, margin, viewport.height - margin - height);
-		return { side, x, y, width };
+		const maxHeight = Math.max(height, rect.top + rect.height - y);
+		return { side, x, y, width, maxHeight };
 	}
 
-	const edgeBelow = rect.top + rect.height + gap;
-	const room = side === "below" ? viewport.height - margin - edgeBelow : rect.top - gap - margin;
+	const edgeBelow = rect.top + rect.height;
+	const room = side === "below" ? viewport.height - margin - edgeBelow : rect.top - margin;
 	if (height > room || width > viewport.width - margin * 2) return null;
-	const y = side === "below" ? edgeBelow : rect.top - gap - height;
+	const y = side === "below" ? edgeBelow : rect.top - height;
 	const x = clamp(rect.left + rect.width / 2 - width / 2, margin, viewport.width - margin - width);
-	return { side, x, y, width };
+	return { side, x, y, width, maxHeight: room };
 }
 
 // ============================
@@ -112,7 +111,6 @@ export function pickFloatingPlacement(input: FloatingPlacementInput): FloatingPl
 	const sideInput: SideInput = {
 		chromeHeight,
 		aspect: input.aspect ?? PREVIEW_PLACEMENT.previewAspect,
-		gap: input.gap ?? PREVIEW_PLACEMENT.gap,
 		margin: input.margin ?? PREVIEW_PLACEMENT.margin,
 	};
 	const order = input.order ?? PREVIEW_PLACEMENT.sideOrder;

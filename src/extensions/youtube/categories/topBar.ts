@@ -1,4 +1,6 @@
 import { type Category } from "@settings/types/styleshiftTypes";
+import { accountMenuCss } from "../features/css/accountMenu";
+import { mealbarPromoCss } from "../features/css/mealbarPromo";
 import { SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR, joinSelectors } from "./selectors";
 
 let topbarScrollHandler: (() => void) | null = null;
@@ -85,6 +87,7 @@ export const topBarCategory: Category = {
 				"Customizes the background color of the top header. Best used with 'See-through top bar' for a smooth transition while scrolling.",
 			value: "#00000080",
 			varCss: "--nt-topbar-bg",
+			constantCss: accountMenuCss + mealbarPromoCss,
 		},
 		{
 			type: "checkbox",
@@ -202,12 +205,14 @@ export const topBarCategory: Category = {
 			description: "Make the sidebar float, container like.",
 			value: true,
 			enableCss: `
-				#guide[position="left"] {
+				#guide[position="left"],
+				#guide[position=""] {
 					left: 10px;
 					bottom: 10px;
 				}
-				
-				#guide[position="left"] > div {
+
+				#guide[position="left"] > div,
+				#guide[position=""] > div {
 					height: 100%;
 					border-radius: var(--nt-sidebar-roundness);
 					overflow: hidden;
@@ -232,7 +237,8 @@ export const topBarCategory: Category = {
 			description: "Add a blur effect to the sidebar.",
 			value: false,
 			enableCss: `
-				#guide[position="left"] {
+				#guide[position="left"],
+				#guide[position=""] {
 					backdrop-filter: blur(10px);
 				}
 			`,

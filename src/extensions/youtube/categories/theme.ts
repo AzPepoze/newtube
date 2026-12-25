@@ -23,6 +23,17 @@ export const themeCategory: Category = {
 	settings: [
 		{
 			type: "subText",
+			text: "YouTube",
+		},
+		{
+			type: "checkbox",
+			id: "EnableYouTubeDarkMode",
+			name: "YouTube dark mode",
+			description: "Keeps YouTube in its dark theme while StyleShift is enabled.",
+			value: true,
+		},
+		{
+			type: "subText",
 			text: "Colors",
 		},
 		{

@@ -1,5 +1,3 @@
-import { normalYoutubeSettings } from "./presets/normalYoutube";
-
 /** The full StyleShift look. Presets start from this map. */
 export const currentLookSettings = {
 	AnimationHoverVideoPreview: true,
@@ -79,6 +77,7 @@ export const currentLookSettings = {
 	EnableTransparencyLayout: true,
 	EnableUICleanup: true,
 	EnableVideoCentering: true,
+	EnableYouTubeDarkMode: true,
 	EndScreenOverlayColor: "#00000080",
 	EndScreenVideoHoverColor: "#00000050",
 	EnhancementAutoChatReplay: false,
@@ -195,12 +194,14 @@ export const currentLookSettings = {
 	YouTubeBackgroundVideoId: "",
 };
 
-/** Fresh installs start on Normal YouTube. The welcome page lets the user pick another look. */
+/**
+ * Fresh installs start on the StyleShift defaults. The welcome page and the Extension settings
+ * button offer other starts, such as Normal YouTube.
+ */
 export const defaultSetting = {
 	themeId: "current",
 	themeName: "Current Settings",
 	currentSettings: {
 		...currentLookSettings,
-		...normalYoutubeSettings,
 	},
 };

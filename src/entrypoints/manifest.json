@@ -74,6 +74,9 @@
 				"mac": "Command+Shift+A"
 			},
 			"description": "Toggle Developer Mode"
+		},
+		"capture_diagnostics": {
+			"description": "Take a diagnostics snapshot"
 		}
 	},
 	"permissions": ["storage", "unlimitedStorage", "scripting"],

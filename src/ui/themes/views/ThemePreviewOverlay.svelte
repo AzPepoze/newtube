@@ -6,6 +6,8 @@
 	import Icon from "@base/Icon.svelte";
 	import { logger } from "@shared/logger";
 	import CapsuleTabs from "@ui/window/views/CapsuleTabs.svelte";
+	import WindowFooter from "@ui/window/views/WindowFooter.svelte";
+	import { applyThemeToElement } from "@ui/themes/theme";
 	import { onMount } from "svelte";
 	import { fade, scale } from "svelte/transition";
 
@@ -32,12 +34,18 @@
 	} = $props();
 
 	let iframeEl = $state<HTMLIFrameElement | null>(null);
+	let overlayEl = $state<HTMLElement | null>(null);
 	let isLoading = $state(true);
 	let mounted = $state(false);
 	let previewSource = $state<"store" | "mockup">("store");
 
 	onMount(() => {
 		mounted = true;
+	});
+
+	$effect(() => {
+		if (!overlayEl) return;
+		void applyThemeToElement(overlayEl);
 	});
 
 	let applyIcon = $derived(isStoreItem ? (isInstalled ? "check_circle" : "download") : "check_circle");
@@ -139,6 +147,7 @@
 
 {#if isOpen && mounted && theme}
 	<div
+		bind:this={overlayEl}
 		class="styleshift-main top-level-preview-overlay"
 		transition:fade={{ duration: 200 }}
 		onoutroend={() => {
@@ -189,61 +198,41 @@
 			</div>
 
 			<div class="floating-footer-bar">
-				<div class="footer-actions">
-					<Button
-						class="preview-footer-btn primary-live-btn"
-						fontSize={12.5}
-						iconSize={16}
-						setting={{
-							type: "button",
-							name: "Apply as Live Preview",
-							icon: "visibility",
-							color: "var(--theme-0)",
-							clickFunction: () => onApplyLivePreview(theme),
-						}}
-					/>
-
-					<div title={applyTitle}>
+				<WindowFooter>
+					{#snippet start()}
 						<Button
-							class="preview-footer-btn apply-btn icon-only-btn"
-							fontSize={0}
-							iconSize={18}
+							size="footer"
+							variant="subtle"
 							setting={{
 								type: "button",
-								name: "",
-								icon: applyIcon,
+								name: "Live preview",
+								icon: "visibility",
 								color: "var(--theme-0)",
-								clickFunction: () => onApply(theme),
+								clickFunction: () => onApplyLivePreview(theme),
 							}}
 						/>
-					</div>
 
-					{#if isStoreItem && onSave}
-						<div title="Save Theme">
+						{#if isStoreItem && onSave}
 							<Button
-								class="preview-footer-btn save-btn icon-only-btn"
-								fontSize={0}
-								iconSize={18}
+								size="footer"
+								variant="subtle"
 								setting={{
 									type: "button",
-									name: "",
+									name: "Save",
 									icon: "save",
 									color: "var(--font-color)",
 									clickFunction: () => onSave(theme),
 								}}
 							/>
-						</div>
-					{/if}
+						{/if}
 
-					{#if theme.themeId}
-						<div title="Open Store Page">
+						{#if theme.themeId}
 							<Button
-								class="preview-footer-btn store-btn icon-only-btn"
-								fontSize={0}
-								iconSize={18}
+								size="footer"
+								variant="subtle"
 								setting={{
 									type: "button",
-									name: "",
+									name: "Store",
 									icon: "open_in_new",
 									color: "var(--font-color-dim)",
 									clickFunction: () => {
@@ -255,9 +244,23 @@
 									},
 								}}
 							/>
-						</div>
-					{/if}
-				</div>
+						{/if}
+					{/snippet}
+
+					{#snippet end()}
+						<Button
+							size="footer"
+							variant="primary"
+							setting={{
+								type: "button",
+								name: applyTitle,
+								icon: applyIcon,
+								color: "var(--theme-0)",
+								clickFunction: () => onApply(theme),
+							}}
+						/>
+					{/snippet}
+				</WindowFooter>
 			</div>
 		</div>
 	</div>
@@ -409,131 +412,12 @@
 
 	.floating-footer-bar {
 		margin-top: 14px;
-		padding: 10px 20px;
 		background: var(--window-bg);
 		backdrop-filter: blur(20px);
 		border: 1px solid var(--fg-opacity-15);
 		border-radius: 18px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-wrap: wrap;
-		gap: 16px;
 		box-shadow: 0 10px 30px var(--shadow-color);
-		border-top: 2px solid var(--theme-0);
-
-		.footer-actions {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			flex-wrap: wrap;
-			gap: 10px;
-		}
-	}
-
-	:global(.preview-footer-btn) {
-		height: 38px;
-		padding: 0 16px !important;
-		border-radius: 11px !important;
-		width: auto !important;
-		font-size: 13px !important;
-		font-weight: 700 !important;
-		box-shadow: none;
-		transition: all 0.2s ease !important;
-		cursor: pointer;
-		box-sizing: border-box;
-
-		:global(.styleshift-main-description .setting-name) {
-			font-weight: 700 !important;
-		}
-	}
-
-	:global(.preview-footer-btn.icon-only-btn) {
-		width: 38px !important;
-		height: 38px !important;
-		padding: 0 !important;
-		display: flex !important;
-		justify-content: center !important;
-		align-items: center !important;
-		border-radius: 11px !important;
-
-		:global(.styleshift-button-icon) {
-			margin-right: 0 !important;
-		}
-
-		:global(.styleshift-main-description) {
-			display: none !important;
-		}
-	}
-
-	:global(.preview-footer-btn.primary-live-btn) {
-		background: transparent !important;
-		border: 1px solid var(--theme-0) !important;
-		color: var(--theme-0) !important;
-		box-shadow:
-			0 0 0 1px var(--theme-0-20),
-			0 6px 18px var(--theme-0-20) !important;
-		font-size: 13.5px !important;
-
-		&:hover {
-			background: var(--theme-0) !important;
-			color: #ffffff !important;
-			transform: translateY(-1px);
-			box-shadow: 0 4px 15px var(--theme-0-30) !important;
-		}
-	}
-
-	:global(.preview-footer-btn.apply-btn) {
-		background: var(--theme-0) !important;
-		border: 1px solid var(--theme-0) !important;
-		color: #ffffff !important;
-
-		&:hover {
-			filter: brightness(1.15);
-			transform: translateY(-1px);
-		}
-	}
-
-	:global(.preview-footer-btn.save-btn) {
-		background: var(--fg-opacity-08) !important;
-		border: 1px solid var(--fg-opacity-15) !important;
-		color: var(--font-color) !important;
-
-		&:hover {
-			background: var(--fg-opacity-15) !important;
-			transform: translateY(-1px);
-		}
-	}
-
-	:global(.preview-footer-btn.store-btn) {
-		background: var(--fg-opacity-05) !important;
-		border: 1px solid var(--fg-opacity-10) !important;
-		color: var(--font-color-dim) !important;
-
-		&:hover {
-			background: var(--fg-opacity-12) !important;
-			border-color: var(--fg-opacity-20) !important;
-			color: var(--font-color) !important;
-			transform: translateY(-1px);
-		}
-	}
-
-	:global(.preview-footer-btn.close-btn) {
-		background: var(--theme-error-10) !important;
-		border: 1px solid var(--theme-error-30) !important;
-		color: var(--theme-error) !important;
-		border-radius: 50% !important;
-		width: 40px !important;
-		height: 40px !important;
-		padding: 0 !important;
-		margin-left: 4px;
-		box-shadow: 0 0 0 2px var(--theme-error-10) !important;
-
-		&:hover {
-			background: var(--theme-error-50) !important;
-			color: #ffffff !important;
-			transform: translateY(-1px);
-		}
+		overflow: hidden;
 	}
 
 	@keyframes spin {

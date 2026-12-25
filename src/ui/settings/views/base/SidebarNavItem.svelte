@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { CategoryNameWithIcon } from "@settings/types/styleshiftTypes";
+	import { getCategoryParts } from "@ui/window/utils";
 	import LeftTitle from "./LeftTitle.svelte";
 
 	let {
@@ -27,6 +28,7 @@
 	} = $props();
 
 	let settled = $state(false);
+	let label = $derived(getCategoryParts(category as any).text);
 
 	function handleEntryEnd(event: AnimationEvent) {
 		if (event.target === event.currentTarget) settled = true;
@@ -37,6 +39,7 @@
 	class="styleshift-sidebar-item-wrapper"
 	class:settled
 	{style}
+	title={label}
 	onclick={onSelect}
 	onanimationend={handleEntryEnd}
 	use:action={actionArg}

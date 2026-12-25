@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { showThemeManager, subscribeLivePreview, subscribeThemeManagerOpen } from "@ui/themes/themeManagerService";
+	import { subscribeLivePreview, subscribeThemeManagerOpen } from "@ui/themes/themeManagerService";
 	import { onMount } from "svelte";
 	import { backOut, quintOut } from "svelte/easing";
 	import { fade, fly, scale } from "svelte/transition";
 	import ConfettiOverlay from "../../../ui/tutorial/tour/ConfettiOverlay.svelte";
+	import { applyStyleShiftDefaults, pickATheme, startFromScratch } from "../startLookChoice";
+	import StartLookChoice from "./StartLookChoice.svelte";
 	import WelcomeButton from "./WelcomeButton.svelte";
 	import WelcomeHeading from "./WelcomeHeading.svelte";
 	import WelcomeLogo from "./WelcomeLogo.svelte";
@@ -55,11 +57,6 @@
 		if (event.key === "ArrowLeft") back();
 	}
 
-	/** Hides the welcome while the Theme window is open. It fades back in when the window closes. */
-	function openThemeWindow() {
-		void showThemeManager("installed");
-	}
-
 	function finish() {
 		visible = false;
 		setTimeout(onDone, 500);
@@ -84,8 +81,12 @@
 {#snippet look()}
 	<div class="Look-Step">
 		<WelcomeHeading text="Pick your look" />
-		<p class="Lead">Open the theme window to try a look on YouTube. Keep it to save it.</p>
-		<WelcomeButton label="Open themes" onClick={openThemeWindow} variant="highlight" />
+		<p class="Lead">Choose how to start. You can change it later in Extension settings.</p>
+		<StartLookChoice
+			onDefaults={() => void applyStyleShiftDefaults()}
+			onFromScratch={() => void startFromScratch()}
+			onPickTheme={pickATheme}
+		/>
 	</div>
 {/snippet}
 
@@ -250,6 +251,7 @@
 	}
 
 	.Look-Step {
+		width: 100%;
 		display: flex;
 		flex-direction: column;
 		align-items: center;

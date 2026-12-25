@@ -2,7 +2,9 @@ import { checkAndUpdateTheme, initWebsiteIntegration } from "@core/theme/storeIn
 import { validateOrigin } from "@core/theme/manager";
 import { enableSettingsButton } from "./features/newtubeSettingsButton";
 import { initControlPanelSync } from "./features/controlPanelSync";
+import { initControlPanelClickGuard } from "./features/controlPanelClickGuard";
 import { checkAndShowWelcome } from "./welcome";
+import { OPTIONAL_EXTERNAL_STORAGE_KEYS } from "@core/storage/storageKeys";
 
 /**
  * Checks if the extension logic should run on this URL.
@@ -24,6 +26,7 @@ export function shouldEnableExtension(): boolean {
 export async function appBootstrap() {
 	enableSettingsButton();
 	initControlPanelSync();
+	initControlPanelClickGuard();
 	await checkAndShowWelcome();
 	await checkAndUpdateTheme();
 }
@@ -32,5 +35,5 @@ export async function appBootstrap() {
  * Provides optional external storage keys to the StyleShift storage manager.
  */
 export function getOptionalExternalStorageKeys(): string[] {
-	return ["themes", "welcomeShown", "activeTheme", "lastSeenVersion", "presetsSeeded"];
+	return OPTIONAL_EXTERNAL_STORAGE_KEYS;
 }

@@ -1,11 +1,15 @@
 /// <reference types="bun" />
 import path from "path";
-import { type Driver, waitFor } from "./driver";
+import { type Driver, type EvaluateOptions, type FileChooserWait, waitFor } from "./driver";
+import { type ConsoleLine, consoleFromCdp, recordConsoleLine } from "./console";
 import { REPO, portOpen } from "./launch-shared";
 
 const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? "/usr/bin/chromium";
 const EXTENSION_DIR = path.join(REPO, "out/dist/chromium");
 const WORKER_TIMEOUT_MS = 10000;
+const FILE_CHOOSER_TIMEOUT_MS = 10000;
+
+type CdpSend = (method: string, params?: Record<string, unknown>) => Promise<any>;
 
 interface DevToolsTarget {
 	type: string;
@@ -85,6 +89,13 @@ export async function launchChromium(port: number, profile: string): Promise<num
 	return proc.pid;
 }
 
+/** Sets the files of the input that opened a file chooser (`backendNodeId` from Page.fileChooserOpened). */
+async function setChosenFiles(send: CdpSend, files: string[], backendNodeId: number): Promise<void> {
+	await send("DOM.enable");
+	const result = await send("DOM.setFileInputFiles", { files, backendNodeId });
+	if (result.error) throw new Error(`Could not set the files of the file chooser: ${result.error.message}`);
+}
+
 /** Connects to the first page tab over CDP. Dark YouTube via its preference cookie. */
 export async function connectChromium(port: number): Promise<Driver> {
 	const created = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
@@ -94,13 +105,18 @@ export async function connectChromium(port: number): Promise<Driver> {
 		ws.onerror = reject;
 	});
 
+	const consoleBuffer: ConsoleLine[] = [];
 	let nextId = 0;
 	const pending = new Map<number, (message: any) => void>();
+	let onFileChooser: ((params: any) => void) | null = null;
 	ws.onmessage = (event) => {
 		const message = JSON.parse(String(event.data));
 		if (message.id && pending.has(message.id)) pending.get(message.id)!(message);
+		if (message.method === "Page.fileChooserOpened") onFileChooser?.(message.params);
+		const line = message.method && consoleFromCdp(message.method, message.params, created.id);
+		if (line) recordConsoleLine(consoleBuffer, line);
 	};
-	const send = (method: string, params: Record<string, unknown> = {}) =>
+	const send: CdpSend = (method, params = {}) =>
 		new Promise<any>((resolve) => {
 			const id = ++nextId;
 			pending.set(id, (message) => {
@@ -110,10 +126,26 @@ export async function connectChromium(port: number): Promise<Driver> {
 			ws.send(JSON.stringify({ id, method, params }));
 		});
 
+	/** Resolves once the next file chooser got `files`; rejects after FILE_CHOOSER_TIMEOUT_MS. Interception stays off after it. */
+	const waitForFileChooser = (files: string[]) =>
+		new Promise<void>((resolve, reject) => {
+			const timer = setTimeout(() => {
+				onFileChooser = null;
+				reject(new Error(`No file chooser opened within ${FILE_CHOOSER_TIMEOUT_MS / 1000}s`));
+			}, FILE_CHOOSER_TIMEOUT_MS);
+			onFileChooser = (params) => {
+				clearTimeout(timer);
+				onFileChooser = null;
+				setChosenFiles(send, files, params.backendNodeId).then(resolve, reject);
+			};
+		}).finally(() => send("Page.setInterceptFileChooserDialog", { enabled: false }));
+
 	await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
 	await send("Network.enable");
 	await send("Network.setCookie", { name: "PREF", value: "f6=400&hl=en", domain: ".youtube.com", path: "/" });
 	await send("Page.enable");
+	await send("Runtime.enable");
+	await send("Log.enable");
 
 	const driver: Driver = {
 		async goto(url) {
@@ -123,8 +155,13 @@ export async function connectChromium(port: number): Promise<Driver> {
 				timeoutMs: 30000,
 			});
 		},
-		async evaluate<T>(expression: string) {
-			const result = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+		async evaluate<T>(expression: string, options: EvaluateOptions = {}) {
+			const result = await send("Runtime.evaluate", {
+				expression,
+				returnByValue: true,
+				awaitPromise: true,
+				userGesture: options.userGesture ?? false,
+			});
 			if (result.exceptionDetails) throw new Error(`Page script failed: ${result.exceptionDetails.text}`);
 			return result.result?.value as T;
 		},
@@ -142,12 +179,21 @@ export async function connectChromium(port: number): Promise<Driver> {
 			});
 			return evaluateInTarget<T>(wsUrl, expression);
 		},
+		async armFileChooser(files: string[]): Promise<FileChooserWait> {
+			await send("Page.setInterceptFileChooserDialog", { enabled: true });
+			const chosen = waitForFileChooser(files);
+			chosen.catch(() => {});
+			return () => chosen;
+		},
 		async setViewport(width, height) {
 			await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
 		},
 		async screenshot(file) {
 			const shot = await send("Page.captureScreenshot", { format: "png" });
 			await Bun.write(file, Buffer.from(shot.data, "base64"));
+		},
+		consoleLines() {
+			return [...consoleBuffer];
 		},
 		async close() {
 			ws.close();

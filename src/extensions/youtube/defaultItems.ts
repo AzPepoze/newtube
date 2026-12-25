@@ -14,7 +14,9 @@ import { playCelebration } from "@ui/tutorial/celebrationService";
 import { showThemeManager } from "@ui/themes/themeManagerService";
 import { showAlert, showSelection, showUserConfirmation, showUserPrompt } from "@ui/window/windowFactory";
 import { showTryImportOldNPreset } from "./dangerzone";
-import { openShareReport } from "./features/diagnostics/export";
+import { captureDiagnosticsAfterDelay } from "./features/diagnostics/delayedCapture";
+import { DIAGNOSTICS_SNAPSHOT_DELAY_DEFAULT_SECONDS, DIAGNOSTICS_SNAPSHOT_DELAY_SETTING_ID } from "./constants";
+import { showStartLookChoice } from "./startLookChoice";
 import { showWelcome } from "./welcome";
 
 const diagnosticsLinkStyle = [
@@ -31,6 +33,9 @@ const diagnosticsIntroHtml = `
 <div style="display: flex; flex-direction: column; gap: 14px; width: 100%;">
 	<p style="margin: 0;">
 		<b>Press Share report</b> so I can find and fix your problem faster. You choose what to share, and the preview shows exactly what is sent.
+	</p>
+	<p style="margin: 0;">
+		<b>Shortcut:</b> set one for "Take a diagnostics snapshot" in your browser's extension shortcuts page (I suggest Alt+Shift+D).
 	</p>
 	<div>
 		<b>By default the report has:</b>
@@ -260,6 +265,17 @@ const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 				require: { EnableSettingsBackgroundBlur: true },
 			},
 
+			{
+				clickFunction: showStartLookChoice,
+				color: "#7f5db7",
+				description: "Choose how to start: StyleShift defaults, Normal YouTube, or a theme.",
+				fontSize: 15,
+				id: "startLookChoice",
+				name: "Choose how to start",
+				align: "left",
+				type: "button",
+				icon: "tune",
+			},
 			{
 				clickFunction: 'window.open("https://github.com/AzPepoze/Newtube");',
 				color: "#2e16feff",
@@ -506,12 +522,24 @@ const defaultStyleShiftItems: (Category | SeparateCategory)[] = [
 				align: "left",
 			},
 			{
+				type: "numberSlide",
+				id: DIAGNOSTICS_SNAPSHOT_DELAY_SETTING_ID,
+				name: "Snapshot delay",
+				description:
+					"Seconds to wait after Share report or the shortcut before the snapshot is taken, so you can get the page ready.",
+				value: DIAGNOSTICS_SNAPSHOT_DELAY_DEFAULT_SECONDS,
+				min: 0,
+				max: 10,
+				step: 0.5,
+				unit: "s",
+			},
+			{
 				type: "button",
 				id: "ShareReportButton",
 				name: "Share report",
 				description:
 					"Builds a report of your layout, styling and settings, then opens a preview. Pick what to include, then copy it or save it as a .json file. Nothing is sent automatically.",
-				clickFunction: openShareReport,
+				clickFunction: captureDiagnosticsAfterDelay,
 				color: "#7f5db7",
 				fontSize: 15,
 				align: "left",

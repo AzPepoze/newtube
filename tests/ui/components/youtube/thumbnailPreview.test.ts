@@ -7,6 +7,10 @@ import {
 	resolveThumbnailPreview,
 } from "../../../../src/ui/components/youtube/thumbnailPreview";
 import { currentLookSettings } from "../../../../src/extensions/youtube/defaultSettings";
+import {
+	THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS,
+	THUMBNAIL_TIME_WRAPPER_SELECTOR,
+} from "../../../../src/extensions/youtube/categories/selectors";
 
 test("uses the requested starter thumbnail", () => {
 	expect(DEFAULT_THUMBNAIL_PREVIEW_IMAGE).toBe("https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg");
@@ -131,4 +135,20 @@ test("every preview setting id is part of the stored look", () => {
 	const missing = THUMBNAIL_PREVIEW_SETTING_IDS.filter((id) => !Object.hasOwn(currentLookSettings, id));
 
 	expect(missing).toEqual([]);
+});
+
+test("the shared badge container list covers video and music/playlist overlays", () => {
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain(
+		"yt-thumbnail-bottom-overlay-view-model .ytThumbnailBottomOverlayViewModelBadgeContainer",
+	);
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).toContain(
+		"yt-thumbnail-overlay-badge-view-model.ytThumbnailOverlayBadgeViewModelBottomEnd",
+	);
+	expect(THUMBNAIL_TIME_BADGE_CONTAINER_SELECTORS).not.toContain("yt-thumbnail-overlay-badge-view-model");
+});
+
+test("the shared wrapper selector covers the music/playlist badge wrapper", () => {
+	expect(THUMBNAIL_TIME_WRAPPER_SELECTOR).toContain(
+		"yt-thumbnail-overlay-badge-view-model.ytThumbnailOverlayBadgeViewModelBottomEnd > yt-thumbnail-badge-view-model",
+	);
 });

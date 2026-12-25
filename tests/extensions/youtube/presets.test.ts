@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { expect, test } from "bun:test";
-import { currentLookSettings, defaultSetting } from "../../../src/extensions/youtube/defaultSettings";
+import { currentLookSettings } from "../../../src/extensions/youtube/defaultSettings";
 import { mergeBundledPresets, PRESET_THEMES, refreshBundledPresetList } from "../../../src/extensions/youtube/presets";
 
 test("preset ids and names are unique and filled", () => {
@@ -21,14 +21,6 @@ test("every preset only sets keys that exist in the settings map", () => {
 			expect(Object.hasOwn(currentLookSettings, key)).toBe(true);
 		}
 	}
-});
-
-test("fresh install default is the Normal YouTube preset", () => {
-	const normal = PRESET_THEMES.find((preset) => preset.themeId === "preset-normal-youtube");
-
-	expect(normal).toBeDefined();
-	expect(defaultSetting.currentSettings).toEqual(normal.currentSettings);
-	expect(defaultSetting.currentSettings.EnableBackground).toBe(false);
 });
 
 test("merge gives a fresh install every bundled preset", () => {

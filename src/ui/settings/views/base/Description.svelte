@@ -80,6 +80,7 @@
 <style lang="scss">
 	.styleshift-main-description {
 		flex: 1;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;

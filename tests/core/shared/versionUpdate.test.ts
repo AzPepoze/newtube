@@ -8,8 +8,15 @@ const notifications = [];
 let persistenceFails = false;
 
 mock.module("@core/storage/manager", () => ({
+	wipeAllExtensionStorage: async () => {},
+	getUserSetting: async () => {},
+	saveAddOnStyleShiftItems: async () => {},
+	initializeStorageConnection: async () => {},
+	suppressStoragePersistence: async () => {},
+	ALLOWED_STORAGE_KEYS: ["currentSettings", "addOnStyleShiftItems"],
 	cachedStorageData: data,
 	EXTERNAL_STORAGE_KEYS: [],
+	getFromStorage: async (key) => data[key] ?? null,
 	getRootValue: async (key) => data[key],
 	saveRootValue: async (key, value) => {
 		if (persistenceFails) throw new Error("Storage unavailable");
@@ -24,11 +31,40 @@ mock.module("@core/storage/manager", () => ({
 	persistCachedDataToStorage: async () => true,
 	saveToStorage: async () => true,
 }));
-mock.module("@settings/registry/items", () => ({ getSettingsList: () => ({}) }));
+mock.module("@settings/registry/items", () => ({
+	getStyleShiftItems: () => {},
+	getAddOnItems: () => {},
+	getBuiltInItems: () => {},
+	getAddOnSettings: () => {},
+	getAllStyleShiftItems: () => {},
+	getAllStyleShiftCategoriesOnly: () => {},
+	getAllStyleShiftSettings: () => {},
+	findExistSettings: () => {},
+	getSettingCategory: () => {},
+	findExistCategory: () => {},
+	updateStyleShiftItems: () => {},
+	getSettingById: () => {},
+	findAddOnCategory: () => {},
+	addSettingToCategory: () => {},
+	removeSetting: () => {},
+	addCategory: () => {},
+	removeCategory: () => {},
+	getSettingsList: () => ({}),
+}));
 mock.module("@core/shared/notifications", () => ({
+	createError: async () => {},
+	createWarning: async () => {},
+	createSuccess: async () => {},
 	createNotification: async (notification) => notifications.push(notification),
 }));
-mock.module("@core/theme/config", () => ({ STYLESHIFT_VERSION: "2.0.0" }));
+mock.module("@core/theme/config", () => ({
+	STYLESHIFT_VERSION: "2.0.0",
+	STYLESHIFT_STORE_ORIGINS: ["https://newtube.azpepoze.com"],
+	STYLESHIFT_STORE_API_URL: "https://api-newtube.azpepoze.com",
+	STYLESHIFT_STORE_URL: "https://newtube.azpepoze.com/themes",
+	STYLESHIFT_STORE_DISCOVER_URL: "https://newtube.azpepoze.com/discover",
+	STYLESHIFT_STORE_PREVIEW_URL: "https://newtube.azpepoze.com/themes/preview",
+}));
 mock.module("@shared/logger", () => ({ logger: { debug() {}, info() {}, warn() {}, error() {} } }));
 
 const { checkAndShowUpdateNotification } = await import("../../../src/core/shared/versionUpdate");

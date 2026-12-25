@@ -3,6 +3,7 @@
 	import CodeEditor from "@editor/CodeEditor.svelte";
 	import Icon from "@base/Icon.svelte";
 	import IconButton from "@base/IconButton.svelte";
+	import Button from "@controls/Button.svelte";
 	import SettingsGroup from "@base/SettingsGroup.svelte";
 	import SidebarNavItem from "@base/SidebarNavItem.svelte";
 	import { hoverPreview, type HoverPreviewConfig } from "@ui/settings/hoverPreview";
@@ -12,6 +13,7 @@
 	import type { QuickCustomizeMetadata, QuickCustomizeMode } from "@settings/types/styleshiftTypes";
 	import { onDestroy, onMount } from "svelte";
 	import CapsuleTabs from "../../window/views/CapsuleTabs.svelte";
+	import WindowFooter from "../../window/views/WindowFooter.svelte";
 	import QuickControlRow from "./QuickControlRow.svelte";
 	import { QuickCustomizeController } from "../QuickCustomizeController.svelte";
 
@@ -181,15 +183,31 @@
 		{/if}
 	</div>
 
-	<div class="modal-footer">
-		<span class="enabled-summary">
-			{controller.enabledCount} on — {controller.enabledLabels || "nothing yet"}
-		</span>
-		<button class="btn-secondary" onclick={onClose}>Cancel</button>
-		<button class="btn-primary" disabled={controller.enabledCount === 0} onclick={() => controller.handleSave()}>
-			Save ({controller.enabledCount})
-		</button>
-	</div>
+	<WindowFooter>
+		{#snippet start()}
+			<span class="enabled-summary">
+				{controller.enabledCount} on — {controller.enabledLabels || "nothing yet"}
+			</span>
+		{/snippet}
+		{#snippet end()}
+			<Button
+				size="footer"
+				variant="ghost"
+				setting={{ type: "button", name: "Cancel", color: "var(--fg-opacity-20)", clickFunction: onClose }}
+			/>
+			<Button
+				size="footer"
+				variant="primary"
+				disabled={controller.enabledCount === 0}
+				setting={{
+					type: "button",
+					name: `Save (${controller.enabledCount})`,
+					color: "var(--theme-0)",
+					clickFunction: () => controller.handleSave(),
+				}}
+			/>
+		{/snippet}
+	</WindowFooter>
 </div>
 
 <style lang="scss">
@@ -214,6 +232,8 @@
 
 	.selector-chip {
 		margin: 10px 20px 0;
+		font-weight: 600;
+		font-size: 13px;
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -314,57 +334,13 @@
 		}
 	}
 
-	.modal-footer {
-		padding: 15px 20px;
-		display: flex;
-		align-items: center;
-		gap: 12px;
-
-		.enabled-summary {
-			flex: 1;
-			min-width: 0;
-			font-size: 12px;
-			color: var(--fg-opacity-60);
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-	}
-
-	button {
-		padding: 10px 18px;
-		border-radius: 12px;
-		font-weight: 600;
-		font-size: 13px;
-		cursor: pointer;
-		transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-
-		&.btn-primary {
-			background: var(--theme-0);
-			color: white;
-			border: none;
-			box-shadow: 0 4px 12px var(--shadow-color);
-			&:hover {
-				filter: brightness(1.1);
-				transform: translateY(-1px);
-			}
-
-			&:disabled {
-				opacity: 0.4;
-				cursor: not-allowed;
-				filter: none;
-				transform: none;
-			}
-		}
-
-		&.btn-secondary {
-			background: transparent;
-			color: var(--fg-opacity-60);
-			border: 1px solid var(--fg-opacity-20);
-			&:hover {
-				color: var(--text-primary);
-				background: var(--fg-opacity-05);
-			}
-		}
+	.enabled-summary {
+		min-width: 0;
+		max-width: 100%;
+		font-size: 12px;
+		color: var(--fg-opacity-60);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 </style>

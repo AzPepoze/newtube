@@ -110,6 +110,7 @@
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
+		container-type: inline-size;
 	}
 
 	.sidebar-scroll-sidebar {
@@ -161,5 +162,16 @@
 		min-width: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
+	}
+
+	@container (max-width: 639px) {
+		.sidebar-scroll-sidebar {
+			width: 56px !important;
+			min-width: 56px;
+		}
+
+		:global(.styleshift-resize-bar) {
+			display: none;
+		}
 	}
 </style>

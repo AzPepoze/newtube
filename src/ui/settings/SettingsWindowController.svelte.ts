@@ -4,6 +4,7 @@ import { getAddOnItems } from "@settings/registry/items";
 import type { Category, SeparateCategory } from "@settings/types/styleshiftTypes";
 import { addDrag, addDropTarget, clearDropTargets, removeDropTarget } from "@ui/settings/reorder";
 import { searchSettings } from "@ui/settings/searchMatch";
+import { dropEmptyHeaders } from "@ui/settings/searchSections";
 import { getCategoryParts } from "@ui/window/utils";
 
 export interface SettingsWindowProps {
@@ -121,7 +122,7 @@ export class SettingsWindowController {
 	}
 
 	#applySearch(categories: (Category | SeparateCategory)[]) {
-		return categories
+		const matching = categories
 			.map((item) => {
 				if (this.isHeaderItem(item)) return item;
 
@@ -129,6 +130,7 @@ export class SettingsWindowController {
 				return { ...item, settings: matches };
 			})
 			.filter((item) => this.isHeaderItem(item) || item.settings.length > 0);
+		return dropEmptyHeaders(matching);
 	}
 
 	async moveCategory(category: Category, direction: "up" | "down") {

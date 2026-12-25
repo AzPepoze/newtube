@@ -1,5 +1,6 @@
 /// <reference types="bun" />
 import { type Driver } from "./driver";
+import { EXTERNAL_STORAGE_KEYS } from "../../src/core/storage/storageKeys";
 
 // ============================
 // Config
@@ -12,25 +13,39 @@ const STORAGE_DOMAIN = "youtube.com";
 // Helpers
 // ============================
 
-/** Script that reads the stored value of one setting, or null, the same way getUserSetting does. */
+/** True for root keys like developerMode, which the extension stores next to currentSettings (saveToStorage). */
+export function isRootKey(settingId: string): boolean {
+	return EXTERNAL_STORAGE_KEYS.includes(settingId);
+}
+
+/** Script that reads the stored value of one setting or root key, the same way the extension does. */
 function readSettingScript(settingId: string): string {
+	const location = isRootKey(settingId)
+		? `stored?.[${JSON.stringify(settingId)}]`
+		: `stored?.currentSettings?.[${JSON.stringify(settingId)}]`;
 	return `(async () => {
 		const key = ${JSON.stringify(STORAGE_DOMAIN)};
 		const stored = (await chrome.storage.local.get(key))[key];
-		return stored?.currentSettings?.[${JSON.stringify(settingId)}] ?? null;
+		return ${location} ?? null;
 	})()`;
 }
 
 /**
- * Script that writes several settings into the same storage shape saveUserSetting uses
- * (src/core/storage/manager.ts): currentSettings[id] = value and activeTheme = "custom".
+ * Script that writes several settings into the same storage shape the extension uses (saveToStorage):
+ * root keys go to data[key], the rest to currentSettings[id] with activeTheme = "custom".
  */
 function writeSettingsScript(settings: Record<string, unknown>): string {
+	const rootSettings = Object.fromEntries(Object.entries(settings).filter(([id]) => isRootKey(id)));
+	const userSettings = Object.fromEntries(Object.entries(settings).filter(([id]) => !isRootKey(id)));
+	const hasUserSettings = Object.keys(userSettings).length > 0;
 	return `(async () => {
 		const key = ${JSON.stringify(STORAGE_DOMAIN)};
 		const data = (await chrome.storage.local.get(key))[key] ?? {};
-		data.currentSettings = { ...(data.currentSettings ?? {}), ...${JSON.stringify(settings)} };
-		data.activeTheme = "custom";
+		Object.assign(data, ${JSON.stringify(rootSettings)});
+		if (${hasUserSettings}) {
+			data.currentSettings = { ...(data.currentSettings ?? {}), ...${JSON.stringify(userSettings)} };
+			data.activeTheme = "custom";
+		}
 		await chrome.storage.local.set({ [key]: data });
 		return true;
 	})()`;
@@ -40,7 +55,7 @@ function writeSettingsScript(settings: Record<string, unknown>): string {
 // Main logic
 // ============================
 
-/** Reads a setting from the extension storage. Chromium only for now (see Driver.extensionEvaluate). */
+/** Reads a setting (or root key) from the extension storage. Chromium only for now (see Driver.extensionEvaluate). */
 export async function getUserSetting(driver: Driver, settingId: string): Promise<unknown> {
 	return driver.extensionEvaluate(readSettingScript(settingId));
 }

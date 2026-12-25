@@ -306,4 +306,15 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+
+	@container (max-width: 639px) {
+		.styleshift-left-category-title:not(.is-header) {
+			justify-content: center;
+			padding-inline: 0;
+		}
+
+		.styleshift-left-category-text {
+			display: none;
+		}
+	}
 </style>
