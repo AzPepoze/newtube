@@ -7,10 +7,26 @@ const originalSetTimeout = globalThis.setTimeout;
 const originalRequestAnimationFrame = globalThis.requestAnimationFrame;
 
 mock.module("@core/storage/manager", () => ({
+	EXTERNAL_STORAGE_KEYS: [],
+	cachedStorageData: {},
+	wipeAllExtensionStorage: async () => {},
+	getUserSetting: async () => {},
+	getRootValue: async () => {},
+	persistCachedDataToStorage: async () => {},
+	saveAddOnStyleShiftItems: async () => {},
+	saveToStorage: async () => {},
+	saveUserSetting: async () => {},
+	saveRootValue: async () => {},
+	initializeStorageConnection: async () => {},
+	suppressStoragePersistence: async () => {},
+	ALLOWED_STORAGE_KEYS: ["currentSettings", "addOnStyleShiftItems"],
 	getFromStorage: async () => storedDelay,
 }));
 
 mock.module("@core/shared/notifications", () => ({
+	createError: async () => {},
+	createWarning: async () => {},
+	createSuccess: async () => {},
 	createNotification: async ({ content }) => {
 		events.push(`toast:${content}`);
 		return {

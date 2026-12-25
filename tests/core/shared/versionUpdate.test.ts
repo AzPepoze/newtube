@@ -8,6 +8,12 @@ const notifications = [];
 let persistenceFails = false;
 
 mock.module("@core/storage/manager", () => ({
+	wipeAllExtensionStorage: async () => {},
+	getUserSetting: async () => {},
+	saveAddOnStyleShiftItems: async () => {},
+	initializeStorageConnection: async () => {},
+	suppressStoragePersistence: async () => {},
+	ALLOWED_STORAGE_KEYS: ["currentSettings", "addOnStyleShiftItems"],
 	cachedStorageData: data,
 	EXTERNAL_STORAGE_KEYS: [],
 	getFromStorage: async (key) => data[key] ?? null,
@@ -25,8 +31,30 @@ mock.module("@core/storage/manager", () => ({
 	persistCachedDataToStorage: async () => true,
 	saveToStorage: async () => true,
 }));
-mock.module("@settings/registry/items", () => ({ getSettingsList: () => ({}) }));
+mock.module("@settings/registry/items", () => ({
+	getStyleShiftItems: () => {},
+	getAddOnItems: () => {},
+	getBuiltInItems: () => {},
+	getAddOnSettings: () => {},
+	getAllStyleShiftItems: () => {},
+	getAllStyleShiftCategoriesOnly: () => {},
+	getAllStyleShiftSettings: () => {},
+	findExistSettings: () => {},
+	getSettingCategory: () => {},
+	findExistCategory: () => {},
+	updateStyleShiftItems: () => {},
+	getSettingById: () => {},
+	findAddOnCategory: () => {},
+	addSettingToCategory: () => {},
+	removeSetting: () => {},
+	addCategory: () => {},
+	removeCategory: () => {},
+	getSettingsList: () => ({}),
+}));
 mock.module("@core/shared/notifications", () => ({
+	createError: async () => {},
+	createWarning: async () => {},
+	createSuccess: async () => {},
 	createNotification: async (notification) => notifications.push(notification),
 }));
 mock.module("@core/theme/config", () => ({

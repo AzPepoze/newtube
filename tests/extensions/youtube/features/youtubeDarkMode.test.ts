@@ -2,6 +2,19 @@
 import { describe, expect, mock, test } from "bun:test";
 
 mock.module("@core/storage/manager", () => ({
+	EXTERNAL_STORAGE_KEYS: [],
+	cachedStorageData: {},
+	wipeAllExtensionStorage: async () => {},
+	getUserSetting: async () => {},
+	getRootValue: async () => {},
+	persistCachedDataToStorage: async () => {},
+	saveAddOnStyleShiftItems: async () => {},
+	saveToStorage: async () => {},
+	saveUserSetting: async () => {},
+	saveRootValue: async () => {},
+	initializeStorageConnection: async () => {},
+	suppressStoragePersistence: async () => {},
+	ALLOWED_STORAGE_KEYS: ["currentSettings", "addOnStyleShiftItems"],
 	getFromStorage: async () => true,
 }));
 mock.module("@shared/logger", () => ({
