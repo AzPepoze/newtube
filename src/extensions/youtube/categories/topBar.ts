@@ -185,7 +185,7 @@ export const topBarCategory: Category = {
 		{
 			type: "color",
 			id: "SidebarBackgroundColor",
-			name: "Menu color",
+			name: "Side menu color",
 			description: "Customizes the background color of the left-hand navigation menu.",
 			value: "#00000000",
 			varCss: "--nt-sidebar-bg",
@@ -223,7 +223,7 @@ export const topBarCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SidebarRound",
-			name: "Menu corner rounding",
+			name: "Side menu corner rounding",
 			description: "Adjust the roundness of the sidebar corners.",
 			min: 0,
 			max: 100,
@@ -234,7 +234,7 @@ export const topBarCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableSidebarBlur",
-			name: "Menu blur",
+			name: "Side menu blur",
 			description: "Add a blur effect to the sidebar.",
 			value: false,
 			enableCss: `
