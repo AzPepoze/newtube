@@ -4,6 +4,7 @@ import { animationsTransitionsCss } from "./css/animationsTransitions";
 import { borderRadiusCss } from "./css/borderRadius";
 import { mealbarPromoCss } from "./css/mealbarPromo";
 import { playerEnhancementsCss } from "./css/playerEnhancements";
+import { popupSurfaceCss } from "./css/popupSurface";
 import { scrollbarCss } from "./css/scrollbar";
 import { shadowsOutlinesCss } from "./css/shadowsOutlines";
 import { transparencyLayoutCss } from "./css/transparencyLayout";
@@ -17,6 +18,7 @@ export {
 	borderRadiusCss,
 	mealbarPromoCss,
 	playerEnhancementsCss,
+	popupSurfaceCss,
 	scrollbarCss,
 	shadowsOutlinesCss,
 	transparencyLayoutCss,
@@ -31,6 +33,7 @@ export const mainCss =
 	shadowsOutlinesCss +
 	borderRadiusCss +
 	accentIntegrationCss +
+	popupSurfaceCss +
 	accountMenuCss +
 	mealbarPromoCss +
 	animationsTransitionsCss +

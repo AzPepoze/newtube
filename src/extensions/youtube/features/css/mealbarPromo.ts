@@ -1,7 +1,5 @@
 export const mealbarPromoCss = `
 yt-mealbar-promo-renderer {
-	background: var(--nt-topbar-bg) !important;
-	backdrop-filter: blur(var(--nt-topbar-blur-amount, 10px));
 	border-radius: var(--nt-border-radius);
 	border: 1px solid var(--nt-border-color);
 	box-shadow: 0 8px 24px var(--nt-theme-shadow);
