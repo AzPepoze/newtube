@@ -8,6 +8,8 @@ import { REPO } from "./launch-shared";
 // ============================
 
 export const CONSOLE_LOG = path.join(REPO, "out/browser-console.log");
+/** Firefox prints these for the page's report-only CSP. They block nothing, so they are not errors. */
+export const CSP_REPORT_ONLY_NOTICE = "Content-Security-Policy: (Report-Only policy)";
 
 // ============================
 // Types
@@ -25,8 +27,9 @@ export interface ConsoleLine {
 // Pure helpers
 // ============================
 
-/** An error when the level is error or exception, or when the text carries the logger's [ERROR] tag. */
+/** An error when the level is error or exception, or when the text carries the logger's [ERROR] tag. Report-only CSP notices are not errors. */
 export function isErrorLine(line: ConsoleLine): boolean {
+	if (line.text.startsWith(CSP_REPORT_ONLY_NOTICE)) return false;
 	return line.level === "error" || line.level === "exception" || line.text.includes("[ERROR]");
 }
 

@@ -148,6 +148,7 @@ export async function connectChromium(port: number): Promise<Driver> {
 	await send("Log.enable");
 
 	const driver: Driver = {
+		browser: "chromium",
 		async goto(url) {
 			await send("Page.navigate", { url });
 			await waitFor(async () => (await driver.evaluate<string>("document.readyState")) === "complete", {

@@ -55,7 +55,7 @@ function writeSettingsScript(settings: Record<string, unknown>): string {
 // Main logic
 // ============================
 
-/** Reads a setting (or root key) from the extension storage. Chromium only for now (see Driver.extensionEvaluate). */
+/** Reads a setting (or root key) from the extension storage. */
 export async function getUserSetting(driver: Driver, settingId: string): Promise<unknown> {
 	return driver.extensionEvaluate(readSettingScript(settingId));
 }

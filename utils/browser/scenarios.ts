@@ -5,10 +5,15 @@ import { defaultSetting } from "../../src/extensions/youtube/defaultSettings";
 import { LOGO_PLAY_BUTTON_SELECTOR } from "../../src/extensions/youtube/categories/selectors";
 import { PRESET_THEMES } from "../../src/extensions/youtube/presets/index";
 import { type Driver, clickTextScript, hasTextScript, sleep, waitFor } from "./driver";
-import { REPO } from "./launch-shared";
+import { type BrowserName, REPO } from "./launch-shared";
 import { getUserSetting, setUserSetting, setUserSettings } from "./storage";
 
 export const SHOTS_DIR = path.join(REPO, "out/shots");
+
+/** Screenshots of one browser go to their own folder, so the two browsers do not overwrite each other. */
+export function shotsDir(browser: BrowserName): string {
+	return path.join(SHOTS_DIR, browser);
+}
 export const YOUTUBE_URL = "https://www.youtube.com/";
 /** A long, public, non-live video that stays up. */
 export const STABLE_VIDEO_URL = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
@@ -210,8 +215,9 @@ async function clickText(driver: Driver, text: string): Promise<void> {
 }
 
 export async function shot(driver: Driver, name: string): Promise<void> {
-	mkdirSync(SHOTS_DIR, { recursive: true });
-	await driver.screenshot(path.join(SHOTS_DIR, `${name}.png`));
+	const dir = shotsDir(driver.browser);
+	mkdirSync(dir, { recursive: true });
+	await driver.screenshot(path.join(dir, `${name}.png`));
 }
 
 /** Opens a YouTube page and waits until its player element exists. */
@@ -398,7 +404,7 @@ export async function timestamp(driver: Driver): Promise<string[]> {
 	await shot(driver, "timestamp");
 
 	const { start, end } = window;
-	const file = path.join(SHOTS_DIR, "timestamp.png");
+	const file = path.join(shotsDir(driver.browser), "timestamp.png");
 	const summary = `video ${start.time.toFixed(1)}s -> ${end.time.toFixed(1)}s, display "${start.display}" -> "${end.display}" after ${waitMs}ms. Screenshot: ${file}`;
 	if (!videoAdvanced(window)) throw new Error(`INCONCLUSIVE: the video did not play after a retry. ${summary}`);
 	if (start.display === end.display)

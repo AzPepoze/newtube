@@ -25,13 +25,15 @@ import {
 	expect,
 	openSettings,
 	shot,
+	shotsDir,
 	watchVideo,
 } from "./scenarios";
 
 export interface CliOptions {
 	command: string | undefined;
 	positional: string[];
-	browser: BrowserName;
+	/** The --browser value, or undefined when it was not given. */
+	browser: BrowserName | undefined;
 	url: string;
 	out: string | undefined;
 	width: number | undefined;
@@ -56,6 +58,7 @@ const SESSION_STEPS = [
 ] as const;
 type SessionStep = (typeof SESSION_STEPS)[number];
 const VALUE_FLAGS = ["--browser", "--url", "--out", "--width", "--port"];
+const DEFAULT_BROWSER: BrowserName = "chromium";
 
 /** Data a step can use: the file choosers armed so far, and the `cases` run it belongs to. */
 interface StepContext {
@@ -79,7 +82,7 @@ export function parseArgs(argv: string[]): CliOptions {
 	const options: CliOptions = {
 		command: undefined,
 		positional: [],
-		browser: "chromium",
+		browser: undefined,
 		url: YOUTUBE_URL,
 		out: undefined,
 		width: undefined,
@@ -169,6 +172,25 @@ export function parseFileList(raw: string | undefined): string[] {
 	return files;
 }
 
+/** The browser a command uses: the one from --browser, else Chromium. */
+export function browserOf(options: CliOptions): BrowserName {
+	return options.browser ?? DEFAULT_BROWSER;
+}
+
+/** The browsers a scenario run covers: the one from --browser, else both. */
+export function scenarioBrowsers(options: CliOptions): BrowserName[] {
+	return options.browser ? [options.browser] : [...BROWSERS];
+}
+
+/** The scenario names a run covers: the one named, or every scenario for `all`. */
+export function scenarioNames(name: string | undefined): ScenarioName[] {
+	const all = Object.keys(SCENARIOS) as ScenarioName[];
+	if (name === "all") return all;
+	if (!name || !all.includes(name as ScenarioName))
+		throw new Error(`Unknown scenario "${name}". Use one of: ${all.join(", ")}, all.`);
+	return [name as ScenarioName];
+}
+
 function isSessionStep(name: string | undefined): name is SessionStep {
 	return SESSION_STEPS.includes(name as SessionStep);
 }
@@ -212,6 +234,7 @@ async function runStep(driver: Driver, words: string[], context: StepContext): P
 	} else if (name === "measure") {
 		await runMeasure(driver, args, context);
 	} else if (name === "reload-extension") {
+		expect(driver.browser === "chromium", "reload-extension is Chromium only");
 		await driver.extensionEvaluate("setTimeout(() => chrome.runtime.reload(), 100), true");
 		console.log("extension reload requested (the open page keeps its old content script)");
 	} else if (name === "files") {
@@ -221,7 +244,7 @@ async function runStep(driver: Driver, words: string[], context: StepContext): P
 	} else if (name === "shot") {
 		expect(args[0], "usage: shot <name>");
 		await shot(driver, args[0]);
-		console.log(`screenshot ${path.join(SHOTS_DIR, `${args[0]}.png`)}`);
+		console.log(`screenshot ${path.join(shotsDir(driver.browser), `${args[0]}.png`)}`);
 	} else {
 		throw new Error(`Unknown step "${name}". Use one of: ${SESSION_STEPS.join(", ")}.`);
 	}
@@ -279,9 +302,10 @@ async function withBrowser<T>(
 	run: (driver: Driver) => Promise<T>,
 	{ attach = true }: { attach?: boolean } = {},
 ): Promise<T> {
-	const attached = attach ? await attachSession(options.browser) : null;
+	const browser = browserOf(options);
+	const attached = attach ? await attachSession(browser) : null;
 	if (attached) return useSession(attached, run);
-	const session = await launchSession(options.browser, options.port);
+	const session = await launchSession(browser, options.port);
 	try {
 		return await useSession(session, run);
 	} finally {
@@ -318,11 +342,10 @@ export async function runCheckedScenario(driver: Driver, name: ScenarioName): Pr
 	return files;
 }
 
-/** Runs every scenario in its own fresh browser, so first-run scenarios always see a clean profile. */
-async function runAllScenarios(options: CliOptions): Promise<number> {
+/** Runs each scenario in its own fresh browser, so first-run scenarios always see a clean profile. */
+async function runScenarios(options: CliOptions, names: ScenarioName[]): Promise<ScenarioResult[]> {
 	const results: ScenarioResult[] = [];
-	const started = performance.now();
-	for (const name of Object.keys(SCENARIOS) as ScenarioName[]) {
+	for (const name of names) {
 		const scenarioStart = performance.now();
 		try {
 			await withBrowser(options, (driver) => runCheckedScenario(driver, name), { attach: false });
@@ -332,17 +355,20 @@ async function runAllScenarios(options: CliOptions): Promise<number> {
 			results.push({ name, ok: false, seconds: (performance.now() - scenarioStart) / 1000, error: message });
 		}
 	}
-	const total = (performance.now() - started) / 1000;
+	return results;
+}
 
-	console.log(`\nscenario summary on ${options.browser}`);
+/** Prints one browser's summary and returns how many of its scenarios failed. */
+function printScenarioSummary(browser: BrowserName, results: ScenarioResult[], total: number): number {
+	console.log(`\nscenario summary on ${browser} (screenshots in ${shotsDir(browser)})`);
 	for (const result of results) {
 		const status = result.ok ? "PASS" : "FAIL";
 		const reason = result.error ? `  ${result.error}` : "";
 		console.log(`  ${status}  ${result.name.padEnd(14)} ${result.seconds.toFixed(1)}s${reason}`);
 	}
 	const failed = results.filter((result) => !result.ok).length;
-	console.log(`${results.length - failed}/${results.length} passed, total ${total.toFixed(1)}s`);
-	return failed > 0 ? 1 : 0;
+	console.log(`${results.length - failed}/${results.length} passed on ${browser}, total ${total.toFixed(1)}s`);
+	return failed;
 }
 
 // ============================
@@ -358,8 +384,9 @@ function usageText(): string {
 		"  bun run browser logs [--errors]                                 print captured console lines (--errors: only errors, exit 1 if any)",
 		"  bun run browser shot [--browser chromium|firefox] [--url URL] [--out FILE]",
 		'  bun run browser eval "<js>" [--browser ...] [--url URL]',
-		"  bun run browser scenario <name>|all [--browser ...]             always launches its own browser",
+		"  bun run browser scenario <name>|all [--browser ...]             both browsers unless --browser; always launches its own browsers",
 		"  bun run browser <step> [args] [then <step> [args] ...] [--browser ...] [--port N]",
+		"Other commands use Chromium unless --browser says otherwise.",
 		"",
 		"Scenarios: " + Object.keys(SCENARIOS).join(", ") + ", all",
 		"Steps (run in one browser session, joined with 'then'):",
@@ -372,8 +399,8 @@ function usageText(): string {
 		'  eval "<js>"                   run page JS, print the JSON result',
 		"  cases '<json list>'           apply each case (one reload each), then run the steps after it per case",
 		'  measure "<js>"                run page JS and print one JSON row (per case after cases); --file <path> reads it',
-		"  shot <name>                   screenshot into out/shots/<name>.png",
-		"  reload-extension              reload the built extension; open pages keep their old content script",
+		"  shot <name>                   screenshot into out/shots/<browser>/<name>.png",
+		"  reload-extension              Chromium only: reload the built extension; open pages keep their old content script",
 		"  files <path>[,<path>...]      Chromium only: the next file chooser gets these files (arm it before the click step)",
 		"Example: bun run browser set EnableControlPanelAutohide false then watch " + STABLE_VIDEO_URL,
 		'Example: bun run browser cases \'[{"EnableControlPanelAutohide":true},{"EnableControlPanelAutohide":false}]\' then measure "document.title"',
@@ -383,7 +410,7 @@ function usageText(): string {
 
 async function runStartCommand(options: CliOptions): Promise<void> {
 	clearConsoleLog();
-	const session = await startSession(options.browser, options.port);
+	const session = await startSession(browserOf(options), options.port);
 	console.log(JSON.stringify(session, null, 2));
 }
 
@@ -399,7 +426,7 @@ async function runStatusCommand(): Promise<void> {
 }
 
 async function runShotCommand(options: CliOptions): Promise<number> {
-	const out = options.out ?? path.join(SHOTS_DIR, `shot-${options.browser}.png`);
+	const out = options.out ?? path.join(SHOTS_DIR, `shot-${browserOf(options)}.png`);
 	mkdirSync(path.dirname(out), { recursive: true });
 	await withBrowser(options, async (driver) => {
 		if (options.width) await driver.setViewport(options.width, 1080);
@@ -433,18 +460,16 @@ function runLogsCommand(options: CliOptions): number {
 	return options.errors && lines.length > 0 ? 1 : 0;
 }
 
+/** `scenario <name>|all`: runs on both browsers, or on the one from --browser. Exits 1 when any scenario fails. */
 async function runScenarioCommand(options: CliOptions): Promise<number> {
-	const name = options.positional[0];
-	if (name === "all") return runAllScenarios(options);
-	if (!name || !(name in SCENARIOS))
-		throw new Error(`Unknown scenario "${name}". Use one of: ${Object.keys(SCENARIOS).join(", ")}, all.`);
-	const files = await withBrowser(options, (driver) => runCheckedScenario(driver, name as ScenarioName), {
-		attach: false,
-	});
-	console.log(
-		`scenario ${name} passed on ${options.browser}. Screenshots: ${files.map((f) => path.join(SHOTS_DIR, f)).join(", ")}`,
-	);
-	return 0;
+	const names = scenarioNames(options.positional[0]);
+	let failed = 0;
+	for (const browser of scenarioBrowsers(options)) {
+		const started = performance.now();
+		const results = await runScenarios({ ...options, browser }, names);
+		failed += printScenarioSummary(browser, results, (performance.now() - started) / 1000);
+	}
+	return failed > 0 ? 1 : 0;
 }
 
 async function main(argv: string[]): Promise<number> {

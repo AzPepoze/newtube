@@ -16,26 +16,26 @@ Drive the built extension in a real browser and look at the result. Tool in `uti
 
 Run from the repo root. `--browser` defaults to `chromium`.
 
-| Command                                                                   | What it does                                                                 |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `bun run browser start [--browser firefox]`                               | Start a browser that stays up; prints its session (port, pid, profile)       |
-| `bun run browser status`                                                  | List running sessions with `live` or `idle`                                  |
-| `bun run browser stop`                                                    | Stop every session, delete its profile and the session file                  |
-| `bun run browser shot --browser chromium`                                 | Screenshot YouTube home into `out/shots/shot-chromium.png`                   |
-| `bun run browser eval "document.title" --browser firefox`                 | Run a page expression, print the JSON result                                 |
-| `bun run browser scenario home`                                           | Home page screenshot (always its own fresh browser)                          |
-| `bun run browser scenario all`                                            | Every scenario in its own browser, with timings (`bun run test:e2e`)         |
-| `bun run browser set EnableControlPanelAutohide false then watch "<url>"` | Write a setting, reload, open a watch page (one session)                     |
-| `bun run browser set-many '{"A":false,"B":true}'`                         | Write several settings, reload once (Chromium only)                          |
-| `bun run browser cases '[{"A":true},{"A":false}]' then measure "<js>"`    | Per case: write settings, reload, run JS, print one JSON row (Chromium only) |
-| `bun run browser get EnableControlPanelAutohide`                          | Print a stored setting (Chromium only)                                       |
-| `bun run browser open-settings`                                           | Open YouTube home and the StyleShift settings window                         |
-| `bun run browser wait 2000`                                               | Pause; joins other steps with `then`                                         |
-| `bun run browser files /abs/theme.zip then eval "<click>"`                | Next file chooser gets the file (Chromium only; chooser must open in 10 s)   |
+| Command                                                                   | What it does                                                               |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `bun run browser start [--browser firefox]`                               | Start a browser that stays up; prints its session (port, pid, profile)     |
+| `bun run browser status`                                                  | List running sessions with `live` or `idle`                                |
+| `bun run browser stop`                                                    | Stop every session, delete its profile and the session file                |
+| `bun run browser shot --browser chromium`                                 | Screenshot YouTube home into `out/shots/shot-chromium.png`                 |
+| `bun run browser eval "document.title" --browser firefox`                 | Run a page expression, print the JSON result                               |
+| `bun run browser scenario home`                                           | Home page screenshot on both browsers (always fresh browsers)              |
+| `bun run browser scenario all`                                            | Every scenario on both browsers, with timings (`bun run test:e2e`)         |
+| `bun run browser set EnableControlPanelAutohide false then watch "<url>"` | Write a setting, reload, open a watch page (one session)                   |
+| `bun run browser set-many '{"A":false,"B":true}'`                         | Write several settings, reload once                                        |
+| `bun run browser cases '[{"A":true},{"A":false}]' then measure "<js>"`    | Per case: write settings, reload, run JS, print one JSON row               |
+| `bun run browser get EnableControlPanelAutohide`                          | Print a stored setting                                                     |
+| `bun run browser open-settings`                                           | Open YouTube home and the StyleShift settings window                       |
+| `bun run browser wait 2000`                                               | Pause; joins other steps with `then`                                       |
+| `bun run browser files /abs/theme.zip then eval "<click>"`                | Next file chooser gets the file (Chromium only; chooser must open in 10 s) |
 
 Fast loop: run `start` once, then the commands above attach to that browser (about a second each). Run `stop` when done. A session with no command for 30 minutes shuts down on the next command. Without a session, each command launches and closes its own browser.
 
-Steps joined with `then` run in one browser session. `set`, `set-many`, `get` and `cases` need Chromium: on Firefox they stop with a clear message.
+Steps joined with `then` run in one browser session. On Firefox, `set`, `set-many`, `get` and `cases` go through its Remote Debugging Protocol.
 
 `set`, `set-many` and `get` write root keys (the keys in `EXTERNAL_STORAGE_KEYS`, e.g. `developerMode`) at the storage root, not in `currentSettings`. `files <path>[,<path>...]` must come before the step that opens the file picker, and needs Chromium.
 
@@ -53,10 +53,10 @@ Steps joined with `then` run in one browser session. `set`, `set-many`, `get` an
 
 ## How it works
 
-| Browser  | Launch                                                                                   | Control                                 |
-| -------- | ---------------------------------------------------------------------------------------- | --------------------------------------- |
-| Chromium | Direct headless launch with `--load-extension`, fresh profile in `out/browser-profiles/` | Chrome DevTools Protocol on a free port |
-| Firefox  | `web-ext run` (installs the add-on in a temp profile), headless                          | WebDriver BiDi on a free port           |
+| Browser  | Launch                                                                                   | Control                                  |
+| -------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Chromium | Direct headless launch with `--load-extension`, fresh profile in `out/browser-profiles/` | Chrome DevTools Protocol on a free port  |
+| Firefox  | `web-ext run` (installs the add-on in a temp profile), headless                          | WebDriver BiDi; storage over Firefox RDP |
 
 A one-off command starts from a clean profile and closes its browser when done. A started session keeps its profile between commands, so a setting written by one command is still there for the next, until `stop`. Scenarios always start clean, so the first-run welcome shows every time.
 

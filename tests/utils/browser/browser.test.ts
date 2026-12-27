@@ -1,18 +1,46 @@
 // @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
 import { clickTextScript, hasTextScript, waitFor } from "../../../utils/browser/driver";
-import { parseArgs, parseCases, parseFileList, parseSettingsObject, splitSteps } from "../../../utils/browser/cli";
+import {
+	browserOf,
+	parseArgs,
+	parseCases,
+	parseFileList,
+	parseSettingsObject,
+	scenarioBrowsers,
+	scenarioNames,
+	splitSteps,
+} from "../../../utils/browser/cli";
 import { isRootKey } from "../../../utils/browser/storage";
+import { SCENARIOS } from "../../../utils/browser/scenarios";
 import path from "path";
 
 describe("parseArgs", () => {
-	test("defaults to Chromium and the YouTube home page", () => {
+	test("leaves the browser unset by default and other commands use Chromium", () => {
 		const options = parseArgs(["shot"]);
 
 		expect(options.command).toBe("shot");
-		expect(options.browser).toBe("chromium");
+		expect(options.browser).toBeUndefined();
+		expect(browserOf(options)).toBe("chromium");
 		expect(options.url).toBe("https://www.youtube.com/");
 		expect(options.out).toBeUndefined();
+	});
+
+	test("scenario runs on both browsers when --browser is not given", () => {
+		expect(scenarioBrowsers(parseArgs(["scenario", "all"]))).toEqual(["chromium", "firefox"]);
+		expect(scenarioBrowsers(parseArgs(["scenario", "home"]))).toEqual(["chromium", "firefox"]);
+	});
+
+	test("scenario runs on the one browser named by --browser", () => {
+		expect(scenarioBrowsers(parseArgs(["scenario", "all", "--browser", "firefox"]))).toEqual(["firefox"]);
+		expect(browserOf(parseArgs(["eval", "1", "--browser", "firefox"]))).toBe("firefox");
+	});
+
+	test("scenario names: one named scenario, or every scenario for all", () => {
+		expect(scenarioNames("home")).toEqual(["home"]);
+		expect(scenarioNames("all")).toEqual(Object.keys(SCENARIOS));
+		expect(() => scenarioNames("toString")).toThrow('Unknown scenario "toString"');
+		expect(() => scenarioNames(undefined)).toThrow("Unknown scenario");
 	});
 
 	test("reads --errors as a flag, not a positional word", () => {

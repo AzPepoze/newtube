@@ -24,6 +24,16 @@ export async function portOpen(port: number): Promise<boolean> {
 	}
 }
 
+/** Process ids of every browser process started with this debug port. Matches the port exactly, not as a prefix. */
+export function portProcessIds(port: number): number[] {
+	const found = Bun.spawnSync(["pgrep", "-f", `remote-debugging-port=${port}( |$)`]).stdout.toString();
+	return found
+		.split("\n")
+		.filter(Boolean)
+		.map(Number)
+		.filter((pid) => pid !== process.pid);
+}
+
 /** Asks the OS for an unused localhost port by binding port 0, then releases it. */
 export function freePort(): number {
 	const server = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } });

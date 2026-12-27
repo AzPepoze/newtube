@@ -24,6 +24,12 @@ describe("isErrorLine", () => {
 		expect(isErrorLine(line("warning", "careful"))).toBe(false);
 		expect(isErrorLine(line("log", "[INFO] [UI] ready"))).toBe(false);
 	});
+
+	test("ignores the report-only CSP notice even at error level", () => {
+		const notice = "Content-Security-Policy: (Report-Only policy) blocked something";
+		expect(isErrorLine(line("error", notice))).toBe(false);
+		expect(isErrorLine(line("error", "Content-Security-Policy: blocked something"))).toBe(true);
+	});
 });
 
 describe("formatConsoleLine", () => {

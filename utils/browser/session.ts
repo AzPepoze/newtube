@@ -4,7 +4,7 @@ import path from "path";
 import { type Driver, sleep, waitFor } from "./driver";
 import { connectChromium, launchChromium } from "./chromium";
 import { connectFirefox, launchFirefox } from "./firefox";
-import { type BrowserName, REPO, freePort, freshProfileDir, portOpen } from "./launch-shared";
+import { type BrowserName, REPO, freePort, freshProfileDir, portOpen, portProcessIds } from "./launch-shared";
 
 // ============================
 // Config
@@ -123,16 +123,6 @@ async function updateSessions(change: (sessions: BrowserSession[]) => BrowserSes
 // ============================
 // Browser processes
 // ============================
-
-/** Process ids of every browser process started with this debug port. Matches the port exactly, not as a prefix. */
-function portProcessIds(port: number): number[] {
-	const found = Bun.spawnSync(["pgrep", "-f", `remote-debugging-port=${port}( |$)`]).stdout.toString();
-	return found
-		.split("\n")
-		.filter(Boolean)
-		.map(Number)
-		.filter((pid) => pid !== process.pid);
-}
 
 /** Stops the browser and its helper processes, then deletes its profile folder. */
 export async function stopBrowser(session: BrowserSession): Promise<void> {

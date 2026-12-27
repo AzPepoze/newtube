@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 import type { ConsoleLine } from "./console";
+import type { BrowserName } from "./launch-shared";
 
-/** What every browser driver offers to the scenarios. */
 /** Settles once the armed file chooser got its files (or fails after its timeout). */
 export type FileChooserWait = () => Promise<void>;
 
@@ -10,7 +10,10 @@ export interface EvaluateOptions {
 	userGesture?: boolean;
 }
 
+/** What every browser driver offers to the scenarios. */
 export interface Driver {
+	/** The browser this driver controls, so screenshots and output go to its own folder. */
+	readonly browser: BrowserName;
 	goto(url: string): Promise<void>;
 	/** Every console line and page error captured since the driver connected, oldest first. */
 	consoleLines(): ConsoleLine[];
@@ -24,7 +27,7 @@ export interface Driver {
 	screenshot(path: string): Promise<void>;
 	/** Reloads the page and waits until it has loaded. */
 	reload(): Promise<void>;
-	/** Runs an async expression in the extension's background worker and returns its value. Throws on browsers without access. */
+	/** Runs an async expression in the extension's background page and returns its JSON value. Throws when it fails. */
 	extensionEvaluate<T = unknown>(expression: string): Promise<T>;
 	close(): Promise<void>;
 }

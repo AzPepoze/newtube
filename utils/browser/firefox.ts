@@ -1,8 +1,10 @@
 /// <reference types="bun" />
+import { readFileSync } from "fs";
 import path from "path";
 import { type Driver, waitFor } from "./driver";
 import { type ConsoleLine, consoleFromBidi, recordConsoleLine } from "./console";
-import { REPO, portOpen } from "./launch-shared";
+import { evaluateInExtension } from "./firefox-rdp";
+import { REPO, portOpen, portProcessIds } from "./launch-shared";
 
 const FIREFOX_BIN = process.env.FIREFOX_BIN ?? "/usr/bin/firefox";
 const EXTENSION_DIR = path.join(REPO, "out/dist/firefox");
@@ -32,6 +34,32 @@ export async function launchFirefox(port: number): Promise<number> {
 
 	await waitFor(() => portOpen(port), { label: "Firefox debug port", timeoutMs: 60000 });
 	return proc.pid;
+}
+
+/** The `-start-debugger-server <port>` value of a Firefox command line, or null when it has none. */
+export function debuggerPortFromArgv(argv: string[]): number | null {
+	const flagAt = argv.indexOf("-start-debugger-server");
+	if (flagAt === -1) return null;
+	const port = Number(argv[flagAt + 1]);
+	return Number.isInteger(port) ? port : null;
+}
+
+/** Finds the Remote Debugging Protocol port that web-ext gave the Firefox started on `browserPort`. */
+export function findDebuggerPort(browserPort: number): number {
+	for (const pid of portProcessIds(browserPort)) {
+		const argv = readProcessArgv(pid);
+		const port = debuggerPortFromArgv(argv);
+		if (port !== null) return port;
+	}
+	throw new Error(`Could not find the Firefox debugger port of the browser on port ${browserPort}`);
+}
+
+function readProcessArgv(pid: number): string[] {
+	try {
+		return readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0");
+	} catch {
+		return [];
+	}
 }
 
 /** Unwraps a WebDriver BiDi remote value into a plain JS value. */
@@ -100,7 +128,10 @@ export async function connectFirefox(port: number): Promise<Driver> {
 		partition: { type: "storageKey", userContext: "default" },
 	});
 
+	const manifest = JSON.parse(readFileSync(path.join(EXTENSION_DIR, "manifest.json"), "utf8"));
+
 	return {
+		browser: "firefox",
 		consoleLines() {
 			return [...consoleBuffer];
 		},
@@ -121,12 +152,11 @@ export async function connectFirefox(port: number): Promise<Driver> {
 			await send("browsingContext.reload", { context, wait: "complete" });
 		},
 		async armFileChooser() {
-			throw new Error("files is Chromium-only. Use the default browser (chromium) for files.");
+			throw new Error("files is Chromium-only. Use --browser chromium for files.");
 		},
-		async extensionEvaluate() {
-			throw new Error(
-				"set and get need the extension's storage, which the Firefox driver cannot reach yet. Use --browser chromium.",
-			);
+		async extensionEvaluate<T>(expression: string) {
+			const debuggerPort = findDebuggerPort(port);
+			return (await evaluateInExtension(debuggerPort, manifest.name, expression)) as T;
 		},
 		async setViewport(width, height) {
 			await send("browsingContext.setViewport", { context, viewport: { width, height } });
