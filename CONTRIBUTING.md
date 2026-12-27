@@ -72,7 +72,7 @@ bun run browser set-many '{"EnableControlPanelAutohide":false,"EnableControlPane
 - Scenarios: `home`, `welcome`, `themes`, `dialog`, `timestamp`, `logo-sync`, `settings-nav`, `guide-hide-rules`, `all`. A scenario runs on both browsers unless you pass `--browser`, and always launches its own fresh browser, because `welcome` needs a first run.
 - Scenario and `shot` step screenshots go to `out/shots/chromium/` and `out/shots/firefox/`. The session file is `out/browser-session.json`.
 - To add a scenario, add an async function to `utils/browser/scenarios.ts` (use `expect`, `waitFor`, `setUserSetting`) and list it in `SCENARIOS`.
-- Console: every run records page console messages, errors and exceptions to `out/browser-console.log` (`browser start` clears it). `bun run browser logs --errors` prints the errors and exits 1 if there are any. A scenario fails when it logs an error while it runs.
+- Console: every run records page console messages, errors and exceptions to `out/browser-console.log` (`browser start` clears it). `bun run browser logs --errors` prints the errors and exits 1 if there are any. A scenario fails when it logs an error while it runs. Failed requests to YouTube's own hosts (`IGNORED_REQUEST_HOSTS` in `utils/browser/console.ts`) don't count.
 - `bun run browser reload-extension` (Chromium only) reloads the built extension while pages stay open; their old content script can then log errors. Extension background workers are not captured.
 
 ### Releases
