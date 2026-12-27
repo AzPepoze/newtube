@@ -12,7 +12,7 @@ MV3 browser extension that customizes YouTube (also published as "StyleShift"). 
 - Log via `@shared/logger` (`logger.info(category, ...)`), never `console`.
 - `svelte-check` fails on unused CSS selectors; ESLint enforces camelCase.
 - PRs target `dev` (release steps: `CONTRIBUTING.md`).
-- Check every UI change on both Chromium and Firefox.
+- Check every UI change on both Chromium and Firefox. Looking into something without changing it: Chromium only.
 - After any browser check, run `bun run browser logs --errors`; a logged error fails the check, whatever the screenshot shows.
 
 ## Easy to get wrong
