@@ -174,7 +174,6 @@
 		cursor: pointer;
 		position: relative;
 		box-sizing: border-box;
-		container-type: inline-size;
 
 		background-image: radial-gradient(at center top, var(--btn-color-top), var(--btn-color-bottom));
 
@@ -257,7 +256,12 @@
 		}
 	}
 
-	@container (max-width: 359px) {
+	/* Containment sizes a box as if empty, so only the buttons that take their parent's width may opt in. */
+	.layout-list.size-default {
+		container: settings-button / inline-size;
+	}
+
+	@container settings-button (max-width: 359px) {
 		.styleshift-button-body {
 			flex-direction: column;
 			align-items: center;
