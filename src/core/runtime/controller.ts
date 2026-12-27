@@ -6,6 +6,7 @@ import { logger } from "@shared/logger";
 
 import { IS_IN_EXTENSION_SETTINGS_PAGE, refreshExtensionState } from "../";
 import { isSafeCode } from "../utils/security";
+import { sendMessageToBackground } from "./backgroundMessage";
 
 export async function saveAndRefreshAll(): Promise<void> {
 	logger.info("STORAGE", "Saving structure and refreshing all...");
@@ -74,6 +75,10 @@ export async function synchronizeAvailableFunctions(): Promise<void> {
 		executeScriptString({
 			scriptContent: FUNCTION_DISCOVERY_SCRIPT,
 			shouldSanitize: false,
+		}).then((sent) => {
+			if (sent) return;
+			window.removeEventListener("StyleShift:FunctionsDiscovered", listener);
+			resolve();
 		});
 	});
 }
@@ -99,18 +104,18 @@ export async function executeScriptString({
 	shouldSanitize = true,
 	sourceIdentifier = "StyleShift",
 	executionArguments = "",
-}: ExecutionOptions): Promise<void> {
+}: ExecutionOptions): Promise<boolean> {
 	logger.debug("runtime", "Trying to run script from source:", sourceIdentifier);
 
 	if (!scriptContent) {
 		logger.debug("runtime", "Script content is empty for source:", sourceIdentifier);
-		return;
+		return true;
 	}
 
 	if (typeof scriptContent === "function") {
 		logger.debug("runtime", "Executing script as function");
 		scriptContent();
-		return;
+		return true;
 	}
 
 	let finalScript = scriptContent;
@@ -119,7 +124,7 @@ export async function executeScriptString({
 	if (shouldSanitize) {
 		if (!isSafeCode(finalScript, sourceIdentifier)) {
 			logger.warn("runtime", "Script blocked by security policy:", sourceIdentifier);
-			return;
+			return true;
 		}
 
 		logger.debug("runtime", "Script passed safety check, applying shorthand replacements");
@@ -137,14 +142,15 @@ export async function executeScriptString({
 
 	if (!IS_IN_EXTENSION_SETTINGS_PAGE) {
 		logger.debug("runtime", "Sending runScript message to background for script execution");
-		chrome.runtime.sendMessage({
+		return sendMessageToBackground({
 			Command: "runScript",
 			Script: finalScript,
 			args: executionArguments,
 		});
-	} else {
-		logger.debug("runtime", "In extension settings page, runScript message not sent");
 	}
+
+	logger.debug("runtime", "In extension settings page, runScript message not sent");
+	return true;
 }
 
 export function executeSettingScript(settingObject: any, functionProperty: string = "script"): void {
