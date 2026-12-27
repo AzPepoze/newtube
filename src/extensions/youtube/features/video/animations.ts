@@ -1,4 +1,5 @@
 import { getPlayerContainer, getVideoElement, onYoutubeNavigate } from "@extensions/youtube/modules/youtube";
+import { readVolumePercent } from "@extensions/youtube/modules/volume";
 
 const INDICATOR_CLASS = "newtube-vol-indicator";
 const HIDE_DELAY_MS = 1000;
@@ -8,13 +9,6 @@ let indicator: HTMLElement | null = null;
 let boundVideo: HTMLVideoElement | null = null;
 let hideTimer: number | undefined;
 let stopNavigateListener: (() => void) | null = null;
-
-// YouTube lowers <video>.volume on loud videos, so its own slider holds the level the user picked.
-function readVolumePercent(video: HTMLVideoElement): number {
-	const slider = video.closest(".html5-video-player")?.querySelector(".ytp-volume-panel");
-	const sliderValue = slider?.getAttribute("aria-valuenow");
-	return Math.round(sliderValue ? Number(sliderValue) : video.volume * 100);
-}
 
 function handleVolumeChange() {
 	if (!indicator || !boundVideo) return;
