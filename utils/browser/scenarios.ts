@@ -314,6 +314,9 @@ export async function themes(driver: Driver): Promise<string[]> {
 
 /** Dialog close: the prompt fades out, and its backdrop blur follows the Glass UI setting. */
 export async function dialog(driver: Driver): Promise<string[]> {
+	// Glass UI is on by default. It is turned off after a first load, so the extension's setup does not overwrite it.
+	await openSettings(driver);
+	await setUserSetting(driver, "EnableSettingsBackgroundBlur", false);
 	await openSettings(driver);
 	await waitFor(() => driver.evaluate<boolean>("!!document.getElementById('OpenThemeManagerButton')"), {
 		label: "Themes row in settings",
