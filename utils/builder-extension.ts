@@ -13,7 +13,6 @@ import { createSvelteCompilerOptions } from "./shared/svelte";
 
 dotenv.config();
 
-/** Merge theme store hosts from extension.config.json into the MV3 manifest (API + store site). */
 function augmentManifestForThemeStore(buildDir: string) {
 	const manifestPath = path.join(buildDir, "manifest.json");
 	if (!fs.existsSync(manifestPath)) return;
@@ -102,7 +101,6 @@ async function generateBuildInFunctions() {
 			...new Set([...functionsList.matchAll(/\bexport\s+(?:async\s+)?function\s+(\w+)\s*\(/g)].map((x) => x[1])),
 		];
 
-		// Include functions from star re-exports (e.g. export * from "./dialogs")
 		const starExports = [...functionsList.matchAll(/\bexport\s+\*\s+from\s+["']\.\/([\w-]+)["']/g)].map((x) => x[1]);
 		for (const exportFile of starExports) {
 			const subFilePath = path.join(SRC, `core/shared/${exportFile}.ts`);
