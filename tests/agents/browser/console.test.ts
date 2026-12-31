@@ -8,7 +8,7 @@ import {
 	IGNORED_REQUEST_HOSTS,
 	isErrorLine,
 	parseConsoleText,
-} from "../../../utils/browser/console";
+} from "../../../.agents/browser/console";
 
 const line = (level, text) => ({ time: 0, target: "page", level, text });
 const request = (url, text = "Failed to load resource: net::ERR_FAILED") => ({ ...line("error", text), url });

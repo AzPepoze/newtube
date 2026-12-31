@@ -1,11 +1,10 @@
 // @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
-import { FrameReader, encodeFrame, extensionScript, parseExtensionResult } from "../../../utils/browser/firefox-rdp";
-import { debuggerPortFromArgv } from "../../../utils/browser/firefox";
+import { FrameReader, encodeFrame, extensionScript, parseExtensionResult } from "../../../.agents/browser/firefox-rdp";
+import { debuggerPortFromArgv } from "../../../.agents/browser/firefox";
 
 const decoder = new TextDecoder();
 
-/** Feeds the bytes to a reader in pieces of `size` bytes and returns every packet it produced. */
 function readInPieces(bytes: Uint8Array, size: number): unknown[] {
 	const reader = new FrameReader();
 	const packets: unknown[] = [];

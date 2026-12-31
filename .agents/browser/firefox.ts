@@ -1,16 +1,25 @@
-/// <reference types="bun" />
 import { readFileSync } from "fs";
 import path from "path";
 import { type Driver, waitFor } from "./driver";
 import { type ConsoleLine, consoleFromBidi, recordConsoleLine } from "./console";
 import { evaluateInExtension } from "./firefox-rdp";
-import { REPO, portOpen, portProcessIds } from "./launch-shared";
+import { WINDOW_HEIGHT, WINDOW_WIDTH, YOUTUBE_PREF_COOKIE, portOpen, portProcessIds } from "./launch-shared";
+import { ROOT } from "../../utils/shared/paths";
 
 const FIREFOX_BIN = process.env.FIREFOX_BIN ?? "/usr/bin/firefox";
-const EXTENSION_DIR = path.join(REPO, "out/dist/firefox");
-const WEB_EXT = path.join(REPO, "node_modules/.bin/web-ext");
+const EXTENSION_DIR = path.join(ROOT, "out/dist/firefox");
+const WEB_EXT = path.join(ROOT, "node_modules/.bin/web-ext");
+const DEBUG_PORT_TIMEOUT_MS = 60000;
 
-/** Starts headless Firefox through web-ext with the built extension installed, debugging on `port`. Returns the web-ext process id. */
+type BidiSend = (method: string, params?: Record<string, unknown>) => Promise<any>;
+
+interface BidiSocket {
+	ws: WebSocket;
+	send: BidiSend;
+	consoleBuffer: ConsoleLine[];
+	setContext: (context: string) => void;
+}
+
 export async function launchFirefox(port: number): Promise<number> {
 	const proc = Bun.spawn(
 		[
@@ -27,31 +36,20 @@ export async function launchFirefox(port: number): Promise<number> {
 			"about:blank",
 			"--arg=--headless",
 			`--arg=--remote-debugging-port=${port}`,
-			"--arg=--window-size=1920,1080",
+			`--arg=--window-size=${WINDOW_WIDTH},${WINDOW_HEIGHT}`,
 		],
-		{ cwd: REPO, stdout: "ignore", stderr: "ignore" },
+		{ cwd: ROOT, stdout: "ignore", stderr: "ignore" },
 	);
 
-	await waitFor(() => portOpen(port), { label: "Firefox debug port", timeoutMs: 60000 });
+	await waitFor(() => portOpen(port), { label: "Firefox debug port", timeoutMs: DEBUG_PORT_TIMEOUT_MS });
 	return proc.pid;
 }
 
-/** The `-start-debugger-server <port>` value of a Firefox command line, or null when it has none. */
 export function debuggerPortFromArgv(argv: string[]): number | null {
 	const flagAt = argv.indexOf("-start-debugger-server");
 	if (flagAt === -1) return null;
 	const port = Number(argv[flagAt + 1]);
 	return Number.isInteger(port) ? port : null;
-}
-
-/** Finds the Remote Debugging Protocol port that web-ext gave the Firefox started on `browserPort`. */
-export function findDebuggerPort(browserPort: number): number {
-	for (const pid of portProcessIds(browserPort)) {
-		const argv = readProcessArgv(pid);
-		const port = debuggerPortFromArgv(argv);
-		if (port !== null) return port;
-	}
-	throw new Error(`Could not find the Firefox debugger port of the browser on port ${browserPort}`);
 }
 
 function readProcessArgv(pid: number): string[] {
@@ -62,15 +60,19 @@ function readProcessArgv(pid: number): string[] {
 	}
 }
 
-/** Unwraps a WebDriver BiDi remote value into a plain JS value. */
+export function findDebuggerPort(browserPort: number): number {
+	for (const pid of portProcessIds(browserPort)) {
+		const port = debuggerPortFromArgv(readProcessArgv(pid));
+		if (port !== null) return port;
+	}
+	throw new Error(`Could not find the Firefox debugger port of the browser on port ${browserPort}`);
+}
+
 function unwrap(result: any): any {
 	return unwrapValue(result?.result);
 }
 
-/**
- * BiDi serialises objects as lists of `[key, remoteValue]` pairs and arrays as remote values,
- * so nested values have to be walked instead of returned as they come.
- */
+// BiDi serialises objects as [key, value] pairs, so nested values must be walked.
 function unwrapValue(value: any): any {
 	if (!value || value.type === "undefined") return undefined;
 	if (value.type === "null") return null;
@@ -88,8 +90,7 @@ function unwrapValue(value: any): any {
 	return value.value;
 }
 
-/** Connects to the first top-level tab over WebDriver BiDi. Dark YouTube via its preference cookie. */
-export async function connectFirefox(port: number): Promise<Driver> {
+async function openBidiSocket(port: number): Promise<BidiSocket> {
 	const ws = new WebSocket(`ws://127.0.0.1:${port}/session`);
 	await new Promise((resolve, reject) => {
 		ws.onopen = resolve;
@@ -97,15 +98,16 @@ export async function connectFirefox(port: number): Promise<Driver> {
 	});
 
 	const consoleBuffer: ConsoleLine[] = [];
-	let nextId = 0;
 	const pending = new Map<number, (message: any) => void>();
+	let nextId = 0;
+	let context = "";
 	ws.onmessage = (event) => {
 		const message = JSON.parse(String(event.data));
 		if (message.id && pending.has(message.id)) pending.get(message.id)!(message);
 		const line = message.type === "event" && consoleFromBidi(message.method, message.params, context);
 		if (line) recordConsoleLine(consoleBuffer, line);
 	};
-	const send = (method: string, params: Record<string, unknown> = {}) =>
+	const send: BidiSend = (method, params = {}) =>
 		new Promise<any>((resolve, reject) => {
 			const id = ++nextId;
 			pending.set(id, (message) => {
@@ -115,30 +117,50 @@ export async function connectFirefox(port: number): Promise<Driver> {
 			});
 			ws.send(JSON.stringify({ id, method, params }));
 		});
+	const setContext = (value: string) => {
+		context = value;
+	};
+	return { ws, send, consoleBuffer, setContext };
+}
 
-	await send("session.new", { capabilities: {} });
-	const tree = await send("browsingContext.getTree", {});
+async function startBidiSession(socket: BidiSocket): Promise<string> {
+	await socket.send("session.new", { capabilities: {} });
+	const tree = await socket.send("browsingContext.getTree", {});
 	const context: string = tree.contexts[0].context;
+	socket.setContext(context);
 
-	await send("browsingContext.setViewport", { context, viewport: { width: 1920, height: 1080 } });
-	await send("session.subscribe", { events: ["log.entryAdded"], contexts: [context] });
-
-	await send("storage.setCookie", {
-		cookie: { name: "PREF", value: { type: "string", value: "f6=400&hl=en" }, domain: ".youtube.com", path: "/" },
+	await socket.send("browsingContext.setViewport", {
+		context,
+		viewport: { width: WINDOW_WIDTH, height: WINDOW_HEIGHT },
+	});
+	await socket.send("session.subscribe", { events: ["log.entryAdded"], contexts: [context] });
+	await socket.send("storage.setCookie", {
+		cookie: {
+			name: YOUTUBE_PREF_COOKIE.name,
+			value: { type: "string", value: YOUTUBE_PREF_COOKIE.value },
+			domain: YOUTUBE_PREF_COOKIE.domain,
+			path: YOUTUBE_PREF_COOKIE.path,
+		},
 		partition: { type: "storageKey", userContext: "default" },
 	});
+	return context;
+}
 
+async function captureScreenshot(send: BidiSend, context: string, file: string): Promise<void> {
+	const shot = await send("browsingContext.captureScreenshot", { context });
+	await Bun.write(file, Buffer.from(shot.data, "base64"));
+}
+
+function buildDriver(port: number, socket: BidiSocket, context: string): Driver {
 	const manifest = JSON.parse(readFileSync(path.join(EXTENSION_DIR, "manifest.json"), "utf8"));
-
+	const { send } = socket;
 	return {
 		browser: "firefox",
-		consoleLines() {
-			return [...consoleBuffer];
-		},
-		async goto(url) {
+		consoleLines: () => [...socket.consoleBuffer],
+		goto: async (url) => {
 			await send("browsingContext.navigate", { context, url, wait: "complete" });
 		},
-		async evaluate<T>(expression: string) {
+		evaluate: async <T>(expression: string) => {
 			const result = await send("script.evaluate", {
 				expression,
 				target: { context },
@@ -148,26 +170,29 @@ export async function connectFirefox(port: number): Promise<Driver> {
 			if (result.type === "exception") throw new Error(`Page script failed: ${result.exceptionDetails?.text}`);
 			return unwrap(result) as T;
 		},
-		async reload() {
+		reload: async () => {
 			await send("browsingContext.reload", { context, wait: "complete" });
 		},
-		async armFileChooser() {
+		armFileChooser: async () => {
 			throw new Error("files is Chromium-only. Use --browser chromium for files.");
 		},
-		async extensionEvaluate<T>(expression: string) {
+		extensionEvaluate: async <T>(expression: string) => {
 			const debuggerPort = findDebuggerPort(port);
 			return (await evaluateInExtension(debuggerPort, manifest.name, expression)) as T;
 		},
-		async setViewport(width, height) {
+		setViewport: async (width, height) => {
 			await send("browsingContext.setViewport", { context, viewport: { width, height } });
 		},
-		async screenshot(file) {
-			const shot = await send("browsingContext.captureScreenshot", { context });
-			await Bun.write(file, Buffer.from(shot.data, "base64"));
-		},
-		async close() {
+		screenshot: (file) => captureScreenshot(send, context, file),
+		close: async () => {
 			await send("session.end", {});
-			ws.close();
+			socket.ws.close();
 		},
 	};
+}
+
+export async function connectFirefox(port: number): Promise<Driver> {
+	const socket = await openBidiSocket(port);
+	const context = await startBidiSession(socket);
+	return buildDriver(port, socket, context);
 }

@@ -1,6 +1,6 @@
 // @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
-import { clickTextScript, hasTextScript, waitFor } from "../../../utils/browser/driver";
+import { clickTextScript, hasTextScript, waitFor } from "../../../.agents/browser/driver";
 import {
 	browserOf,
 	parseArgs,
@@ -10,9 +10,9 @@ import {
 	scenarioBrowsers,
 	scenarioNames,
 	splitSteps,
-} from "../../../utils/browser/cli";
-import { isRootKey } from "../../../utils/browser/storage";
-import { SCENARIOS } from "../../../utils/browser/scenarios";
+} from "../../../.agents/browser/args";
+import { isRootKey } from "../../../.agents/browser/storage";
+import { SCENARIOS } from "../../../.agents/browser/scenarios";
 import path from "path";
 
 describe("parseArgs", () => {

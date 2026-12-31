@@ -1,4 +1,3 @@
-/// <reference types="bun" />
 import { sleep } from "./driver";
 
 // ============================
@@ -14,7 +13,6 @@ const BACKGROUND_PAGE_FILE = "_generated_background_page.html";
 // Types
 // ============================
 
-/** One Remote Debugging Protocol packet. Every packet has `from` except the greeting, which has `applicationType`. */
 export interface RdpPacket {
 	from?: string;
 	type?: string;
@@ -23,7 +21,6 @@ export interface RdpPacket {
 
 export interface RdpConnection {
 	send(packet: object): void;
-	/** Resolves with the first received packet that matches, and removes it from the inbox. Rejects after `timeoutMs`. */
 	take(match: (packet: RdpPacket) => boolean, label: string, timeoutMs?: number): Promise<RdpPacket>;
 	close(): void;
 }
@@ -41,7 +38,6 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const COLON = encoder.encode(":")[0];
 
-/** Frames one packet as `<utf8 byte length>:<json>`. */
 export function encodeFrame(packet: object): Uint8Array {
 	const body = encoder.encode(JSON.stringify(packet));
 	const head = encoder.encode(`${body.length}:`);
@@ -58,7 +54,7 @@ function concatBytes(a: Uint8Array<ArrayBuffer>, b: Uint8Array<ArrayBuffer>): Ui
 	return joined;
 }
 
-/** Cuts packets out of a byte stream. A packet split over several chunks waits until its last byte arrives. */
+// A packet split over several chunks waits until its last byte arrives.
 export class FrameReader {
 	private pending: Uint8Array<ArrayBuffer> = new Uint8Array(0);
 
@@ -84,7 +80,6 @@ export class FrameReader {
 	}
 }
 
-/** The script the add-on runs: its value as JSON, or its error message, so every result is one plain string. */
 export function extensionScript(expression: string): string {
 	return `(async () => {
 		try {
@@ -95,7 +90,6 @@ export function extensionScript(expression: string): string {
 	})()`;
 }
 
-/** Turns the string from extensionScript back into the value, and throws on the script's error. */
 export function parseExtensionResult(text: string): unknown {
 	const envelope = JSON.parse(text);
 	if (typeof envelope.error === "string") throw new Error(`Extension script failed: ${envelope.error}`);
@@ -106,7 +100,6 @@ export function parseExtensionResult(text: string): unknown {
 // Connection
 // ============================
 
-/** Opens the debugger socket and waits for the greeting. */
 export async function connectRdp(port: number): Promise<RdpConnection> {
 	const inbox: RdpPacket[] = [];
 	const reader = new FrameReader();
@@ -148,7 +141,6 @@ export async function connectRdp(port: number): Promise<RdpConnection> {
 // Extension lookup
 // ============================
 
-/** Finds the add-on with this manifest name and returns its descriptor actor and its background page URL. */
 async function findAddon(rdp: RdpConnection, name: string): Promise<AddonTarget> {
 	rdp.send({ to: "root", type: "listAddons" });
 	const listing = await rdp.take((packet) => Array.isArray(packet.addons), "the add-on list");
@@ -160,7 +152,6 @@ async function findAddon(rdp: RdpConnection, name: string): Promise<AddonTarget>
 	};
 }
 
-/** Watches the add-on's frames and returns the console actor of its background page. */
 async function findBackgroundConsole(rdp: RdpConnection, addon: AddonTarget): Promise<string> {
 	rdp.send({ to: addon.descriptor, type: "getWatcher", isServerTargetSwitchingEnabled: true });
 	const watcher = await rdp.take((packet) => packet.from === addon.descriptor, "the add-on watcher");
@@ -177,7 +168,7 @@ async function findBackgroundConsole(rdp: RdpConnection, addon: AddonTarget): Pr
 // Evaluation
 // ============================
 
-/** Reads a string result, following a longString grip when the text is long. */
+// Long text comes back as a longString grip, which needs one more request.
 async function readText(rdp: RdpConnection, value: any): Promise<string> {
 	if (typeof value === "string") return value;
 	if (value?.type !== "longString") throw new Error("Extension script returned no text");
@@ -186,7 +177,6 @@ async function readText(rdp: RdpConnection, value: any): Promise<string> {
 	return reply.substring;
 }
 
-/** Runs an expression in the console of the add-on and returns the value of its result. */
 async function evaluateAt(rdp: RdpConnection, consoleActor: string, text: string): Promise<any> {
 	rdp.send({ to: consoleActor, type: "evaluateJSAsync", text, disableBreaks: true, mapped: { await: true } });
 	const ack = await rdp.take(
@@ -205,10 +195,6 @@ async function evaluateAt(rdp: RdpConnection, consoleActor: string, text: string
 // Main logic
 // ============================
 
-/**
- * Runs `expression` in the background page of the add-on named `addonName` (its manifest name) and
- * returns its JSON value. Opens its own connection to the debugger on `debuggerPort` and closes it.
- */
 export async function evaluateInExtension(
 	debuggerPort: number,
 	addonName: string,

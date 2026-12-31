@@ -1,24 +1,21 @@
-/// <reference types="bun" />
-import { type Driver } from "./driver";
+import type { Driver } from "./driver";
 import { EXTERNAL_STORAGE_KEYS } from "../../src/core/storage/storageKeys";
 
 // ============================
 // Config
 // ============================
 
-/** Storage key for YouTube. Same value as STORE_TARGET_SITES[0] in src/extensions/youtube/constants.ts. */
+// Same value as STORE_TARGET_SITES[0] in src/extensions/youtube/constants.ts.
 const STORAGE_DOMAIN = "youtube.com";
 
 // ============================
 // Helpers
 // ============================
 
-/** True for root keys like developerMode, which the extension stores next to currentSettings (saveToStorage). */
 export function isRootKey(settingId: string): boolean {
 	return EXTERNAL_STORAGE_KEYS.includes(settingId);
 }
 
-/** Script that reads the stored value of one setting or root key, the same way the extension does. */
 function readSettingScript(settingId: string): string {
 	const location = isRootKey(settingId)
 		? `stored?.[${JSON.stringify(settingId)}]`
@@ -26,14 +23,12 @@ function readSettingScript(settingId: string): string {
 	return `(async () => {
 		const key = ${JSON.stringify(STORAGE_DOMAIN)};
 		const stored = (await chrome.storage.local.get(key))[key];
-		return ${location} ?? null;
+		const value = ${location};
+		return value ?? null;
 	})()`;
 }
 
-/**
- * Script that writes several settings into the same storage shape the extension uses (saveToStorage):
- * root keys go to data[key], the rest to currentSettings[id] with activeTheme = "custom".
- */
+// Same storage shape the extension writes (saveToStorage), so the page applies the values.
 function writeSettingsScript(settings: Record<string, unknown>): string {
 	const rootSettings = Object.fromEntries(Object.entries(settings).filter(([id]) => isRootKey(id)));
 	const userSettings = Object.fromEntries(Object.entries(settings).filter(([id]) => !isRootKey(id)));
@@ -55,18 +50,15 @@ function writeSettingsScript(settings: Record<string, unknown>): string {
 // Main logic
 // ============================
 
-/** Reads a setting (or root key) from the extension storage. */
 export async function getUserSetting(driver: Driver, settingId: string): Promise<unknown> {
 	return driver.extensionEvaluate(readSettingScript(settingId));
 }
 
-/** Writes several settings in one storage write, then reloads the page once so they are applied. */
 export async function setUserSettings(driver: Driver, settings: Record<string, unknown>): Promise<void> {
 	await driver.extensionEvaluate(writeSettingsScript(settings));
 	await driver.reload();
 }
 
-/** Writes a setting like the extension does, then reloads the page so the new value is applied. */
 export async function setUserSetting(driver: Driver, settingId: string, value: unknown): Promise<void> {
 	await setUserSettings(driver, { [settingId]: value });
 }

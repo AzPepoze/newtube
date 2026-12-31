@@ -1,6 +1,6 @@
 // @ts-nocheck -- Bun's test globals are not part of the extension TypeScript program.
 import { describe, expect, test } from "bun:test";
-import { freePort } from "../../../utils/browser/launch-shared";
+import { freePort } from "../../../.agents/browser/launch-shared";
 
 describe("freePort", () => {
 	test("returns a valid TCP port that can be bound again", () => {
