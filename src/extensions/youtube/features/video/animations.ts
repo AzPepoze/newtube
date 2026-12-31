@@ -1,4 +1,5 @@
 import { getPlayerContainer, getVideoElement, onYoutubeNavigate } from "@extensions/youtube/modules/youtube";
+import { readVolumePercent } from "@extensions/youtube/modules/volume";
 
 const INDICATOR_CLASS = "newtube-vol-indicator";
 const HIDE_DELAY_MS = 1000;
@@ -12,8 +13,7 @@ let stopNavigateListener: (() => void) | null = null;
 function handleVolumeChange() {
 	if (!indicator || !boundVideo) return;
 
-	const vol = Math.round(boundVideo.volume * 100);
-	indicator.innerHTML = boundVideo.muted ? "Muted" : vol + "%";
+	indicator.innerHTML = boundVideo.muted ? "Muted" : readVolumePercent(boundVideo) + "%";
 
 	indicator.classList.add("show");
 

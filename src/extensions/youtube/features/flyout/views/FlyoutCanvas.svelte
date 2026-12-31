@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { logger } from "@/shared/logger";
+	import { installVolumeListener, readVolumePercent, setVolumePercent } from "@extensions/youtube/modules/volume";
 	import { getVideoElement } from "@extensions/youtube/modules/youtube";
 	import Slider from "@ui/window/views/Slider.svelte";
 	import { onDestroy, onMount } from "svelte";
@@ -17,7 +18,6 @@
 
 	$effect(() => {
 		if (videoEl) {
-			if (videoEl.volume !== volume) videoEl.volume = volume;
 			if (videoEl.muted !== isMuted) videoEl.muted = isMuted;
 		}
 	});
@@ -53,7 +53,7 @@
 		volumechange: () => {
 			if (videoEl) {
 				logger.debug("flyout", "Video volume change event caught", videoEl.volume);
-				volume = videoEl.volume;
+				volume = readVolumePercent(videoEl) / 100;
 				isMuted = videoEl.muted;
 			}
 		},
@@ -147,8 +147,9 @@
 			isPlaying = !videoEl.paused;
 			currentTime = videoEl.currentTime;
 			duration = videoEl.duration;
-			volume = videoEl.volume;
+			volume = readVolumePercent(videoEl) / 100;
 			isMuted = videoEl.muted;
+			void installVolumeListener();
 
 			logger.debug("flyout", "Adding event listeners to video element");
 			Object.entries(eventHandlers).forEach(([event, handler]) => {
@@ -235,7 +236,7 @@
 					bind:value={volume}
 					onInput={(val) => {
 						if (videoEl) {
-							videoEl.volume = val;
+							setVolumePercent(videoEl, val * 100);
 							if (val > 0) {
 								videoEl.muted = false;
 								isMuted = false;

@@ -6,7 +6,7 @@
 <p align="center">
   <strong>◈ A modern YouTube style customizer extension ◈</strong>
   <br>
-  <strong>◈ Powered by StyleShift (Custom Style Engine) ◈</strong>
+  <strong>◈ Powered by <a href="https://github.com/AzPepoze/styleshift">StyleShift</a> (Custom Style Engine) ◈</strong>
 </p>
 
 <p align="center">

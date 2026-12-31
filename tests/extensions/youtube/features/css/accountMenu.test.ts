@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { expect, test } from "bun:test";
-import { mainCss } from "../../../../../src/extensions/youtube/features/mainCss";
+import { accountMenuCss, mainCss, mealbarPromoCss } from "../../../../../src/extensions/youtube/features/mainCss";
 import { installDomStub } from "../../../../utils/domStub";
 
 // ============================
@@ -28,9 +28,6 @@ function belowVideoCss(): string {
 
 test("mainCss reskins the account menu popup and its items", () => {
 	expect(mainCss).toContain("ytd-multi-page-menu-renderer {");
-	expect(mainCss).toContain(
-		"background: var(--nt-topbar-bg) !important;\n\tbackdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;",
-	);
 	expect(mainCss).toContain("border: 1px solid var(--nt-border-color);");
 	expect(mainCss).toContain("yt-multi-page-menu-section-renderer {");
 	expect(mainCss).toContain("border-color: var(--nt-border-color);");
@@ -38,6 +35,13 @@ test("mainCss reskins the account menu popup and its items", () => {
 	expect(mainCss).toContain("yt-list-item-view-model > div:hover");
 	expect(mainCss).toContain("background: var(--nt-hover-bg);");
 	expect(mainCss).toContain("border-radius: calc(var(--nt-border-radius) / 2);");
+});
+
+test("popups use a solid page background without blur", () => {
+	expect(mainCss).toContain("background: var(--nt-popup-bg) !important;");
+	expect(mainCss).toContain("--nt-popup-bg: rgb(from var(--nt-bg-main) r g b / 1);");
+	expect(mainCss).toContain("backdrop-filter: none !important;");
+	expect(accountMenuCss + mealbarPromoCss).not.toContain("backdrop-filter");
 });
 
 test("controls below video anchor the settings menu to the bottom-right corner", () => {

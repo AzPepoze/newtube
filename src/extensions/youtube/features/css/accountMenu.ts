@@ -1,8 +1,6 @@
 export const accountMenuCss = `
 ytd-multi-page-menu-renderer {
-	--yt-spec-menu-background: var(--nt-topbar-bg) !important;
-	background: var(--nt-topbar-bg) !important;
-	backdrop-filter: blur(var(--nt-topbar-blur-amount, 10px)) !important;
+	--yt-spec-menu-background: var(--nt-popup-bg) !important;
 	border-radius: var(--nt-border-radius);
 	border: 1px solid var(--nt-border-color);
 	box-shadow: 0 8px 24px var(--nt-theme-shadow);

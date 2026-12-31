@@ -1,6 +1,7 @@
 import { type Category } from "@settings/types/styleshiftTypes";
 import { accountMenuCss } from "../features/css/accountMenu";
 import { mealbarPromoCss } from "../features/css/mealbarPromo";
+import { popupSurfaceCss } from "../features/css/popupSurface";
 import { SEARCH_SELECTOR, COLOR_THEME_SELECTOR, SIDEBAR_SELECTOR, joinSelectors } from "./selectors";
 
 let topbarScrollHandler: (() => void) | null = null;
@@ -87,7 +88,7 @@ export const topBarCategory: Category = {
 				"Customizes the background color of the top header. Best used with 'See-through top bar' for a smooth transition while scrolling.",
 			value: "#00000080",
 			varCss: "--nt-topbar-bg",
-			constantCss: accountMenuCss + mealbarPromoCss,
+			constantCss: popupSurfaceCss + accountMenuCss + mealbarPromoCss,
 		},
 		{
 			type: "checkbox",
@@ -184,7 +185,7 @@ export const topBarCategory: Category = {
 		{
 			type: "color",
 			id: "SidebarBackgroundColor",
-			name: "Menu color",
+			name: "Side menu color",
 			description: "Customizes the background color of the left-hand navigation menu.",
 			value: "#00000000",
 			varCss: "--nt-sidebar-bg",
@@ -222,7 +223,7 @@ export const topBarCategory: Category = {
 		{
 			type: "numberSlide",
 			id: "SidebarRound",
-			name: "Menu corner rounding",
+			name: "Side menu corner rounding",
 			description: "Adjust the roundness of the sidebar corners.",
 			min: 0,
 			max: 100,
@@ -233,7 +234,7 @@ export const topBarCategory: Category = {
 		{
 			type: "checkbox",
 			id: "EnableSidebarBlur",
-			name: "Menu blur",
+			name: "Side menu blur",
 			description: "Add a blur effect to the sidebar.",
 			value: false,
 			enableCss: `

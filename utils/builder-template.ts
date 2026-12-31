@@ -55,7 +55,6 @@ function exportedFunctions(sourceFile: ts.SourceFile): ExportedFunction[] {
 	);
 }
 
-/** Uses the written annotation when present, otherwise the type the checker infers. */
 function typeText(annotation: ts.TypeNode | undefined, sourceFile: ts.SourceFile, inferred: () => string): string {
 	const text = annotation ? annotation.getText(sourceFile) : inferred();
 	return text.replace(/\s+/g, " ").trim();
@@ -65,7 +64,6 @@ function inferredTypeOf(node: ts.Node, checker: ts.TypeChecker): string {
 	return checker.typeToString(checker.getTypeAtLocation(node), undefined, TYPE_FORMAT_FLAGS);
 }
 
-/** Destructured parameters are named "options" so the signature stays readable. */
 function paramDeclaration(param: ts.ParameterDeclaration, sourceFile: ts.SourceFile, checker: ts.TypeChecker): string {
 	const name = ts.isIdentifier(param.name) ? param.name.text : "options";
 	const rest = param.dotDotDotToken ? "..." : "";
@@ -134,7 +132,7 @@ function warnMissingDocs(entry: MetadataEntry) {
 	if (missing.length) log.warn(`${entry.label} (${entry.file}) is missing ${missing.join(", ")}`);
 }
 
-/** Functions that live on the page world object, so they are not in a source file. */
+// These functions live on the page world object, so no source file declares them.
 const STORAGE_ENTRIES: MetadataEntry[] = [
 	{
 		label: "setValue",

@@ -7,8 +7,8 @@ import {
 	pidAlive,
 	sameSession,
 	sessionState,
-} from "../../../utils/browser/session";
-import { freePort } from "../../../utils/browser/launch-shared";
+} from "../../../.agents/browser/session";
+import { freePort } from "../../../.agents/browser/launch-shared";
 
 const NOW = 1_800_000_000_000;
 

@@ -1,16 +1,18 @@
 # NewTube
 
-MV3 browser extension that customizes YouTube (also published as "StyleShift"). TypeScript + Svelte 5, built with esbuild via bun scripts in `utils/`. Build, test and browser-test usage: `CONTRIBUTING.md`.
+MV3 browser extension that customizes YouTube (also published as "StyleShift"). TypeScript + Svelte 5, built with esbuild via bun scripts in `utils/`. Build and test usage: `CONTRIBUTING.md`. Browser-test usage: `.agents/skills/browser-check/SKILL.md`.
 
 ## Rules
 
 - Solo-developer project: never write "we/our/us" in docs, comments, commits or UI copy. Use "I" (author) and "you" (user).
-- Bun only (no npm/yarn). Before done: `bun run check`, `bun test`, `bun run build` (what CI runs).
+- Bun only (no npm/yarn). Before done: `bun run check`, `bun test`, `bun run build:prod` (what CI runs).
 - Test files mirror `src/` under `tests/` and start with `// @ts-nocheck`.
+- **Test mocks:** `mock.module` in one test file affects others; mock every export of the module, or unrelated tests fail with `Export named ... not found`.
 - TypeScript stays pinned to 6.0.3 (template generation uses its compiler API; Svelte Check and typescript-eslint lack TS 7 support).
 - Log via `@shared/logger` (`logger.info(category, ...)`), never `console`.
 - `svelte-check` fails on unused CSS selectors; ESLint enforces camelCase.
 - PRs target `dev` (release steps: `CONTRIBUTING.md`).
+- Check every UI change on both Chromium and Firefox. Looking into something without changing it: Chromium only.
 - After any browser check, run `bun run browser logs --errors`; a logged error fails the check, whatever the screenshot shows.
 
 ## Easy to get wrong

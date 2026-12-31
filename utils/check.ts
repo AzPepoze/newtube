@@ -20,6 +20,10 @@ const PRETTIER_CACHE = path.join(CACHE_DIR, "prettier", ".prettier-cache");
 const ESLINT_CACHE = path.join(CACHE_DIR, "eslint", ".eslintcache");
 const TSGO_BUILD_INFO = path.join(CACHE_DIR, "tsgo", "tsconfig.tsbuildinfo");
 const TSC_BUILD_INFO = path.join(CACHE_DIR, "tsc", "tsconfig.tsbuildinfo");
+const TSGO_BROWSER_BUILD_INFO = path.join(CACHE_DIR, "tsgo", "browser-check.tsbuildinfo");
+const TSC_BROWSER_BUILD_INFO = path.join(CACHE_DIR, "tsc", "browser-check.tsbuildinfo");
+const BROWSER_TOOL_DIR = path.join(".agents", "browser");
+const BROWSER_TOOL_TSCONFIG = path.join(ROOT, BROWSER_TOOL_DIR, "tsconfig.json");
 
 const hasTsgo = fs.existsSync(path.join(ROOT, "node_modules", ".bin", "tsgo"));
 const colorEnabled = Boolean(process.stdout.isTTY) && !("NO_COLOR" in process.env);
@@ -58,7 +62,7 @@ function eslintTask(fix: boolean): Task {
 	return {
 		description: fix ? "ESLint - Auto-fixing issues" : "ESLint - Final validation",
 		command: getBinaryPath("eslint"),
-		args: [...(fix ? ["--fix"] : []), "--cache", "--cache-location", ESLINT_CACHE, "src", "utils"],
+		args: [...(fix ? ["--fix"] : []), "--cache", "--cache-location", ESLINT_CACHE, "src", "utils", BROWSER_TOOL_DIR],
 	};
 }
 
@@ -73,11 +77,15 @@ function svelteCheckTask(): Task {
 	};
 }
 
-function typeScriptTask(): Task {
-	// tsgo (native TypeScript) is several times faster than tsc for the same diagnostics.
+interface BuildInfoPaths {
+	tsgo: string;
+	tsc: string;
+}
+
+function typeScriptTask(description: string, buildInfo: BuildInfoPaths, projectArgs: string[] = []): Task {
 	const command = getBinaryPath(hasTsgo ? "tsgo" : "tsc");
 	return {
-		description: "TypeScript - Checking for unused variables and parameters",
+		description,
 		command,
 		args: [
 			"--noEmit",
@@ -85,7 +93,8 @@ function typeScriptTask(): Task {
 			"--noUnusedParameters",
 			"--incremental",
 			"--tsBuildInfoFile",
-			hasTsgo ? TSGO_BUILD_INFO : TSC_BUILD_INFO,
+			hasTsgo ? buildInfo.tsgo : buildInfo.tsc,
+			...projectArgs,
 		],
 	};
 }
@@ -191,13 +200,26 @@ async function runCheck() {
 	const startTime = Date.now();
 	const executedTasks: Task[] = [];
 
-	// One parallel pass: auto-fix and checks run together. When fixing, a tool appears once in fix mode.
 	const tasks: Task[] = [];
 
 	if (shouldRunPrettier || shouldRunFix) tasks.push(prettierTask(shouldRunFix));
 	if (shouldRunEslint || shouldRunFix) tasks.push(eslintTask(shouldRunFix));
 	if (shouldRunSvelte) tasks.push(svelteCheckTask());
-	if (shouldRunTsc) tasks.push(typeScriptTask());
+	if (shouldRunTsc) {
+		tasks.push(
+			typeScriptTask("TypeScript - Checking for unused variables and parameters", {
+				tsgo: TSGO_BUILD_INFO,
+				tsc: TSC_BUILD_INFO,
+			}),
+		);
+		tasks.push(
+			typeScriptTask(
+				"TypeScript - Checking the browser check tool",
+				{ tsgo: TSGO_BROWSER_BUILD_INFO, tsc: TSC_BROWSER_BUILD_INFO },
+				["--project", BROWSER_TOOL_TSCONFIG],
+			),
+		);
+	}
 
 	if (tasks.length > 0) {
 		console.log(`\nRunning ${tasks.length} checks in parallel...`);
