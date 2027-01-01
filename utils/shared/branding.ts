@@ -16,8 +16,6 @@ export function applyFirefoxCompatibility(content: string): string {
 		{ from: /-webkit-mask-box/g, to: "mask" },
 		{ from: /webkit-slider-runnable-track/g, to: "moz-range-track" },
 		{ from: /webkit-slider-thumb/g, to: "moz-range-thumb" },
-		{ from: /webkit/g, to: "moz" },
-		{ from: /nowrap/g, to: "pre" },
 	];
 	let text = replacements.reduce((acc, { from, to }) => acc.replace(from, to), content);
 	// Remove WebKit box-shadow progress hack from -moz-range-thumb to prevent giant unclipped shadows in Firefox

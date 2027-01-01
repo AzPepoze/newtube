@@ -56,7 +56,7 @@
 - #### Browser store
 
 <p align="center">
-  <a href="https://chrome.google.com/webstore/detail/youtube-style-customizer/dnjjchajjdnfbjhjclmilicgheglcopj">
+  <a href="https://chromewebstore.google.com/detail/newtube/dnjjchajjdnfbjhjclmilicgheglcopj">
     <img src="https://img.shields.io/chrome-web-store/v/dnjjchajjdnfbjhjclmilicgheglcopj?style=for-the-badge&label=%E2%97%88%20CHROME%20%E2%97%88&labelColor=white&color=white&logo=google-chrome" alt="Chrome Web Store">
   </a>
   <a href="https://addons.mozilla.org/firefox/addon/newtube-youtubestylecustomizer/">
