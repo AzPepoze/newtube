@@ -83,7 +83,11 @@
 	"host_permissions": ["*://www.youtube.com/*", "*://music.youtube.com/*", "*://i.ytimg.com/*"],
 	"browser_specific_settings": {
 		"gecko": {
-			"id": "Newtube@AzPepoze"
+			"id": "Newtube@AzPepoze",
+			"strict_min_version": "128.0",
+			"data_collection_permissions": {
+				"required": ["none"]
+			}
 		}
 	}
 }
